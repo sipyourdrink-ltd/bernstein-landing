@@ -54,12 +54,15 @@
   },
   "overrides": {
     "uuid": "^11.1.1",
-    "postcss": "^8.5.10",
+    "postcss": "$postcss",
     "sharp": "^0.35.0",
     "fflate": ">=0.7.5",
     "lodash-es": "^4.18.1",
     "@react-email/components": {
       "@react-email/render": "2.2.0"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.1"
     }
   }
 }
