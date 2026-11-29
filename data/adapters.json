@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "builtAt": "2026-11-17T10:31:26.244Z",
+  "builtAt": "2026-11-29T15:09:54.402Z",
   "bernsteinRepoPath": "(env)",
   "adapters": [
     {
@@ -877,6 +877,27 @@
       "verified": null,
       "category": "openai-family",
       "sourceFile": "src/bernstein/adapters/openai_agents.py",
+      "license": null,
+      "auth": null,
+      "parallelSafe": null,
+      "mcpSupport": null,
+      "auditChain": false,
+      "homepage": null,
+      "summary": null,
+      "whenToChoose": null,
+      "whenToChooseBernstein": null,
+      "ready": false
+    },
+    {
+      "slug": "openclaw",
+      "name": "openclaw",
+      "cls": "OpenClawAdapter",
+      "displayName": "OpenClaw",
+      "docstring": "Run one embedded OpenClaw CLI turn per Bernstein task.",
+      "install": "",
+      "verified": null,
+      "category": "cli-family",
+      "sourceFile": "src/bernstein/adapters/openclaw.py",
       "license": null,
       "auth": null,
       "parallelSafe": null,
