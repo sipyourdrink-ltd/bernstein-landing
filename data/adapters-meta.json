@@ -1315,7 +1315,7 @@
       "displayName": "OpenClaw",
       "sourceFile": "src/bernstein/adapters/openclaw.py",
       "sourceFileUrl": "https://github.com/sipyourdrink-ltd/bernstein/blob/master/src/bernstein/adapters/openclaw.py",
-      "sourceLineCount": 191,
+      "sourceLineCount": 192,
       "sourceByteCount": 7676,
       "sourceSha256": "ced78ae884e47f8c079d29fc821c1c6690b100c1b9bd5e720c8aff5a9475e9a3",
       "upstreamRepoOwner": null,

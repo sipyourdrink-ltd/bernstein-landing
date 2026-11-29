@@ -16,7 +16,7 @@ import path from 'node:path';
 
 const DATA = path.resolve(process.cwd(), 'data', 'adapters.json');
 
-const MIN_ADAPTERS = 40; /* The release catalogue contains 53 real adapters; the floor leaves room for upstream changes. */
+const MIN_ADAPTERS = 40; /* The release catalogue contains 54 real adapters; the floor leaves room for upstream changes. */
 
 test('data/adapters.json exists', async () => {
   const exists = await fs.access(DATA).then(() => true).catch(() => false);

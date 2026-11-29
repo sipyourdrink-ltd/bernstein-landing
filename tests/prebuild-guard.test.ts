@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,13 +7,24 @@ import { spawnSync } from 'node:child_process';
 
 import { checkBernsteinRepo } from '../scripts/bernstein-repo-guard.mjs';
 
+const tmpDirs: string[] = [];
+after(() => {
+  for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true });
+});
+
+function tmp(prefix: string) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  tmpDirs.push(d);
+  return d;
+}
+
 function git(cwd: string, ...args: string[]) {
   const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 }
 
 function fixture() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-'));
+  const dir = tmp('guard-');
   const origin = path.join(dir, 'origin.git');
   const work = path.join(dir, 'work');
   spawnSync('git', ['init', '-q', '--bare', '-b', 'main', origin]);
@@ -39,15 +50,46 @@ test('missing path passes through (steps keep committed data themselves)', () =>
 });
 
 test('non-git directory fails', () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-nogit-'));
-  const r = checkBernsteinRepo(d, {});
+  const r = checkBernsteinRepo(tmp('guard-nogit-'), {});
   assert.equal(r.ok, false);
   assert.equal(r.check, 'git work tree');
 });
 
-test('dirty tree fails', () => {
+test('non-git directory nested in a clean repo fails', () => {
+  const { work } = fixture();
+  fs.writeFileSync(path.join(work, '.gitignore'), 'nested/\n');
+  git(work, 'add', '.gitignore');
+  git(work, 'commit', '-qm', 'ignore nested');
+  git(work, 'push', '-q', 'origin', 'HEAD:main');
+  git(work, 'fetch', '-q', 'origin');
+  const nested = path.join(work, 'nested');
+  fs.mkdirSync(nested);
+  fs.writeFileSync(path.join(nested, 'schema.json'), '{}');
+  const r = checkBernsteinRepo(nested, {});
+  assert.equal(r.ok, false);
+  assert.equal(r.check, 'git work tree');
+});
+
+test('untracked file fails', () => {
   const { work } = fixture();
   fs.writeFileSync(path.join(work, 'b'), 'x');
+  const r = checkBernsteinRepo(work, {});
+  assert.equal(r.ok, false);
+  assert.equal(r.check, 'clean tree');
+});
+
+test('untracked file fails even with status.showUntrackedFiles=no', () => {
+  const { work } = fixture();
+  git(work, 'config', 'status.showUntrackedFiles', 'no');
+  fs.writeFileSync(path.join(work, 'b'), 'x');
+  const r = checkBernsteinRepo(work, {});
+  assert.equal(r.ok, false);
+  assert.equal(r.check, 'clean tree');
+});
+
+test('modified tracked file fails', () => {
+  const { work } = fixture();
+  fs.writeFileSync(path.join(work, 'a'), '2');
   const r = checkBernsteinRepo(work, {});
   assert.equal(r.ok, false);
   assert.equal(r.check, 'clean tree');

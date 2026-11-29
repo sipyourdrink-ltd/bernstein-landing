@@ -10,7 +10,7 @@
  *
  * `BERNSTEIN_REPO_ALLOW_UNCLEAN=1` skips every check.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 function git(repo, args) {
@@ -30,7 +30,15 @@ export function checkBernsteinRepo(repo, env = process.env) {
   if (inside.status !== 0 || inside.stdout.trim() !== 'true') {
     return { ok: false, check: 'git work tree', detail: 'not a git work tree' };
   }
-  const status = git(repo, ['status', '--porcelain']);
+  // git walks up to an enclosing repository when `repo` has no .git of
+  // its own; every later check would then describe the parent instead.
+  const top = git(repo, ['rev-parse', '--show-toplevel']);
+  if (top.status !== 0 || realpathSync(top.stdout.trim()) !== realpathSync(repo)) {
+    return { ok: false, check: 'git work tree', detail: 'path is not the root of a git work tree' };
+  }
+  // Explicit flag: a `status.showUntrackedFiles=no` config would otherwise
+  // hide untracked schemas and manifests that the sync steps glob.
+  const status = git(repo, ['status', '--porcelain', '--untracked-files=normal']);
   if (status.status !== 0) {
     return { ok: false, check: 'clean tree', detail: 'git status failed' };
   }
