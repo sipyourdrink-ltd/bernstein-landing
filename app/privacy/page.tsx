@@ -210,6 +210,18 @@ export default function PrivacyPage() {
               established by this proxy code.
             </p>
             <p>
+              Until 19 September 2026 the docs assistant wrote the full text
+              of questions and answers to a log on the server, together with
+              a session identifier, the country, a shortened browser name and
+              a daily-salted hash of the IP address. A separate table, written
+              on 5 September 2026, holds the full text of questions sent to
+              the assistant between May and July 2026, each with the time, the
+              locale, a hash of the IP address and a numerical representation
+              used for search. Both were read on 29 November 2026 to analyse,
+              in aggregate, what visitors asked about. They are not used for
+              anything else.
+            </p>
+            <p>
               Outside the dialog, a submitted question is written into the
               page address as <code>?q=</code>; text still being typed is not.
               Opening or reloading a link with that parameter automatically
