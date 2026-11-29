@@ -212,16 +212,19 @@ export default function PrivacyPage() {
             <p>
               Until 19 September 2026 the docs assistant wrote the full text
               of questions and answers to a log on the server, together with
-              the time, a session identifier, the country, the browser and
-              operating system family (no version numbers) and a daily-salted
-              hash of the IP address. A separate table, written on 5 September
-              2026, holds the full text of questions sent to the assistant
-              from May to July 2026, each with the time, the locale, a hash of
-              the IP address and an embedding (a numerical representation of
-              the text). Both were read on 29 November 2026 to analyse, in
-              aggregate, what visitors asked about. They are not used for
-              anything else and will be deleted on 1 January 2027, and their
-              copies in backups by 30 April 2027.
+              the time, a session identifier made by hashing the IP address
+              with the full identification string of the browser and the
+              date, the country, the browser and operating system by name only
+              (no version numbers) and a daily-salted hash of the IP address.
+              A separate table, written on 5 September 2026, holds the full
+              text of questions sent to the assistant from May to July 2026,
+              each with the time, the locale, a hash of the IP address, the
+              model, timing, whether the question was declined, an identifier
+              of the answer and an embedding (a numerical representation of
+              the text). Both were read on
+              29 November 2026 to analyse, in aggregate, what visitors asked
+              about. They are not used for anything else. They will be deleted
+              on 1 January 2027, and their copies in backups by 30 April 2027.
             </p>
             <p>
               Outside the dialog, a submitted question is written into the
