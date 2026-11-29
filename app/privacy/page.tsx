@@ -219,8 +219,9 @@ export default function PrivacyPage() {
               from May to July 2026, each with the time, the locale, a hash of
               the IP address and an embedding (a numerical representation of
               the text). Both were read on 29 November 2026 to analyse, in
-              aggregate, what visitors asked about. They are held pending
-              deletion and are not used for anything else.
+              aggregate, what visitors asked about. They are not used for
+              anything else and will be deleted on 1 January 2027, and their
+              copies in backups by 30 April 2027.
             </p>
             <p>
               Outside the dialog, a submitted question is written into the
