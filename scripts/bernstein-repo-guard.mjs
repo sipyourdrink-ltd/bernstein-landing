@@ -32,9 +32,16 @@ export function checkBernsteinRepo(repo, env = process.env) {
   }
   // git walks up to an enclosing repository when `repo` has no .git of
   // its own; every later check would then describe the parent instead.
+  // Strip only the line ending: realpathSync('') resolves to cwd, and a
+  // path that vanishes mid-check throws, so both count as "not the root".
+  const notRoot = { ok: false, check: 'git work tree', detail: 'path is not the root of a git work tree' };
   const top = git(repo, ['rev-parse', '--show-toplevel']);
-  if (top.status !== 0 || realpathSync(top.stdout.trim()) !== realpathSync(repo)) {
-    return { ok: false, check: 'git work tree', detail: 'path is not the root of a git work tree' };
+  const topPath = top.status === 0 ? top.stdout.replace(/\r?\n$/, '') : '';
+  if (!topPath) return notRoot;
+  try {
+    if (realpathSync(topPath) !== realpathSync(repo)) return notRoot;
+  } catch {
+    return notRoot;
   }
   // Explicit flag: a `status.showUntrackedFiles=no` config would otherwise
   // hide untracked schemas and manifests that the sync steps glob.
