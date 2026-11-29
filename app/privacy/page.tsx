@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
 const SITE_URL = 'https://bernstein.run';
-const LAST_UPDATED = '2026-11-26';
+const LAST_UPDATED = '2026-11-29';
 
 export const metadata: Metadata = {
   title: 'Privacy',
