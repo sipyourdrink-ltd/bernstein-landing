@@ -18,7 +18,7 @@ export default function TermsPage() {
   return (
     <>
       <Nav />
-      <main className="blog-post-layout">
+      <main id="main" className="blog-post-layout">
         <article className="blog-post">
           <header className="blog-post-header">
             <h1>Terms of Use</h1>
@@ -94,7 +94,7 @@ export default function TermsPage() {
               If you subscribe to email updates, you can unsubscribe at any
               time from the link at the bottom of any email. We do not sell the
               list. The addresses are stored with Resend, which also sends
-              the emails (see the privacy page).
+              the emails (see the <a href="/privacy">privacy page</a>).
             </p>
 
             <h2>Governing law</h2>
@@ -106,9 +106,9 @@ export default function TermsPage() {
 
             <h2>Changes</h2>
             <p>
-              If these terms change, the &ldquo;Last updated&rdquo; date moves
-              and a note goes on the blog. Continued use of the site after
-              that means you accept the change.
+              If these terms change, the &ldquo;Last updated&rdquo; date at the
+              top moves. Continued use of the site after that means you
+              accept the change.
             </p>
 
             <h2>Contact</h2>

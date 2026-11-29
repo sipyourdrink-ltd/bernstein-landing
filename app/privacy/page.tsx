@@ -18,7 +18,7 @@ export default function PrivacyPage() {
   return (
     <>
       <Nav />
-      <main className="blog-post-layout">
+      <main id="main" className="blog-post-layout">
         <article className="blog-post">
           <header className="blog-post-header">
             <h1>Privacy</h1>
@@ -165,7 +165,7 @@ export default function PrivacyPage() {
             <h2>Turning analytics off</h2>
             <p>
               The site&rsquo;s browser code and hook automatically drop every
-              browser analytics request when your browser sends Global Privacy
+              tracker request (page views and events) when your browser sends Global Privacy
               Control or Do Not Track, or when browser storage cannot be read.
               You can also open your browser&rsquo;s developer console on this
               site and run{' '}
@@ -180,7 +180,10 @@ export default function PrivacyPage() {
               <code>localStorage.removeItem(&apos;umami:disabled&apos;)</code>
               {' '}and{' '}
               <code>localStorage.removeItem(&apos;umami.disabled&apos;)</code>.
-              Blocking <code>analytics.bernstein.run</code> in your browser
+              Opting out does not stop the browser from downloading the
+              tracker script itself from <code>analytics.bernstein.run</code>,
+              which that host sees like any file request. Blocking{' '}
+              <code>analytics.bernstein.run</code> in your browser
               blocks browser requests to that host; it does not block
               requests made by the site&rsquo;s server.
             </p>
@@ -191,7 +194,8 @@ export default function PrivacyPage() {
               the question to <code>/api/ask</code> on this site, together
               with up to the last eight messages of the current conversation
               (your earlier questions and the answers). The service that
-              answers is not part of this site&rsquo;s published source code.
+              answers and the site&rsquo;s <code>/api/ask</code> handler are
+              not part of this site&rsquo;s published source code.
             </p>
             <p>
               The site&rsquo;s proxy forwards the question (trimmed to 500
@@ -209,8 +213,7 @@ export default function PrivacyPage() {
               Outside the dialog, a submitted question is written into the
               page address as <code>?q=</code>; text still being typed is not.
               Opening or reloading a link with that parameter automatically
-              sends its question to the assistant. The dialog can put its
-              initial question in <code>?ask=</code>. Those addresses can be
+              sends its question to the assistant. Those addresses can be
               shared or sent to the site when loaded, even though the browser
               analytics hook removes those parameters from its own requests.
             </p>
