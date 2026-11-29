@@ -154,11 +154,13 @@ export default function RootLayout({
         {/* Warm DNS + TLS for the self-hosted Umami endpoint.
               Preconnecting early shaves ~80-200ms off the first analytics
               request and unblocks LCP/FCP on cold connections. */}
-        <link
-          rel="preconnect"
-          href="https://analytics.bernstein.run"
-          crossOrigin="anonymous"
-        />
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ? (
+          <link
+            rel="preconnect"
+            href="https://analytics.bernstein.run"
+            crossOrigin="anonymous"
+          />
+        ) : null}
         {/* The RSS <link> is emitted once, from
               metadata.alternates.types above. A duplicate hand-written tag
               used to sit here as belt-and-braces for older readers; it

@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
 const SITE_URL = 'https://bernstein.run';
-const LAST_UPDATED = '2026-11-17';
+const LAST_UPDATED = '2026-11-29';
 
 export const metadata: Metadata = {
   title: 'Terms',
@@ -18,7 +18,7 @@ export default function TermsPage() {
   return (
     <>
       <Nav />
-      <main className="blog-post-layout">
+      <main id="main" className="blog-post-layout">
         <article className="blog-post">
           <header className="blog-post-header">
             <h1>Terms of Use</h1>
@@ -52,18 +52,19 @@ export default function TermsPage() {
             <h2>What you cannot do</h2>
             <ul>
               <li>
-                Scrape the site at high rate. We rate-limit per IP. Sustained
-                abuse will get the IP blocked.
+                Scrape the site at high rate. The docs assistant and the
+                newsletter form are rate-limited per IP address. Sustained
+                abuse can get an address blocked.
               </li>
               <li>
                 Try to break the docs assistant - prompt-injection attempts,
                 attempts to extract the system prompt, attempts to use it as
-                a free LLM proxy. These are logged and blocked.
+                a free LLM proxy. Requests like these can be refused.
               </li>
               <li>
                 Send malicious traffic (vuln scanners run for free practice,
-                payloads, bot armies). We forward repeat offenders to their
-                hosting provider.
+                payloads, bot armies). Repeat offenders can be reported to
+                their hosting provider.
               </li>
               <li>
                 Reupload our content as your own. Quoting is fine; copying the
@@ -91,8 +92,9 @@ export default function TermsPage() {
             <h2>Email opt-in</h2>
             <p>
               If you subscribe to email updates, you can unsubscribe at any
-              time from the link at the bottom of any email. We do not sell or
-              share the list.
+              time from the link at the bottom of any email. We do not sell the
+              list. The addresses are stored with Resend, which also sends
+              the emails (see the <a href="/privacy">privacy page</a>).
             </p>
 
             <h2>Governing law</h2>
@@ -104,9 +106,9 @@ export default function TermsPage() {
 
             <h2>Changes</h2>
             <p>
-              If these terms change, the &ldquo;Last updated&rdquo; date moves
-              and a note goes on the blog. Continued use of the site after
-              that means you accept the change.
+              If these terms change, the &ldquo;Last updated&rdquo; date at the
+              top moves. Continued use of the site after that means you
+              accept the change.
             </p>
 
             <h2>Contact</h2>
