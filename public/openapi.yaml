@@ -228,11 +228,19 @@ paths:
     get:
       summary: Agent Logs
       description: |-
-        Return log file content for a session.
+        Return the log content for a running or finished agent session.
 
         Args:
-            session_id: Agent session ID.
-            tail_bytes: If > 0, return only the last N bytes of the log.
+            session_id: Agent session identifier (e.g. ``backend-abc12345``).
+            tail_bytes: When > 0, only the last *tail_bytes* of the file are
+                returned (partial leading line is stripped).  0 means full file.
+
+        Returns:
+            JSON with ``session_id``, ``content`` string, and ``size`` in bytes.
+
+        Raises:
+            HTTPException: 400 when session_id contains illegal characters,
+                404 when no log file exists for the session.
       operationId: agent_logs_agents__session_id__logs_get
       parameters:
         - name: session_id
@@ -256,7 +264,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AgentLogsResponse"
         "404":
-          description: No log file for session
+          description: No log for session
         "422":
           description: Validation Error
           content:
@@ -267,10 +275,19 @@ paths:
     post:
       summary: Agent Kill
       description: |-
-        Request that an agent session be killed.
+        Request termination of an agent by writing a ``.kill`` signal file.
 
-        Writes a ``.kill`` signal file that the orchestrator picks up on
-        its next tick.
+        The orchestrator polls for these files on each tick and calls
+        ``spawner.kill(session)`` for the matching session.
+
+        Args:
+            session_id: Agent session to terminate.
+
+        Returns:
+            JSON with ``session_id`` and ``kill_requested: true``.
+
+        Raises:
+            HTTPException 400 when session_id contains illegal characters.
       operationId: agent_kill_agents__session_id__kill_post
       parameters:
         - name: session_id
@@ -295,7 +312,27 @@ paths:
   /agents/{session_id}/stream:
     get:
       summary: Agent Stream
-      description: SSE stream of live log output for a session.
+      description: |-
+        Server-Sent Events stream of agent output for the given session.
+
+        Replays all existing log content first, then tails the file for new
+        lines.  Closes automatically after ``_MAX_IDLE_TICKS`` consecutive
+        polls with no new data (or no log file).
+
+        For synthetic agents (no real log file) the stream emits a single
+        ``unavailable`` event and closes immediately, avoiding an infinite
+        reconnect loop in the browser.
+
+        SSE event format::
+
+            data: {"type": "connected", "session_id": "<id>"}
+
+            data: {"line": "<log line>"}
+
+            data: {"type": "unavailable", "reason": "synthetic"}
+
+        Raises:
+            HTTPException 400 when session_id contains illegal characters.
       operationId: agent_stream_agents__session_id__stream_get
       parameters:
         - name: session_id
@@ -811,6 +848,10 @@ paths:
         created under that coordinator session.  Workers belonging to a
         coordinator should always pass their coordinator's session ID here
         to avoid stealing tasks from other namespaces.
+
+        Pass ``node_id`` to name the cluster node the claim is made for, so
+        the health gate judges the registered node even when the recorded
+        owner is a parent session ID (see :func:`_resolve_claiming_node`).
       operationId: next_task_tasks_next__role__get
       parameters:
         - name: role
@@ -835,6 +876,14 @@ paths:
               - type: string
               - type: "null"
             title: Parent Session Id
+        - name: node_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: "null"
+            title: Node Id
       responses:
         "200":
           description: Successful Response
@@ -891,6 +940,12 @@ paths:
 
         Pass ``claimed_by_session`` to record which parent orchestrator
         session owns this claim.
+
+        Pass ``node_id`` to name the registered cluster node the claim is
+        made for. A node the registry knows but that cannot accept work
+        (unhealthy telemetry, cordoned, draining, offline) is refused with
+        409 until it recovers; the parent session stays the recorded claim
+        owner either way (#7853).
       operationId: claim_task_tasks__task_id__claim_post
       parameters:
         - name: task_id
@@ -915,6 +970,14 @@ paths:
               - type: string
               - type: "null"
             title: Claimed By Session
+        - name: node_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: "null"
+            title: Node Id
       responses:
         "200":
           description: Successful Response
@@ -925,7 +988,7 @@ paths:
         "404":
           description: Task not found
         "409":
-          description: Version conflict or invalid state
+          description: Version conflict, invalid state, or claiming node not accepting work
         "422":
           description: Validation Error
           content:
@@ -1177,6 +1240,17 @@ paths:
           schema:
             type: string
             title: Task Id
+        - name: stop_mode
+          in: query
+          required: false
+          schema:
+            enum:
+              - immediate
+              - request
+              - confirm
+            type: string
+            default: immediate
+            title: Stop Mode
       requestBody:
         required: true
         content:
@@ -1543,8 +1617,16 @@ paths:
       description: |-
         Update mutable task fields (role, priority, model) - manager corrections.
 
-        Used by the manager agent or dashboard to correct mis-assigned tasks,
-        adjust priority, or change model without interrupting the orchestrator.
+        Used by the operator, the orchestrator or the dashboard to correct
+        mis-assigned tasks, adjust priority, or change model without
+        interrupting the orchestrator.
+
+        An agent token may not move a task between roles: a ``role`` in the
+        body must equal the token's role *and* the task's current role, so a
+        worker cannot re-label a task into its own role and then claim it.
+        Role reassignment stays with operator credentials. Task-scoped agents
+        cannot set ``cli`` or the ladder-position fields; those changes require
+        operator credentials or an unscoped run-root identity.
       operationId: patch_task_tasks__task_id__patch
       parameters:
         - name: task_id
@@ -1912,6 +1994,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /administrative-runs:
+    post:
+      summary: Create Administrative Run
+      operationId: create_administrative_run_administrative_runs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdministrativeRunCreate"
+        required: true
+      responses:
+        "201":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdministrativeRunStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /administrative-runs/{run_id}:
+    get:
+      summary: Administrative Run Status
+      operationId: administrative_run_status_administrative_runs__run_id__get
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Run Id
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdministrativeRunStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /tasks/claim-receipt:
     post:
       summary: Claim Receipt
@@ -1924,6 +2053,11 @@ paths:
         ``record_task_claim_receipt`` (no new event type), and the returned
         receipt embeds that event's chain head so the claim verifies offline. A
         filter matching no eligible row returns a signed refusal receipt.
+
+        Legacy backlog rows retain precedence in the default tenant. Otherwise
+        this route acquires the original tenant-scoped TaskStore row atomically.
+        TaskStore receipts include backlogSource="task_store" and a hash-bound,
+        caller-scoped backlogSnapshot for independent offline verification.
       operationId: claim_receipt_tasks_claim_receipt_post
       requestBody:
         content:
@@ -2017,6 +2151,76 @@ paths:
                 items:
                   $ref: "#/components/schemas/TaskMessageResponse"
                 title: Response Get Task Messages Tasks  Task Id  Messages Get
+        "404":
+          description: Task not found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /tasks/{task_id}/ask:
+    post:
+      summary: Ask Task
+      description: Block ``task_id`` cooperatively until its mailbox rendezvous closes.
+      operationId: ask_task_tasks__task_id__ask_post
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskAskRequest"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskAskResponse"
+        "403":
+          description: Task scope mismatch
+        "404":
+          description: Task not found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /tasks/{task_id}/rendezvous/reply:
+    post:
+      summary: Reply To Rendezvous
+      description: Append the answer and close for a rendezvous awaited by ``task_id``.
+      operationId: reply_to_rendezvous_tasks__task_id__rendezvous_reply_post
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRendezvousReplyRequest"
+      responses:
+        "201":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskRendezvousReplyResponse"
+        "403":
+          description: Task scope mismatch
         "404":
           description: Task not found
         "422":
@@ -2211,8 +2415,9 @@ paths:
                 $ref: "#/components/schemas/NodeResponse"
         "401":
           description: Cluster authentication failed
-        "404":
-          description: Node not registered
+        "410":
+          description: Node id unknown to this server (e.g. registry lost across a restart); the node must
+            re-register via POST /cluster/nodes
         "422":
           description: Validation Error
           content:
@@ -2703,6 +2908,80 @@ paths:
             text/event-stream:
               schema:
                 type: string
+  /events/tasks:
+    get:
+      summary: Task Events
+      description: |-
+        Stream future task.created notifications for an authorized role and tenant.
+
+        Initial heartbeat acknowledges registration. No replay; disconnect ends the subscription.
+      operationId: task_events_events_tasks_get
+      parameters:
+        - name: role
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: ^[a-zA-Z0-9_-]+$
+            title: Role
+      responses:
+        "200":
+          description: Server-Sent Events stream. The response body does not terminate.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /events/thread:
+    get:
+      summary: Thread Events
+      description: |-
+        Stream one run's journal as hash-anchored ``thread.step`` frames.
+
+        Serves :func:`~bernstein.core.replay.thread_projection.project_journal`
+        for ``.sdd/runs/<run>/journal.jsonl`` over SSE. Each frame's ``id`` is
+        the row's journal index, so a client that reconnects with
+        ``Last-Event-ID`` resumes after the last row it saw, across server
+        restarts, for as long as the run journal is on disk. ``/events`` is
+        unchanged; this is a sibling stream pinned to one run per connection.
+
+        Ids sent on a connection are strictly increasing: a row whose index is
+        not above the last one sent (a duplicate or out-of-order index) is not
+        sent. Rows the journal reader cannot decode, including a partly
+        written last line, are skipped until they become decodable. Heartbeats
+        carry no ``id`` and never move a client's cursor. The stream ends if
+        the journal file disappears (for example after retention pruning).
+      operationId: thread_events_events_thread_get
+      parameters:
+        - name: run
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: ^[A-Za-z0-9_.-]+$
+            title: Run
+      responses:
+        "200":
+          description: Server-Sent Events stream. The response body does not terminate.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /badge.json:
     get:
       summary: Get Badge
@@ -2949,10 +3228,10 @@ paths:
     post:
       summary: Generic Webhook
       description: |-
-        Create a task directly from a generic inbound webhook payload.
+        Create a task from a generic inbound webhook payload.
 
-        The endpoint is intentionally small and separate from the trigger-manager
-        flow: callers POST a task-shaped payload and Bernstein creates one task.
+        After authentication, matching trigger rules can suppress task creation.
+        Policy suppressions are recorded in trigger history and return HTTP 409.
         ``BERNSTEIN_WEBHOOK_SECRET`` must be configured (fail-closed; )
         and each request must carry a fresh ``X-Bernstein-Timestamp`` header
         plus a matching ``X-Bernstein-Webhook-Signature-256`` HMAC over
@@ -4409,6 +4688,51 @@ paths:
           content:
             application/json:
               schema: {}
+  /claim-admission:
+    get:
+      summary: Claim Admission Status
+      operationId: claim_admission_status_claim_admission_get
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimAdmissionStatus"
+  /claim-admission/{action}:
+    post:
+      summary: Change Claim Admission
+      operationId: change_claim_admission_claim_admission__action__post
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema:
+            enum:
+              - enroll
+              - halt
+              - resume
+            type: string
+            title: Action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimControlRequest"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimAdmissionStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /identities:
     get:
       tags:
@@ -4697,10 +5021,12 @@ paths:
       description: |-
         Approve a pending approval request.
 
-        Writes a .approved decision file so the orchestrator poll loop unblocks.
-        The pending file is then removed.
+        Writes a signed ``.approved`` decision record (source ``web``, attributed
+        to the authenticated principal, bound to the open request's nonce) so the
+        orchestrator poll loop unblocks. The pending file is then removed.
 
         Args:
+            request: The HTTP request; its credentials name the principal.
             task_id: Task ID to approve.
             body: Optional reason metadata.
 
@@ -4732,6 +5058,8 @@ paths:
                 title: Response Approve Task Approvals  Task Id  Approve Post
         "400":
           description: Invalid task_id format
+        "401":
+          description: No authenticated principal to attribute the decision to
         "404":
           description: No pending approval for task
         "422":
@@ -4740,6 +5068,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+        "503":
+          description: Decision key unavailable
   /approvals/{task_id}/reject:
     post:
       tags:
@@ -4748,10 +5078,11 @@ paths:
       description: |-
         Reject a pending approval request.
 
-        Writes a .rejected decision file so the orchestrator poll loop unblocks.
-        The pending file is then removed.
+        Writes a signed ``.rejected`` decision record (source ``web``) so the
+        orchestrator poll loop unblocks. The pending file is then removed.
 
         Args:
+            request: The HTTP request; its credentials name the principal.
             task_id: Task ID to reject.
             body: Optional reason metadata.
 
@@ -4783,6 +5114,8 @@ paths:
                 title: Response Reject Task Approvals  Task Id  Reject Post
         "400":
           description: Invalid task_id format
+        "401":
+          description: No authenticated principal to attribute the decision to
         "404":
           description: No pending approval for task
         "422":
@@ -4791,6 +5124,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+        "503":
+          description: Decision key unavailable
   /approvals/queue:
     get:
       tags:
@@ -4835,8 +5170,8 @@ paths:
 
         The request body must echo the ``nonce`` the gate issued when the
         approval was queued. Mismatches return ``409 NONCE_MISMATCH``; a
-        nonce replayed against an already-resolved or evicted approval
-        returns ``410 NONCE_EXPIRED``. The resolution is attributed to the
+        nonce for an expired, already-resolved or evicted approval returns
+        ``410 NONCE_EXPIRED``. The resolution is attributed to the
         principal the request authenticated as. When scoped tokens are
         configured and the request presents none, the call is refused with
         ``401`` rather than recorded against an unnamed caller; when no scoped
@@ -5349,9 +5684,8 @@ paths:
       description: |-
         Return the RFC 7643 §5 discovery document for this service provider.
 
-        Everything reported here is what the mounted surface actually does. The
-        write operations are absent rather than advertised-and-unimplemented, and
-        the deletion semantics a client will eventually meet are stated now.
+        Everything reported here is what the mounted surface actually does,
+        including the soft-delete semantics a client meets on ``DELETE``.
       operationId: service_provider_config_scim_v2_ServiceProviderConfig_get
       responses:
         "200":
@@ -5557,8 +5891,8 @@ paths:
       description: |-
         Apply RFC 7644 §3.5.2 PATCH operations to a user.
 
-        This slice implements only the active=false deactivation path. Full PATCH
-        support for arbitrary attribute updates belongs to a later slice.
+        Only the deactivation operation (``replace`` of ``active`` with ``false``)
+        is supported; any other operation is rejected with 400 ``invalidValue``.
       operationId: patch_user_scim_v2_Users__user_id__patch
       parameters:
         - name: user_id
@@ -6338,7 +6672,7 @@ paths:
     post:
       tags:
         - governance
-      summary: Verify Receipt
+      summary: Verify Receipt Endpoint
       description: |-
         Verify the posted receipt file and return the verdict document.
 
@@ -6357,7 +6691,7 @@ paths:
         A key arriving in the same request as the receipt is not an out-of-band
         anchor -- it is the same channel, and treating it as one would report
         provenance on the strength of the upload rather than of any evidence.
-      operationId: verify_receipt_governance_verify_receipt_post
+      operationId: verify_receipt_endpoint_governance_verify_receipt_post
       responses:
         "200":
           description: Successful Response
@@ -7272,11 +7606,19 @@ paths:
     get:
       summary: Agent Logs
       description: |-
-        Return log file content for a session.
+        Return the log content for a running or finished agent session.
 
         Args:
-            session_id: Agent session ID.
-            tail_bytes: If > 0, return only the last N bytes of the log.
+            session_id: Agent session identifier (e.g. ``backend-abc12345``).
+            tail_bytes: When > 0, only the last *tail_bytes* of the file are
+                returned (partial leading line is stripped).  0 means full file.
+
+        Returns:
+            JSON with ``session_id``, ``content`` string, and ``size`` in bytes.
+
+        Raises:
+            HTTPException: 400 when session_id contains illegal characters,
+                404 when no log file exists for the session.
       operationId: agent_logs_api_v1_agents__session_id__logs_get
       parameters:
         - name: session_id
@@ -7300,7 +7642,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/AgentLogsResponse"
         "404":
-          description: No log file for session
+          description: No log for session
         "422":
           description: Validation Error
           content:
@@ -7311,10 +7653,19 @@ paths:
     post:
       summary: Agent Kill
       description: |-
-        Request that an agent session be killed.
+        Request termination of an agent by writing a ``.kill`` signal file.
 
-        Writes a ``.kill`` signal file that the orchestrator picks up on
-        its next tick.
+        The orchestrator polls for these files on each tick and calls
+        ``spawner.kill(session)`` for the matching session.
+
+        Args:
+            session_id: Agent session to terminate.
+
+        Returns:
+            JSON with ``session_id`` and ``kill_requested: true``.
+
+        Raises:
+            HTTPException 400 when session_id contains illegal characters.
       operationId: agent_kill_api_v1_agents__session_id__kill_post
       parameters:
         - name: session_id
@@ -7339,7 +7690,27 @@ paths:
   /api/v1/agents/{session_id}/stream:
     get:
       summary: Agent Stream
-      description: SSE stream of live log output for a session.
+      description: |-
+        Server-Sent Events stream of agent output for the given session.
+
+        Replays all existing log content first, then tails the file for new
+        lines.  Closes automatically after ``_MAX_IDLE_TICKS`` consecutive
+        polls with no new data (or no log file).
+
+        For synthetic agents (no real log file) the stream emits a single
+        ``unavailable`` event and closes immediately, avoiding an infinite
+        reconnect loop in the browser.
+
+        SSE event format::
+
+            data: {"type": "connected", "session_id": "<id>"}
+
+            data: {"line": "<log line>"}
+
+            data: {"type": "unavailable", "reason": "synthetic"}
+
+        Raises:
+            HTTPException 400 when session_id contains illegal characters.
       operationId: agent_stream_api_v1_agents__session_id__stream_get
       parameters:
         - name: session_id
@@ -7855,6 +8226,10 @@ paths:
         created under that coordinator session.  Workers belonging to a
         coordinator should always pass their coordinator's session ID here
         to avoid stealing tasks from other namespaces.
+
+        Pass ``node_id`` to name the cluster node the claim is made for, so
+        the health gate judges the registered node even when the recorded
+        owner is a parent session ID (see :func:`_resolve_claiming_node`).
       operationId: next_task_api_v1_tasks_next__role__get
       parameters:
         - name: role
@@ -7879,6 +8254,14 @@ paths:
               - type: string
               - type: "null"
             title: Parent Session Id
+        - name: node_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: "null"
+            title: Node Id
       responses:
         "200":
           description: Successful Response
@@ -7935,6 +8318,12 @@ paths:
 
         Pass ``claimed_by_session`` to record which parent orchestrator
         session owns this claim.
+
+        Pass ``node_id`` to name the registered cluster node the claim is
+        made for. A node the registry knows but that cannot accept work
+        (unhealthy telemetry, cordoned, draining, offline) is refused with
+        409 until it recovers; the parent session stays the recorded claim
+        owner either way (#7853).
       operationId: claim_task_api_v1_tasks__task_id__claim_post
       parameters:
         - name: task_id
@@ -7959,6 +8348,14 @@ paths:
               - type: string
               - type: "null"
             title: Claimed By Session
+        - name: node_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: "null"
+            title: Node Id
       responses:
         "200":
           description: Successful Response
@@ -7969,7 +8366,7 @@ paths:
         "404":
           description: Task not found
         "409":
-          description: Version conflict or invalid state
+          description: Version conflict, invalid state, or claiming node not accepting work
         "422":
           description: Validation Error
           content:
@@ -8221,6 +8618,17 @@ paths:
           schema:
             type: string
             title: Task Id
+        - name: stop_mode
+          in: query
+          required: false
+          schema:
+            enum:
+              - immediate
+              - request
+              - confirm
+            type: string
+            default: immediate
+            title: Stop Mode
       requestBody:
         required: true
         content:
@@ -8587,8 +8995,16 @@ paths:
       description: |-
         Update mutable task fields (role, priority, model) - manager corrections.
 
-        Used by the manager agent or dashboard to correct mis-assigned tasks,
-        adjust priority, or change model without interrupting the orchestrator.
+        Used by the operator, the orchestrator or the dashboard to correct
+        mis-assigned tasks, adjust priority, or change model without
+        interrupting the orchestrator.
+
+        An agent token may not move a task between roles: a ``role`` in the
+        body must equal the token's role *and* the task's current role, so a
+        worker cannot re-label a task into its own role and then claim it.
+        Role reassignment stays with operator credentials. Task-scoped agents
+        cannot set ``cli`` or the ladder-position fields; those changes require
+        operator credentials or an unscoped run-root identity.
       operationId: patch_task_api_v1_tasks__task_id__patch
       parameters:
         - name: task_id
@@ -8956,6 +9372,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/administrative-runs:
+    post:
+      summary: Create Administrative Run
+      operationId: create_administrative_run_api_v1_administrative_runs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdministrativeRunCreate"
+        required: true
+      responses:
+        "201":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdministrativeRunStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/administrative-runs/{run_id}:
+    get:
+      summary: Administrative Run Status
+      operationId: administrative_run_status_api_v1_administrative_runs__run_id__get
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Run Id
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdministrativeRunStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/tasks/claim-receipt:
     post:
       summary: Claim Receipt
@@ -8968,6 +9431,11 @@ paths:
         ``record_task_claim_receipt`` (no new event type), and the returned
         receipt embeds that event's chain head so the claim verifies offline. A
         filter matching no eligible row returns a signed refusal receipt.
+
+        Legacy backlog rows retain precedence in the default tenant. Otherwise
+        this route acquires the original tenant-scoped TaskStore row atomically.
+        TaskStore receipts include backlogSource="task_store" and a hash-bound,
+        caller-scoped backlogSnapshot for independent offline verification.
       operationId: claim_receipt_api_v1_tasks_claim_receipt_post
       requestBody:
         content:
@@ -9061,6 +9529,76 @@ paths:
                 items:
                   $ref: "#/components/schemas/TaskMessageResponse"
                 title: Response Get Task Messages Api V1 Tasks  Task Id  Messages Get
+        "404":
+          description: Task not found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/tasks/{task_id}/ask:
+    post:
+      summary: Ask Task
+      description: Block ``task_id`` cooperatively until its mailbox rendezvous closes.
+      operationId: ask_task_api_v1_tasks__task_id__ask_post
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskAskRequest"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskAskResponse"
+        "403":
+          description: Task scope mismatch
+        "404":
+          description: Task not found
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/tasks/{task_id}/rendezvous/reply:
+    post:
+      summary: Reply To Rendezvous
+      description: Append the answer and close for a rendezvous awaited by ``task_id``.
+      operationId: reply_to_rendezvous_api_v1_tasks__task_id__rendezvous_reply_post
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRendezvousReplyRequest"
+      responses:
+        "201":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskRendezvousReplyResponse"
+        "403":
+          description: Task scope mismatch
         "404":
           description: Task not found
         "422":
@@ -9255,8 +9793,9 @@ paths:
                 $ref: "#/components/schemas/NodeResponse"
         "401":
           description: Cluster authentication failed
-        "404":
-          description: Node not registered
+        "410":
+          description: Node id unknown to this server (e.g. registry lost across a restart); the node must
+            re-register via POST /cluster/nodes
         "422":
           description: Validation Error
           content:
@@ -9747,6 +10286,80 @@ paths:
             text/event-stream:
               schema:
                 type: string
+  /api/v1/events/tasks:
+    get:
+      summary: Task Events
+      description: |-
+        Stream future task.created notifications for an authorized role and tenant.
+
+        Initial heartbeat acknowledges registration. No replay; disconnect ends the subscription.
+      operationId: task_events_api_v1_events_tasks_get
+      parameters:
+        - name: role
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: ^[a-zA-Z0-9_-]+$
+            title: Role
+      responses:
+        "200":
+          description: Server-Sent Events stream. The response body does not terminate.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /api/v1/events/thread:
+    get:
+      summary: Thread Events
+      description: |-
+        Stream one run's journal as hash-anchored ``thread.step`` frames.
+
+        Serves :func:`~bernstein.core.replay.thread_projection.project_journal`
+        for ``.sdd/runs/<run>/journal.jsonl`` over SSE. Each frame's ``id`` is
+        the row's journal index, so a client that reconnects with
+        ``Last-Event-ID`` resumes after the last row it saw, across server
+        restarts, for as long as the run journal is on disk. ``/events`` is
+        unchanged; this is a sibling stream pinned to one run per connection.
+
+        Ids sent on a connection are strictly increasing: a row whose index is
+        not above the last one sent (a duplicate or out-of-order index) is not
+        sent. Rows the journal reader cannot decode, including a partly
+        written last line, are skipped until they become decodable. Heartbeats
+        carry no ``id`` and never move a client's cursor. The stream ends if
+        the journal file disappears (for example after retention pruning).
+      operationId: thread_events_api_v1_events_thread_get
+      parameters:
+        - name: run
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            pattern: ^[A-Za-z0-9_.-]+$
+            title: Run
+      responses:
+        "200":
+          description: Server-Sent Events stream. The response body does not terminate.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/badge.json:
     get:
       summary: Get Badge
@@ -9993,10 +10606,10 @@ paths:
     post:
       summary: Generic Webhook
       description: |-
-        Create a task directly from a generic inbound webhook payload.
+        Create a task from a generic inbound webhook payload.
 
-        The endpoint is intentionally small and separate from the trigger-manager
-        flow: callers POST a task-shaped payload and Bernstein creates one task.
+        After authentication, matching trigger rules can suppress task creation.
+        Policy suppressions are recorded in trigger history and return HTTP 409.
         ``BERNSTEIN_WEBHOOK_SECRET`` must be configured (fail-closed; )
         and each request must carry a fresh ``X-Bernstein-Timestamp`` header
         plus a matching ``X-Bernstein-Webhook-Signature-256`` HMAC over
@@ -11453,6 +12066,51 @@ paths:
           content:
             application/json:
               schema: {}
+  /api/v1/claim-admission:
+    get:
+      summary: Claim Admission Status
+      operationId: claim_admission_status_api_v1_claim_admission_get
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimAdmissionStatus"
+  /api/v1/claim-admission/{action}:
+    post:
+      summary: Change Claim Admission
+      operationId: change_claim_admission_api_v1_claim_admission__action__post
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema:
+            enum:
+              - enroll
+              - halt
+              - resume
+            type: string
+            title: Action
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimControlRequest"
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClaimAdmissionStatus"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
   /api/v1/identities:
     get:
       tags:
@@ -11741,10 +12399,12 @@ paths:
       description: |-
         Approve a pending approval request.
 
-        Writes a .approved decision file so the orchestrator poll loop unblocks.
-        The pending file is then removed.
+        Writes a signed ``.approved`` decision record (source ``web``, attributed
+        to the authenticated principal, bound to the open request's nonce) so the
+        orchestrator poll loop unblocks. The pending file is then removed.
 
         Args:
+            request: The HTTP request; its credentials name the principal.
             task_id: Task ID to approve.
             body: Optional reason metadata.
 
@@ -11776,6 +12436,8 @@ paths:
                 title: Response Approve Task Api V1 Approvals  Task Id  Approve Post
         "400":
           description: Invalid task_id format
+        "401":
+          description: No authenticated principal to attribute the decision to
         "404":
           description: No pending approval for task
         "422":
@@ -11784,6 +12446,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+        "503":
+          description: Decision key unavailable
   /api/v1/approvals/{task_id}/reject:
     post:
       tags:
@@ -11792,10 +12456,11 @@ paths:
       description: |-
         Reject a pending approval request.
 
-        Writes a .rejected decision file so the orchestrator poll loop unblocks.
-        The pending file is then removed.
+        Writes a signed ``.rejected`` decision record (source ``web``) so the
+        orchestrator poll loop unblocks. The pending file is then removed.
 
         Args:
+            request: The HTTP request; its credentials name the principal.
             task_id: Task ID to reject.
             body: Optional reason metadata.
 
@@ -11827,6 +12492,8 @@ paths:
                 title: Response Reject Task Api V1 Approvals  Task Id  Reject Post
         "400":
           description: Invalid task_id format
+        "401":
+          description: No authenticated principal to attribute the decision to
         "404":
           description: No pending approval for task
         "422":
@@ -11835,6 +12502,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
+        "503":
+          description: Decision key unavailable
   /api/v1/approvals/queue:
     get:
       tags:
@@ -11879,8 +12548,8 @@ paths:
 
         The request body must echo the ``nonce`` the gate issued when the
         approval was queued. Mismatches return ``409 NONCE_MISMATCH``; a
-        nonce replayed against an already-resolved or evicted approval
-        returns ``410 NONCE_EXPIRED``. The resolution is attributed to the
+        nonce for an expired, already-resolved or evicted approval returns
+        ``410 NONCE_EXPIRED``. The resolution is attributed to the
         principal the request authenticated as. When scoped tokens are
         configured and the request presents none, the call is refused with
         ``401`` rather than recorded against an unnamed caller; when no scoped
@@ -12393,9 +13062,8 @@ paths:
       description: |-
         Return the RFC 7643 §5 discovery document for this service provider.
 
-        Everything reported here is what the mounted surface actually does. The
-        write operations are absent rather than advertised-and-unimplemented, and
-        the deletion semantics a client will eventually meet are stated now.
+        Everything reported here is what the mounted surface actually does,
+        including the soft-delete semantics a client meets on ``DELETE``.
       operationId: service_provider_config_api_v1_scim_v2_ServiceProviderConfig_get
       responses:
         "200":
@@ -12601,8 +13269,8 @@ paths:
       description: |-
         Apply RFC 7644 §3.5.2 PATCH operations to a user.
 
-        This slice implements only the active=false deactivation path. Full PATCH
-        support for arbitrary attribute updates belongs to a later slice.
+        Only the deactivation operation (``replace`` of ``active`` with ``false``)
+        is supported; any other operation is rejected with 400 ``invalidValue``.
       operationId: patch_user_api_v1_scim_v2_Users__user_id__patch
       parameters:
         - name: user_id
@@ -13382,7 +14050,7 @@ paths:
     post:
       tags:
         - governance
-      summary: Verify Receipt
+      summary: Verify Receipt Endpoint
       description: |-
         Verify the posted receipt file and return the verdict document.
 
@@ -13401,7 +14069,7 @@ paths:
         A key arriving in the same request as the receipt is not an out-of-band
         anchor -- it is the same channel, and treating it as one would report
         provenance on the strength of the upload rather than of any evidence.
-      operationId: verify_receipt_api_v1_governance_verify_receipt_post
+      operationId: verify_receipt_endpoint_api_v1_governance_verify_receipt_post
       responses:
         "200":
           description: Successful Response
@@ -14612,6 +15280,69 @@ components:
         - updated_at
       title: ACPRunResponse
       description: ACP run in responses.
+    AdministrativeRunCreate:
+      properties:
+        goal:
+          type: string
+          maxLength: 8192
+          minLength: 1
+          title: Goal
+      type: object
+      required:
+        - goal
+      title: AdministrativeRunCreate
+      description: Create a manual container without planning or spawning agents.
+    AdministrativeRunStatus:
+      properties:
+        runId:
+          type: string
+          title: Runid
+        template:
+          type: string
+          const: administrative
+          title: Template
+          default: administrative
+        goal:
+          type: string
+          title: Goal
+        tenant_id:
+          type: string
+          title: Tenant Id
+        status:
+          type: string
+          enum:
+            - working
+            - completed
+          title: Status
+        tasks:
+          items:
+            additionalProperties:
+              type: string
+            type: object
+          type: array
+          title: Tasks
+        chainHead:
+          type: string
+          title: Chainhead
+        chainVerified:
+          type: boolean
+          const: true
+          title: Chainverified
+        receiptHash:
+          type: string
+          title: Receipthash
+      type: object
+      required:
+        - runId
+        - goal
+        - tenant_id
+        - status
+        - tasks
+        - chainHead
+        - chainVerified
+        - receiptHash
+      title: AdministrativeRunStatus
+      description: Authenticated task aggregate returned by administrative run surfaces.
     AgentIdentityStatus:
       type: string
       enum:
@@ -15111,6 +15842,53 @@ components:
         - timestamp
       title: ChannelResponseResponse
       description: Single channel response in API responses.
+    ClaimAdmissionStatus:
+      properties:
+        scope:
+          type: string
+          title: Scope
+        controller_id:
+          type: string
+          title: Controller Id
+        halted:
+          type: boolean
+          title: Halted
+        revision:
+          type: integer
+          title: Revision
+        actor:
+          type: string
+          title: Actor
+        reason:
+          type: string
+          title: Reason
+      type: object
+      required:
+        - scope
+        - controller_id
+        - halted
+        - revision
+        - actor
+        - reason
+      title: ClaimAdmissionStatus
+    ClaimControlRequest:
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Reason
+        expected_revision:
+          type: integer
+          minimum: 0
+          title: Expected Revision
+      additionalProperties: false
+      type: object
+      required:
+        - reason
+        - expected_revision
+      title: ClaimControlRequest
+      description: A reason, never an authority, controller path or installation selector.
     ClaimGossipRequest:
       properties:
         receipts:
@@ -15298,10 +16076,16 @@ components:
             - file_contains
             - llm_review
             - llm_judge
+            - schema_valid
+            - criteria_match
+            - hash_stable
+            - figures_grounded
+            - absence_verified
           title: Type
         value:
           type: string
           title: Value
+          description: Signal input. For test_passes, an operator-approved check identifier.
       type: object
       required:
         - type
@@ -15489,6 +16273,20 @@ components:
         - lines
       title: DiffHunk
       description: A single hunk in a file diff.
+    DispatchTier:
+      type: string
+      enum:
+        - local
+        - edge
+        - search
+        - research
+        - sandbox
+      title: DispatchTier
+      description: |-
+        Backend tier for multi-backend task dispatch (#6554).
+
+        Assigned by the decomposer or explicitly by the plan.
+        The dispatcher selects the backend adapter matching the task's tier.
     GraphQLRequest:
       properties:
         query:
@@ -15812,6 +16610,32 @@ components:
             type: string
           type: array
           title: Supported Models
+        disk_free_mb:
+          anyOf:
+            - type: integer
+              minimum: 0
+            - type: "null"
+          title: Disk Free Mb
+        mem_used_pct:
+          anyOf:
+            - type: number
+              maximum: 100
+              minimum: 0
+            - type: "null"
+          title: Mem Used Pct
+        mesh_rtt_ms:
+          anyOf:
+            - type: number
+              minimum: 0
+            - type: "null"
+          title: Mesh Rtt Ms
+        platform:
+          anyOf:
+            - type: string
+              maxLength: 64
+              pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+            - type: "null"
+          title: Platform
       type: object
       title: NodeCapacitySchema
       description: Advertised capacity of a cluster node.
@@ -16575,6 +17399,40 @@ components:
 
         There is deliberately no progress field. Progress is a chain-computed
         projection of journaled work, never postable.
+    TaskAskRequest:
+      properties:
+        awaited_task_id:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Awaited Task Id
+        question:
+          type: string
+          maxLength: 4096
+          minLength: 1
+          title: Question
+        timeout_s:
+          type: number
+          maximum: 3600
+          exclusiveMinimum: 0
+          title: Timeout S
+          default: 300
+      type: object
+      required:
+        - awaited_task_id
+        - question
+      title: TaskAskRequest
+      description: One blocking question from the task named in the route.
+    TaskAskResponse:
+      properties:
+        answer:
+          type: string
+          title: Answer
+      type: object
+      required:
+        - answer
+      title: TaskAskResponse
+      description: The exact stored UTF-8 answer selected by the rendezvous close.
     TaskBlockRequest:
       properties:
         reason:
@@ -16605,6 +17463,16 @@ components:
               type: object
             - type: "null"
           title: Payload
+        agent_branch:
+          anyOf:
+            - type: string
+            - type: "null"
+          title: Agent Branch
+        agent_sha:
+          anyOf:
+            - type: string
+            - type: "null"
+          title: Agent Sha
       type: object
       title: TaskCompleteRequest
       description: |-
@@ -16616,6 +17484,11 @@ components:
         refusal - and is schema-validated at the API boundary; an invalid
         payload is a typed ``contract_violation`` failure, never a silent
         accept. When ``payload`` is provided, ``result_summary`` is ignored.
+
+        Remote delivery (#6538): a worker node that pushed its agent branch
+        to the shared remote sets ``agent_branch`` and ``agent_sha`` so the
+        central can fetch and merge the work instead of looking for a local
+        worktree that does not exist.
     TaskCountsResponse:
       properties:
         open:
@@ -16686,6 +17559,10 @@ components:
           type: integer
           title: Suspended
           default: 0
+        stop_req:
+          type: integer
+          title: Stop Req
+          default: 0
         total:
           type: integer
           title: Total
@@ -16702,6 +17579,12 @@ components:
         new fields default to ``0``.
     TaskCreate:
       properties:
+        run_id:
+          anyOf:
+            - type: string
+              pattern: ^admin-[a-f0-9]{32}$
+            - type: "null"
+          title: Run Id
         id:
           anyOf:
             - type: string
@@ -16730,6 +17613,9 @@ components:
           type: integer
           title: Priority
           default: 2
+        dispatch_tier:
+          $ref: "#/components/schemas/DispatchTier"
+          default: local
         scope:
           type: string
           maxLength: 1000
@@ -16824,6 +17710,14 @@ components:
               maxLength: 1000
             - type: "null"
           title: Cli
+        requires:
+          items:
+            type: string
+            maxLength: 1000
+            minLength: 1
+          type: array
+          maxItems: 100
+          title: Requires
         batch_eligible:
           type: boolean
           title: Batch Eligible
@@ -17026,6 +17920,12 @@ components:
           maxLength: 1000
           minLength: 1
           title: Sender
+        acting_task_id:
+          anyOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+          title: Acting Task Id
         kind:
           type: string
           maxLength: 64
@@ -17052,7 +17952,8 @@ components:
         Body for POST /tasks/{task_id}/messages (#2357).
 
         Typed, size-capped worker mailbox payload. ``kind`` must be one of the
-        closed vocabulary (``finding`` / ``artefact_ref`` / ``question``).
+        closed vocabulary (``finding`` / ``artefact_ref`` / ``question`` /
+        ``rendezvous_open`` / ``rendezvous_closed``).
         The message body is capped by the mailbox chain to 4096 UTF-8 bytes
         (see ``task_mailbox.MAX_MESSAGE_BODY_BYTES``); the API model mirrors
         this limit so oversized bodies fail validation up front instead of
@@ -17133,9 +18034,49 @@ components:
             - type: string
             - type: "null"
           title: Model
+        cli:
+          anyOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+          title: Cli
+        meta_messages:
+          anyOf:
+            - items:
+                type: string
+              type: array
+              maxItems: 100
+            - type: "null"
+          title: Meta Messages
+        escalation_ladder_step:
+          anyOf:
+            - type: integer
+              maximum: 100
+              minimum: 0
+            - type: "null"
+          title: Escalation Ladder Step
+        escalation_ladder_attempts:
+          anyOf:
+            - type: integer
+              maximum: 100
+              minimum: 1
+            - type: "null"
+          title: Escalation Ladder Attempts
       type: object
       title: TaskPatchRequest
-      description: Body for PATCH /tasks/{task_id} - manager corrections.
+      description: |-
+        Body for PATCH /tasks/{task_id} - manager corrections.
+
+        ``meta_messages``, ``cli``, ``escalation_ladder_step`` and
+        ``escalation_ladder_attempts`` carry an evidence-gated escalation hop
+        (issue #4855): the context line, the step's adapter, and the ladder
+        position. ``model`` is the step's model id, unmodified.
+
+        There is deliberately no free-form ``metadata`` here. The ladder's
+        evidence is resolved from the audit chain and its spend from the cost
+        ledger, so no PATCH body can fabricate either. The route restricts
+        ``cli`` and both ladder-position fields to operator credentials and
+        unscoped run-root identities.
     TaskProgressRequest:
       properties:
         message:
@@ -17249,12 +18190,44 @@ components:
       type: object
       title: TaskReleaseRequest
       description: Body for POST /tasks/{task_id}/release.
+    TaskRendezvousReplyRequest:
+      properties:
+        open_entry_hash:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Open Entry Hash
+        answer:
+          type: string
+          maxLength: 4096
+          minLength: 1
+          title: Answer
+      type: object
+      required:
+        - open_entry_hash
+        - answer
+      title: TaskRendezvousReplyRequest
+      description: Answer one open rendezvous as the task named in the route.
+    TaskRendezvousReplyResponse:
+      properties:
+        reply:
+          $ref: "#/components/schemas/TaskMessageResponse"
+        close:
+          $ref: "#/components/schemas/TaskMessageResponse"
+      type: object
+      required:
+        - reply
+        - close
+      title: TaskRendezvousReplyResponse
+      description: The reply entry and close entry appended in protocol order.
     TaskReopenRequest:
       properties:
         reason:
           type: string
           title: Reason
           default: ""
+        dispatch_tier:
+          $ref: "#/components/schemas/DispatchTier"
       type: object
       title: TaskReopenRequest
       description: Body for POST /tasks/{task_id}/reopen.
@@ -17278,6 +18251,9 @@ components:
         priority:
           type: integer
           title: Priority
+        dispatch_tier:
+          $ref: "#/components/schemas/DispatchTier"
+          default: local
         scope:
           type: string
           title: Scope
@@ -17365,6 +18341,11 @@ components:
             - type: string
             - type: "null"
           title: Cli
+        requires:
+          items:
+            type: string
+          type: array
+          title: Requires
         batch_eligible:
           type: boolean
           title: Batch Eligible
@@ -17423,6 +18404,16 @@ components:
             - type: string
             - type: "null"
           title: Parent Session Id
+        claimed_by_session:
+          anyOf:
+            - type: string
+            - type: "null"
+          title: Claimed By Session
+        repo_root_commit:
+          anyOf:
+            - type: string
+            - type: "null"
+          title: Repo Root Commit
         retry_count:
           type: integer
           title: Retry Count
@@ -17888,6 +18879,12 @@ components:
       description: Body for ``POST /audit/verify`` (re-verify chain or chunk).
     WebhookTaskCreate:
       properties:
+        run_id:
+          anyOf:
+            - type: string
+              pattern: ^admin-[a-f0-9]{32}$
+            - type: "null"
+          title: Run Id
         id:
           anyOf:
             - type: string
@@ -17915,6 +18912,9 @@ components:
           type: integer
           title: Priority
           default: 2
+        dispatch_tier:
+          $ref: "#/components/schemas/DispatchTier"
+          default: local
         scope:
           type: string
           maxLength: 1000
@@ -18009,6 +19009,14 @@ components:
               maxLength: 1000
             - type: "null"
           title: Cli
+        requires:
+          items:
+            type: string
+            maxLength: 1000
+            minLength: 1
+          type: array
+          maxItems: 100
+          title: Requires
         batch_eligible:
           type: boolean
           title: Batch Eligible

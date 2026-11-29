@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "builtAt": "2026-10-14",
+  "builtAt": "2026-11-27",
   "mtimes": {
-    "app/page.tsx": "2026-09-26",
-    "app/cli-quickstart/page.tsx": "2026-09-18",
-    "app/cost/page.tsx": "2026-08-31",
-    "app/sponsors/page.tsx": "2026-08-31",
-    "app/tools/agent-md-bench/page.tsx": "2026-08-31",
-    "app/benchmarks/page.tsx": "2026-09-23",
-    "data/ask-seed.json": "2026-09-02",
-    "app/q/page.tsx": "2026-10-01",
-    "app/spec-driven/page.tsx": "2026-09-26",
-    "data/adapters.json": "2026-09-26",
-    "app/vs/page.tsx": "2026-10-14",
-    "lib/compare/data.ts": "2026-08-31",
-    "app/compare/page.tsx": "2026-09-23"
+    "app/page.tsx": "2026-11-27",
+    "app/cli-quickstart/page.tsx": "2026-11-27",
+    "app/cost/page.tsx": "2026-11-27",
+    "app/sponsors/page.tsx": "2026-11-12",
+    "app/tools/agent-md-bench/page.tsx": "2026-11-27",
+    "app/benchmarks/page.tsx": null,
+    "data/ask-seed.json": "2026-11-20",
+    "app/q/page.tsx": "2026-11-27",
+    "app/spec-driven/page.tsx": "2026-11-27",
+    "data/adapters.json": "2026-11-20",
+    "app/vs/page.tsx": null,
+    "lib/compare/data.ts": "2026-11-17",
+    "app/compare/page.tsx": null
   }
 }
