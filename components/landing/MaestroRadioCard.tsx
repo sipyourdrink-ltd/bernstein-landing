@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 type Mount = 'valve' | 'clean';
 
 const STREAMS: Record<Mount, string> = {
-  valve: 'https://patefona.com/radio-warm.mp3',
-  clean: 'https://patefona.com/radio.mp3',
+  valve: 'https://patefona.com/radio-world-warm.mp3',
+  clean: 'https://patefona.com/radio-world.mp3',
 };
 
 const FALLBACK_TRACK = '24/7 Literary & Classical Radio · −17 LUFS';

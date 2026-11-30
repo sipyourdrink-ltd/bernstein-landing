@@ -10,7 +10,7 @@ function cleanTitle(raw: string): string {
 
 export async function GET() {
   try {
-    const npRes = await fetch('https://patefona.com/nowplaying.json', {
+    const npRes = await fetch('https://patefona.com/nowplaying-world.json', {
       signal: AbortSignal.timeout(3000),
       cache: 'no-store',
     });
@@ -38,7 +38,10 @@ export async function GET() {
       };
       const raw = data.icestats?.source;
       const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
-      const main = list.find((s) => s.listenurl?.endsWith('/radio.mp3')) ?? list[0];
+      const main =
+        list.find((s) => s.listenurl?.endsWith('/radio-world-warm.mp3')) ??
+        list.find((s) => s.listenurl?.endsWith('/radio-world.mp3')) ??
+        list[0];
       if (main?.title) {
         return NextResponse.json(
           { live: true, title: cleanTitle(main.title) },
