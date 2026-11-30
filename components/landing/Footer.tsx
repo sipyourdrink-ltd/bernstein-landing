@@ -161,7 +161,7 @@ export function Footer() {
           <p>
             Named for Leonard Bernstein. Apache 2.0.
           </p>
-          <p style={{ fontSize: '0.75rem', opacity: 0.72, marginTop: '0.35rem' }}>
+          <p style={{ fontSize: '0.75rem', marginTop: '0.35rem' }}>
             {footerCredit.prefix}{' '}
             <a href={sharedLegal.footer.credit.href} rel="author">
               {sharedLegal.footer.credit.label}
@@ -174,9 +174,6 @@ export function Footer() {
                 <a href={item.href}>{item.label}</a>
               </span>
             ))}
-          </p>
-          <p style={{ fontSize: '0.7rem', opacity: 0.62, marginTop: '0.25rem', maxWidth: '72ch' }}>
-            {sharedLegal.footer.operatorDisclosure.en}
           </p>
         </div>
       </div>
