@@ -175,6 +175,9 @@ export function Footer() {
               </span>
             ))}
           </p>
+          <p style={{ fontSize: '0.7rem', opacity: 0.62, marginTop: '0.25rem', maxWidth: '72ch' }}>
+            {sharedLegal.footer.operatorDisclosure.en}
+          </p>
         </div>
       </div>
     </footer>

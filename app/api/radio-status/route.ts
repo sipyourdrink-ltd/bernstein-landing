@@ -40,8 +40,7 @@ export async function GET() {
       const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
       const main =
         list.find((s) => s.listenurl?.endsWith('/radio-world-warm.mp3')) ??
-        list.find((s) => s.listenurl?.endsWith('/radio-world.mp3')) ??
-        list[0];
+        list.find((s) => s.listenurl?.endsWith('/radio-world.mp3'));
       if (main?.title) {
         return NextResponse.json(
           { live: true, title: cleanTitle(main.title) },

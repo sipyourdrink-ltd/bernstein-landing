@@ -101,7 +101,12 @@ export function MaestroRadioCard() {
           .
         </p>
 
-        <audio ref={audioRef} preload="none" />
+        <audio
+          ref={audioRef}
+          preload="none"
+          onPause={() => setPlaying(false)}
+          onError={() => setPlaying(false)}
+        />
 
         <div
           style={{

@@ -249,6 +249,10 @@ const nextConfig = {
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
       {
+        source: '/404',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
+      {
         source: '/agents.json',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
