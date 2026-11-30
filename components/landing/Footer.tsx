@@ -3,6 +3,10 @@
 import { withUtm } from '@/lib/utm';
 import { ReadTheCode } from './ReadTheCode';
 import { PageSeal } from './PageSeal';
+import sharedLegal from '@/data/shared-legal.json';
+
+const footerCredit = sharedLegal.footer.credit.locales.en;
+const quietLinks = sharedLegal.footer.links.bySite['bernstein.run'] ?? sharedLegal.footer.links.default;
 
 export function Footer() {
   return (
@@ -156,6 +160,20 @@ export function Footer() {
           </p>
           <p>
             Named for Leonard Bernstein. Apache 2.0.
+          </p>
+          <p style={{ fontSize: '0.75rem', opacity: 0.72, marginTop: '0.35rem' }}>
+            {footerCredit.prefix}{' '}
+            <a href={sharedLegal.footer.credit.href} rel="author">
+              {sharedLegal.footer.credit.label}
+            </a>
+            . {footerCredit.suffix}
+            {' · '}
+            {quietLinks.map((item, idx) => (
+              <span key={item.key}>
+                {idx > 0 ? ' · ' : ''}
+                <a href={item.href}>{item.label}</a>
+              </span>
+            ))}
           </p>
         </div>
       </div>
