@@ -1,9 +1,14 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "caf6c7b088987f8cd586a0fd048cdff9a0f6d6a1",
+  "ref": "4b8a9e80b9bbbd063941e92aa96246f4e4b7e5ae",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-11-30",
+    "operatorDisclosure": {
+      "en": "Sip Your Drink is an unincorporated studio name of Alex Chernysh (Haifa, Israel), not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
+      "ru": "Sip Your Drink — незарегистрированное студийное имя частного лица Алекса Черныша (Alex Chernysh, Хайфа, Израиль), а не зарегистрированная компания или юридическое лицо (независимо от домена sipyourdrink.ltd и названия организации sipyourdrink-ltd на GitHub).",
+      "he": "Sip Your Drink הוא שם סטודיו לא מאוגד של אלכס צ'רניש (Alex Chernysh), אדם פרטי בחיפה, ישראל, ואינו חברה רשומה או תאגיד בע\"מ (על אף הדומיין sipyourdrink.ltd ושם הארגון sipyourdrink-ltd ב-GitHub)."
+    },
     "credit": {
       "href": "https://alexchernysh.com",
       "label": "alexchernysh.com",

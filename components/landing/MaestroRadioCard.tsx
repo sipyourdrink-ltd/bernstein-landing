@@ -177,6 +177,15 @@ export function MaestroRadioCard() {
             >
               patefona.com ↗
             </a>
+            <span>·</span>
+            <a
+              href="https://patefona.com/#credits"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: 'none' }}
+            >
+              AI IDs · Credits ↗
+            </a>
           </span>
         </div>
 
