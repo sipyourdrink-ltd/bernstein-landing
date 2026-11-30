@@ -181,7 +181,7 @@ const nextConfig = {
       { key: 'Reporting-Endpoints', value: reportingEndpoints },
       {
         key: 'Content-Security-Policy',
-        value: `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src ${connectSrc}; frame-src 'none'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri ${cspReportPath}; report-to csp-endpoint;`,
+        value: `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; media-src 'self' https://patefona.com; connect-src ${connectSrc}; frame-src 'none'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri ${cspReportPath}; report-to csp-endpoint;`,
       },
       {
         key: 'X-Robots-Tag',

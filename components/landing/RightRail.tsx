@@ -24,6 +24,7 @@
 import { useEffect, useState } from 'react';
 import { formatStars } from '@/lib/format-stars';
 import { withUtm } from '@/lib/utm';
+import { MaestroRadioCard } from './MaestroRadioCard';
 
 interface RightRailProps {
   /**
@@ -437,6 +438,8 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
           </div>
         </dl>
       </div>
+
+      <MaestroRadioCard />
     </aside>
   );
 }

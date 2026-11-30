@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "59828705c875b23ce11cc7d02c801d4deeb27c4c",
+  "ref": "caf6c7b088987f8cd586a0fd048cdff9a0f6d6a1",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-11-30",
@@ -41,23 +41,6 @@
         }
       ],
       "bySite": {
-        "alexchernysh.com": [
-          {
-            "key": "terms",
-            "label": "Terms",
-            "href": "/terms"
-          },
-          {
-            "key": "privacy",
-            "label": "Privacy",
-            "href": "/privacy"
-          },
-          {
-            "key": "notFound",
-            "label": "404",
-            "href": "/404"
-          }
-        ],
         "sipyourdrink.ltd": [
           {
             "key": "terms",
@@ -98,6 +81,74 @@
             "label": "About",
             "href": "/about"
           },
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404"
+          }
+        ],
+        "regularcv.com": [
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404"
+          }
+        ],
+        "getandantino.com": [
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404"
+          }
+        ],
+        "glyphshift.app": [
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404"
+          }
+        ],
+        "alexchernysh.com": [
           {
             "key": "terms",
             "label": "Terms",
