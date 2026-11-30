@@ -92,7 +92,7 @@ export function MaestroRadioCard() {
         <p style={{ margin: '0 0 0.6rem' }}>
           bernstein.run takes its name from Leonard Bernstein, in tribute to his grace on the podium. This site is about computers. You can hear the maestro himself{' '}
           <a
-            href="https://patefona.com/#find?q=Bernstein"
+            href="https://patefona.com/"
             target="_blank"
             rel="noopener noreferrer"
           >
