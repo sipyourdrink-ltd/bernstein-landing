@@ -1,11 +1,11 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "4b8a9e80b9bbbd063941e92aa96246f4e4b7e5ae",
+  "ref": "13da0a057f77898eded9b37979405daff68fa3dc",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-11-30",
     "operatorDisclosure": {
-      "en": "Sip Your Drink is an unincorporated studio name of Alex Chernysh (Haifa, Israel), not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
+      "en": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
       "ru": "Sip Your Drink — незарегистрированное студийное имя частного лица Алекса Черныша (Alex Chernysh, Хайфа, Израиль), а не зарегистрированная компания или юридическое лицо (независимо от домена sipyourdrink.ltd и названия организации sipyourdrink-ltd на GitHub).",
       "he": "Sip Your Drink הוא שם סטודיו לא מאוגד של אלכס צ'רניש (Alex Chernysh), אדם פרטי בחיפה, ישראל, ואינו חברה רשומה או תאגיד בע\"מ (על אף הדומיין sipyourdrink.ltd ושם הארגון sipyourdrink-ltd ב-GitHub)."
     },
@@ -208,6 +208,223 @@
         "cx": 157.5,
         "cy": 157.7,
         "r": 5.5
+      }
+    }
+  },
+  "terms": {
+    "schemaVersion": 1,
+    "site": "bernstein.run",
+    "docType": "terms",
+    "version": "1.0.0",
+    "effectiveDate": "2026-12-02",
+    "updatedAt": "2026-11-30",
+    "operator": {
+      "name": "Alex Chernysh",
+      "studioName": "Sip Your Drink",
+      "legalStatus": "individual",
+      "registeredCompany": false,
+      "city": "Haifa",
+      "country": "Israel",
+      "contactEmail": "forte@bernstein.run",
+      "governingLaw": "State of Israel",
+      "venue": "Competent courts of Haifa, Israel (subject to mandatory consumer-law carve-out)"
+    },
+    "defaultLocale": "en",
+    "supportedLocales": [
+      "en"
+    ],
+    "locales": {
+      "en": {
+        "lang": "en",
+        "dir": "ltr",
+        "eyebrow": "Terms · bernstein.run",
+        "title": "Terms of Use",
+        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-11-30",
+        "summary": "Rules for using bernstein.run: open-source licensing boundaries, docs assistant limits, non-endorsement notice, and Israeli law with mandatory consumer carve-outs.",
+        "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
+        "sections": [
+          {
+            "id": "scope",
+            "heading": "1. Scope, licences, and operator",
+            "paragraphs": [
+              "These Terms of Use cover the bernstein.run website and the public endpoints it exposes (including RSS, sitemaps, plain-markdown discovery routes, the blog, interactive browser calculators on /cost and /tools/agent-md-bench, the optional Patefona radio card, and the documentation assistant at /#ask).",
+              "The Bernstein orchestration software itself is licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0); that licence governs the Bernstein software, not this page. Published website source code in the bernstein-landing repository is governed by its repository LICENSE file, while project marks, long-form blog essays, and the shared Sisyphus 404 artwork remain subject to copyright and attribution rules below.",
+              "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle). Bernstein is named in tribute to orchestral conducting and has no affiliation with, sponsorship from, or endorsement by The Leonard Bernstein Office, Inc. or the estate of Leonard Bernstein."
+            ]
+          },
+          {
+            "id": "permitted-use",
+            "heading": "2. What you can do",
+            "paragraphs": [
+              "Read, link to, and quote anything on this site — cite us with a link back. Subscribe to the RSS feed in any reader, run the client-side calculators on /cost and /tools/agent-md-bench, listen to the optional Patefona radio card, and query the documentation assistant at /#ask at a reasonable human request rate."
+            ]
+          },
+          {
+            "id": "acceptable-use",
+            "heading": "3. What you cannot do",
+            "paragraphs": [
+              "When using bernstein.run and its public endpoints, you must not:"
+            ],
+            "bullets": [
+              "Scrape the site or poll endpoints at high rate. The documentation assistant, article summary routes, and newsletter form are rate-limited per IP address; sustained abuse can get an address blocked.",
+              "Attempt to break or repurpose the documentation assistant — including prompt-injection attacks, attempts to extract system instructions, or using /#ask as a general-purpose free LLM proxy. Such requests may be refused or blocked.",
+              "Send malicious traffic (automated vulnerability scanners, exploit payloads, or bot armies). Repeat offenders may be reported to their network or hosting provider.",
+              "Reupload full blog posts or documentation essays as your own work. Quoting excerpts with attribution is welcome; republishing whole articles without permission or attribution is not."
+            ]
+          },
+          {
+            "id": "assistant-and-radio",
+            "heading": "4. The docs assistant, email updates, and radio card",
+            "paragraphs": [
+              "/#ask (and article summary helpers) generate answers using large language models and may be inaccurate, incomplete, or out of date. Verify anything load-bearing against the primary repository and documentation before relying on it in production.",
+              "If you subscribe to email updates via /api/notify, you can unsubscribe at any time from the link at the bottom of any email. We do not sell the mailing list; addresses are stored and delivered via Resend as described in our Privacy Policy.",
+              "The optional MaestroRadioCard audio widget streams public-domain and open-licensed radio from patefona.com (also operated by Alex Chernysh) only when you press Play (preload=\"none\")."
+            ]
+          },
+          {
+            "id": "no-warranty",
+            "heading": "5. No warranty and limitation of liability",
+            "paragraphs": [
+              "The site, the documentation assistant, and the open-source Bernstein project are provided \"as is\" without warranties of any kind. Blog posts describe technical decisions and trade-offs; following them is your call. To the maximum extent permitted by law, Alex Chernysh is not liable for downstream outcomes — including broken builds, lost time, data loss, or API/compute bills incurred by AI agents you run. Nothing here limits statutory rights that cannot be waived under applicable law."
+            ]
+          },
+          {
+            "id": "governing-law",
+            "heading": "6. Governing law and jurisdiction",
+            "paragraphs": [
+              "These terms are governed by the laws of the State of Israel, without regard to conflict-of-laws principles. Any dispute arising out of or relating to these terms or the site shall be brought exclusively before the competent courts in Haifa, Israel, except to the extent mandatory consumer-protection or data-protection laws in your country of residence grant you an unwaivable right to bring proceedings in your local courts or rely on mandatory local protections. If any provision of these terms is held unenforceable, the remaining provisions continue in full force."
+            ]
+          },
+          {
+            "id": "changes-and-contact",
+            "heading": "7. Changes and contact",
+            "paragraphs": [
+              "If these terms change, the effective and last-updated dates at the top of this page move. Continued use of bernstein.run after an update takes effect means you accept the change.",
+              "Questions, takedown requests, and abuse reports: forte@bernstein.run."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "privacy": {
+    "schemaVersion": 1,
+    "site": "bernstein.run",
+    "docType": "privacy",
+    "version": "1.0.0",
+    "effectiveDate": "2026-12-02",
+    "updatedAt": "2026-11-30",
+    "operator": {
+      "name": "Alex Chernysh",
+      "studioName": "Sip Your Drink",
+      "legalStatus": "individual",
+      "registeredCompany": false,
+      "city": "Haifa",
+      "country": "Israel",
+      "contactEmail": "forte@bernstein.run",
+      "governingLaw": "State of Israel",
+      "venue": "Competent courts of Haifa, Israel (subject to mandatory consumer-law carve-out)"
+    },
+    "defaultLocale": "en",
+    "supportedLocales": [
+      "en"
+    ],
+    "locales": {
+      "en": {
+        "lang": "en",
+        "dir": "ltr",
+        "eyebrow": "Privacy · bernstein.run",
+        "title": "Privacy",
+        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-11-30",
+        "summary": "What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.",
+        "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
+        "sections": [
+          {
+            "id": "controller",
+            "heading": "1. Who runs this site and voluntary provision",
+            "paragraphs": [
+              "bernstein.run is the project site for Bernstein, an open-source governance layer for AI agents. It is run by Alex Chernysh, an individual in Haifa, Israel, who acts as the data controller. Contact for any privacy matter: forte@bernstein.run.",
+              "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
+              "Notice under Section 11 of the Israeli Privacy Protection Law, 5741-1981 (as amended by Amendment 13): you have no legal obligation to provide personal data on bernstein.run. Submitting an email address to /api/notify, sending a question to /#ask, or starting the optional radio player is entirely voluntary; if you choose not to submit an email or question, all public documentation, blog posts, and client-side tools remain open to you, though you will not receive newsletter emails or assistant answers."
+            ]
+          },
+          {
+            "id": "cookies-and-fonts",
+            "heading": "2. Cookies, fonts, and discovery routes",
+            "paragraphs": [
+              "The code of this site sets no cookies and reads none. The analytics script is loaded from a separate service; this statement covers the site's own code, not cookies that external services may set. Page fonts are self-hosted on this domain, so loading a page makes no font requests to external font services.",
+              "Public machine-readable discovery files and plain-markdown page routes (/llms.txt, /llms-ctx.txt, /llms-full.txt, /.well-known/* and /*.md) are read-only responses that set no cookies, store nothing in browsers, and load no browser analytics script."
+            ]
+          },
+          {
+            "id": "browser-storage",
+            "heading": "3. Storage in your browser",
+            "paragraphs": [
+              "The site's own code keeps these entries in your browser's local storage. They stay on your device; the site does not send them anywhere:"
+            ],
+            "bullets": [
+              "beta-notice:dismissed is set to 1 when you close the beta notice on the home page, so the notice stays closed.",
+              "umami:disabled and umami.disabled are only read by the site, never written. Set either entry to true or 1 yourself to turn browser analytics off, as described below."
+            ]
+          },
+          {
+            "id": "analytics",
+            "heading": "4. Analytics (GDPR Art. 6(1)(f))",
+            "paragraphs": [
+              "The site's own code uses no session storage. The site is configured to load Umami, an open-source analytics tool, from analytics.bernstein.run when an analytics website ID is configured (processed under GDPR Article 6(1)(f) legitimate interest in privacy-preserving documentation and traffic measurement). Its script tag restricts browser collection to bernstein.run, enables data-do-not-track, and excludes URL fragments via data-exclude-hash. It is set up for page views and three custom browser events:"
+            ],
+            "bullets": [
+              "outbound-click, for clicks on links to other sites. The event's only custom property is destination, the bare host name of the site the link points to (for example github.com), without the link's path, query or fragment.",
+              "install-snippet-copy, when you press an install command copy button on the site. The event's only custom property is method, naming which command slot was copied (pipx, brew, uv, docker or init), never clipboard text.",
+              "ai-referral, sent at most once on page load when the referring page host or inbound UTM source parameter matches a fixed allowlist of AI assistant services. The event's only custom property is source, set to one of claude.ai, chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, grok.com, x.ai, kagi.com, phind.com, you.com, chat.mistral.ai, chat.deepseek.com or poe.com, with no path, query text, cookie or browser storage."
+            ]
+          },
+          {
+            "id": "analytics-cleaning-and-opt-out",
+            "heading": "5. Payload scrubbing, server analytics, and turning analytics off",
+            "paragraphs": [
+              "Before the browser tracker sends a request, the site's hook strips any URL fragment and keeps only the utm_source, utm_medium, utm_campaign, utm_content and utm_term query parameters on the page and referrer addresses. Referrer values without an explicit HTTP or HTTPS scheme are cleared rather than resolved against this site, every other query parameter (including assistant questions, tokens and ad-click identifiers) is removed before sending, and the hook drops a page view when its cleaned address matches the previous one. Some outbound project links append static UTM parameters naming the page section on bernstein.run, with no visitor identifier.",
+              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, the document title, your browser language and screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Its storage, location lookup, session identification and deletion schedule are not defined by this site's published code; no retention period is confirmed here.",
+              "The docs assistant's server proxy also has a separate analytics path, enabled when an analytics website ID is configured. After a completed answer it sends a chat.message event with the model, timing, question and answer lengths, token counts, language, message position, cache status, similarity score and whether the answer was declined. It forwards the IP address, user agent and browser language with that event, but no question or answer text. The browser opt-out below does not control this server request.",
+              "Turning analytics off (GDPR Art. 21): The site's browser code and hook automatically drop every tracker request (page views and events) when your browser sends Global Privacy Control or Do Not Track, or when browser storage cannot be read. You can also open your browser's developer console on this site and run localStorage.setItem('umami:disabled', 'true') or localStorage.setItem('umami.disabled', '1'). The site's browser hook then drops tracker requests, including page views, outbound clicks, install-copy events and AI-referral events. This does not stop the docs assistant's server analytics. To turn browser analytics back on, run localStorage.removeItem('umami:disabled') and localStorage.removeItem('umami.disabled'). Opting out does not stop the browser from downloading the tracker script itself from analytics.bernstein.run, which that host sees like any file request. Blocking analytics.bernstein.run in your browser blocks browser requests to that host; it does not block requests made by the site's server."
+            ]
+          },
+          {
+            "id": "docs-assistant-and-tools",
+            "heading": "6. The docs assistant, radio card, and client-side tools",
+            "paragraphs": [
+              "When you ask the docs assistant a question, your browser sends the question to /api/ask on this site (and conversation compaction helpers may call /api/ask/summarise), together with up to the last eight messages of the current conversation (your earlier questions and the answers). The service that answers and the site's /api/ask handler are not part of this site's published source code.",
+              "The site's proxy forwards the question (trimmed to 500 characters), up to eight earlier messages (each capped at 2,000 characters), and the locale en to the answering service. When completion logging is configured, it also sends the question, response identifier, model, timing, locale and whether the answer was declined to that service in a completion record. The proxy's separate full-text conversation log writer is disabled. The downstream model and embedding providers, cache duration and record deletion periods are not established by this proxy code.",
+              "Until 19 September 2026 the docs assistant wrote the full text of questions and answers to a log on the server, together with the time, a session identifier, the country, the browser and operating system family (no version numbers) and a daily-salted hash of the IP address. A separate table, written on 5 September 2026, holds the full text of questions sent to the assistant from May to July 2026, each with the time, the locale, a hash of the IP address and an embedding (a numerical representation of the text). Both were read on 29 November 2026 to analyse, in aggregate, what visitors asked about. They are held pending deletion and are not used for anything else.",
+              "Outside the dialog, a submitted question is written into the page address as ?q=; text still being typed is not. Opening or reloading a link with that parameter automatically sends its question to the assistant. Those addresses can be shared or sent to the site when loaded, even though the browser analytics hook removes those parameters from its own requests.",
+              "The blog's summary buttons send the article slug and summary mode to /api/blog/summary. They do not send a free-text question. The interactive calculators and linters on /cost and /tools/agent-md-bench run inside your browser; the spend figures you enter and the context files you paste or drop there are not sent to this site's server or to analytics.",
+              "The optional MaestroRadioCard widget renders <audio preload=\"none\"> and streams audio from patefona.com (also operated by Alex Chernysh) only when you press Play, while live track titles are proxied server-side via /api/radio-status without forwarding visitor cookies or browser storage."
+            ]
+          },
+          {
+            "id": "email-logs-and-third-parties",
+            "heading": "7. E-mail updates, server logs, and third parties",
+            "paragraphs": [
+              "The newsletter form (GDPR Art. 6(1)(a) consent) sends the e-mail address you enter to /api/notify on this site. When configured, that service adds the address to the newsletter list stored with Resend and sends a confirmation e-mail through Resend. The address is collected for the newsletter. You may withdraw consent at any time (GDPR Art. 7(3)): the unsubscribe link marks your contact as unsubscribed; it does not delete the stored address. To request full deletion, write to forte@bernstein.run.",
+              "Server logs and CSP reports: A question included in a page address can reach servers when that address is requested. The web server's access-log fields and retention period are not specified by the site code. If your browser blocks something on this site under its content security policy, it may send a report to /api/csp-report. The site writes the policy directive, the blocked address, the page address, the policy disposition, the source file and line, and a code sample from accepted reports to its server log, limiting each field to 300 characters. Your IP address is used in memory to limit how many reports are accepted; the handler does not add it as a separate log field."
+            ],
+            "bullets": [
+              "Cloudflare, Inc. (EU/US) and Netcup GmbH (EU) are named in the site's service information as its CDN and hosting providers (transfers safeguarded under EU adequacy for Netcup EU and the EU-US Data Privacy Framework / SCCs for Cloudflare). Cloudflare sits in front of every public request and may attach edge headers such as Network Error Logging; this repository's code does not load Cloudflare browser analytics or challenge widgets, and does not establish provider request logging or cookie behaviour.",
+              "GitHub, Inc. (US): when the site shows sponsor avatars, your browser loads those images from GitHub. Server-side star, release and contributor counts are fetched and cached by the server without forwarding visitor IP addresses.",
+              "Resend, Inc. (US, Standard Contractual Clauses): stores newsletter addresses and sends confirmation and update e-mails.",
+              "Answering service & patefona.com: The docs assistant sends questions and conversation history to its answering service as described above (downstream model providers whose live configuration is outside published site code are not fixed here). Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU)."
+            ]
+          },
+          {
+            "id": "your-rights-and-changes",
+            "heading": "8. Your rights and policy changes",
+            "paragraphs": [
+              "Under the GDPR (Articles 15–22 and Article 21) and the Israeli Privacy Protection Law, 5741-1981 (Sections 13–14, including the right to inspect and correct personal data — זכות עיון ותיקון מידע), you may request access to, correction of, deletion of, restriction of, or a copy of data held about you, or object to legitimate-interest processing or withdraw newsletter consent.",
+              "Email forte@bernstein.run with your request and we will respond within 30 days. Tell us the approximate date and what you asked or which page you opened, so we can locate any relevant records. You also have the right to lodge a complaint with your local EU/EEA or UK data-protection supervisory authority, or in Israel with the Privacy Protection Authority (הרשות להגנת הפרטיות, gov.il).",
+              "If this policy changes, the effective and last-updated dates at the top will move."
+            ]
+          }
+        ]
       }
     }
   }

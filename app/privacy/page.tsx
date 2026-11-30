@@ -4,12 +4,13 @@ import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
 const SITE_URL = 'https://bernstein.run';
-const LAST_UPDATED = '2026-11-29';
+const LAST_UPDATED = '2026-11-30';
+const EFFECTIVE_DATE = '2026-12-02';
 
 export const metadata: Metadata = {
   title: 'Privacy',
   description:
-    'What bernstein.run records, what it keeps in your browser, and how to turn browser analytics off. Plain English.',
+    'What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.',
   alternates: { canonical: `${SITE_URL}/privacy` },
   robots: { index: true, follow: true },
 };
@@ -23,22 +24,41 @@ export default function PrivacyPage() {
           <header className="blog-post-header">
             <h1>Privacy</h1>
             <p className="blog-post-meta">
-              <time dateTime={LAST_UPDATED}>Last updated: {LAST_UPDATED}</time>
+              <time dateTime={LAST_UPDATED}>
+                Effective date: {EFFECTIVE_DATE} &middot; Last updated: {LAST_UPDATED}
+              </time>
             </p>
           </header>
 
           <div className="prose">
-            <h2>Who runs this site</h2>
+            <h2>1. Who runs this site and voluntary provision</h2>
             <p>
-              bernstein.run is the project site for Bernstein, an
-              open-source governance layer for AI agents. It is run by Alex
-              Chernysh, an individual, in Haifa, Israel. Sip Your Drink is the
-              studio name of Alex Chernysh. It is not a registered company.
+              bernstein.run is the project site for Bernstein, an open-source
+              governance layer for AI agents. It is run by Alex Chernysh, an
+              individual in Haifa, Israel, who acts as the data controller.
               Contact for any privacy matter:{' '}
               <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>.
             </p>
+            <p>
+              Sip Your Drink is an unincorporated studio name of Alex Chernysh,
+              an individual operating in Haifa, Israel, and is not a registered
+              company or limited-liability entity (notwithstanding the
+              sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization
+              handle).
+            </p>
+            <p>
+              Notice under Section 11 of the Israeli Privacy Protection Law,
+              5741-1981 (as amended by Amendment 13): you have no legal
+              obligation to provide personal data on bernstein.run. Submitting
+              an email address to the newsletter form, sending a question to the
+              documentation assistant, or starting the optional radio player is
+              entirely voluntary; if you choose not to submit an email or
+              question, all public documentation, blog posts, and client-side
+              tools remain open to you, though you will not receive newsletter
+              emails or assistant answers.
+            </p>
 
-            <h2>Cookies and fonts</h2>
+            <h2>2. Cookies, fonts, and discovery routes</h2>
             <p>
               The code of this site sets no cookies and reads none. The
               analytics script is loaded from a separate service; this
@@ -56,7 +76,7 @@ export default function PrivacyPage() {
               script.
             </p>
 
-            <h2>Storage in your browser</h2>
+            <h2>3. Storage in your browser</h2>
             <p>
               The site&rsquo;s own code keeps these entries in your
               browser&rsquo;s local storage. They stay on your device; the site
@@ -78,15 +98,17 @@ export default function PrivacyPage() {
             </ul>
             <p>The site&rsquo;s own code uses no session storage.</p>
 
-            <h2>Analytics</h2>
+            <h2>4. Analytics (GDPR Art. 6(1)(f))</h2>
             <p>
               The site is configured to load Umami, an open-source analytics
               tool, from{' '}
               <a href="https://analytics.bernstein.run" rel="noopener">
                 analytics.bernstein.run
               </a>
-              {' '}when an analytics website ID is configured. Its script tag
-              restricts browser collection to{' '}
+              {' '}when an analytics website ID is configured (processed under
+              GDPR Article 6(1)(f) legitimate interest in privacy-preserving
+              documentation and traffic measurement). Its script tag restricts
+              browser collection to{' '}
               <code data-tracker-domain>bernstein.run</code>, enables{' '}
               <code data-tracker-setting>data-do-not-track</code>, and excludes
               URL fragments via{' '}
@@ -123,6 +145,8 @@ export default function PrivacyPage() {
                 browser storage.
               </li>
             </ul>
+
+            <h2>5. Payload scrubbing, server analytics, and turning analytics off</h2>
             <p>
               Before the browser tracker sends a request, the site&rsquo;s hook
               strips any URL fragment and keeps only the{' '}
@@ -161,14 +185,12 @@ export default function PrivacyPage() {
               language with that event, but no question or answer text.
               The browser opt-out below does not control this server request.
             </p>
-
-            <h2>Turning analytics off</h2>
             <p>
-              The site&rsquo;s browser code and hook automatically drop every
-              tracker request (page views and events) when your browser sends Global Privacy
-              Control or Do Not Track, or when browser storage cannot be read.
-              You can also open your browser&rsquo;s developer console on this
-              site and run{' '}
+              Turning analytics off (GDPR Art. 21): The site&rsquo;s browser
+              code and hook automatically drop every tracker request (page views
+              and events) when your browser sends Global Privacy Control or Do
+              Not Track, or when browser storage cannot be read. You can also
+              open your browser&rsquo;s developer console on this site and run{' '}
               <code>localStorage.setItem(&apos;umami:disabled&apos;, &apos;true&apos;)</code>
               {' '}or{' '}
               <code>localStorage.setItem(&apos;umami.disabled&apos;, &apos;1&apos;)</code>
@@ -188,7 +210,7 @@ export default function PrivacyPage() {
               requests made by the site&rsquo;s server.
             </p>
 
-            <h2>The docs assistant and client-side tools</h2>
+            <h2>6. The docs assistant, radio card, and client-side tools</h2>
             <p>
               When you ask the docs assistant a question, your browser sends
               the question to <code>/api/ask</code> on this site, together
@@ -241,21 +263,27 @@ export default function PrivacyPage() {
               spend figures you enter and the context files you paste or drop
               there are not sent to this site&rsquo;s server or to analytics.
             </p>
-
-            <h2>The e-mail form</h2>
             <p>
-              The newsletter form sends the e-mail address you enter to{' '}
-              <code>/api/notify</code> on this site. When configured, that
-              service adds the address to the newsletter list stored with
-              Resend and sends a confirmation e-mail through Resend. The
-              address is collected for the newsletter.
-              The unsubscribe link marks your contact as unsubscribed; it
-              does not delete the stored address. To request deletion, write
-              to{' '}
-              <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>.
+              The optional MaestroRadioCard widget renders audio with
+              preload=&ldquo;none&rdquo; and streams audio from patefona.com
+              (also operated by Alex Chernysh) only when you press Play, while
+              live track titles are proxied server-side via the site&rsquo;s
+              radio-status endpoint after playback starts without forwarding
+              visitor cookies or browser storage.
             </p>
 
-            <h2>Server logs</h2>
+            <h2>7. E-mail updates, server logs, and third parties</h2>
+            <p>
+              The newsletter form sends the e-mail address you enter to{' '}
+              <code>/api/notify</code> on this site (GDPR Art. 6(1)(a) consent).
+              When configured, that service adds the address to the newsletter
+              list stored with Resend and sends a confirmation e-mail through
+              Resend. The address is collected for the newsletter. You may
+              withdraw consent at any time (GDPR Art. 7(3)): the unsubscribe
+              link marks your contact as unsubscribed; it does not delete the
+              stored address. To request full deletion, write to{' '}
+              <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>.
+            </p>
             <p>
               A question included in a page address can reach servers when
               that address is requested. The web server&rsquo;s access-log
@@ -272,17 +300,17 @@ export default function PrivacyPage() {
               many reports are accepted; the handler does not add it as a
               separate log field.
             </p>
-
-            <h2>Third parties</h2>
             <ul>
               <li>
                 <strong>Cloudflare</strong> and <strong>Netcup</strong> are
                 named in the site&rsquo;s service information as its CDN and
-                hosting providers. Cloudflare sits in front of every public
-                request and may attach edge headers such as Network Error
-                Logging; this repository&rsquo;s code does not load Cloudflare
-                browser analytics or challenge widgets, and does not establish
-                provider request logging or cookie behaviour.
+                hosting providers (transfers safeguarded under EU adequacy for
+                Netcup EU and the EU-US Data Privacy Framework and Standard
+                Contractual Clauses for Cloudflare). Cloudflare sits in front of
+                every public request and may attach edge headers such as Network
+                Error Logging; this repository&rsquo;s code does not load
+                Cloudflare browser analytics or challenge widgets, and does not
+                establish provider request logging or cookie behaviour.
               </li>
               <li>
                 <strong>GitHub</strong>: when the site shows sponsor avatars,
@@ -291,30 +319,43 @@ export default function PrivacyPage() {
                 the server without forwarding visitor IP addresses.
               </li>
               <li>
-                <strong>Resend</strong> stores newsletter addresses and sends
-                the confirmation e-mail. The newsletter uses that list.
+                <strong>Resend</strong> (US, Standard Contractual Clauses)
+                stores newsletter addresses and sends the confirmation e-mail.
+                The newsletter uses that list.
               </li>
               <li>
                 The docs assistant sends questions and conversation history
                 to its answering service as described above. This page does
                 not name downstream providers whose current configuration
-                cannot be verified from the site code.
+                cannot be verified from the site code. Pressing Play on
+                MaestroRadioCard streams directly from patefona.com (operated by
+                Alex Chernysh on Netcup EU).
               </li>
             </ul>
 
-            <h2>Your rights</h2>
+            <h2>8. Your rights and policy changes</h2>
             <p>
-              To request access to, correction of, deletion of, or a copy of
-              data held about you, email{' '}
-              <a href="mailto:forte@bernstein.run">forte@bernstein.run</a> with
-              the request. Tell us the date and what you asked or which page
-              you opened, so we can look for the relevant records.
+              Under the GDPR (Articles 15&ndash;22 and Article 21) and the
+              Israeli Privacy Protection Law, 5741-1981 (Sections 13&ndash;14,
+              including the statutory right to inspect and correct personal data
+              &mdash; זכות עיון ותיקון מידע), you may request access to,
+              correction of, deletion of, restriction of, or a copy of data held
+              about you, or object to legitimate-interest processing or withdraw
+              newsletter consent.
             </p>
-
-            <h2>Changes</h2>
             <p>
-              If this policy changes, the &ldquo;Last updated&rdquo; date at
-              the top will move.
+              Email{' '}
+              <a href="mailto:forte@bernstein.run">forte@bernstein.run</a> with
+              your request and we will respond within 30 days. Tell us the
+              approximate date and what you asked or which page you opened, so
+              we can look for the relevant records. You also have the right to
+              lodge a complaint with your local EU/EEA or UK data-protection
+              supervisory authority, or in Israel with the Privacy Protection
+              Authority (הרשות להגנת הפרטיות, gov.il).
+            </p>
+            <p>
+              If this policy changes, the effective and &ldquo;Last
+              updated&rdquo; dates at the top will move.
             </p>
           </div>
         </article>
