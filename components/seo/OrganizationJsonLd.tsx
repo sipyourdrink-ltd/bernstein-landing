@@ -53,7 +53,7 @@ export const ORGANIZATION_JSON_LD: JsonLdData = {
     '@id': 'https://alexchernysh.com/#person',
     name: AUTHOR,
     url: 'https://alexchernysh.com',
-    jobTitle: 'Software engineer',
+    jobTitle: 'Software developer',
     sameAs: [
       'https://alexchernysh.com',
       'https://github.com/chernistry',
