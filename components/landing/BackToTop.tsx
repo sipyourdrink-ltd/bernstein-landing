@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SydIcon } from '@/components/icons/SydIcon';
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -24,10 +25,7 @@ export function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
     >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 12V4" />
-        <path d="M4 8l4-4 4 4" />
-      </svg>
+      <SydIcon name="arrow-up" size={16} style={{ verticalAlign: 0 }} />
     </button>
   );
 }

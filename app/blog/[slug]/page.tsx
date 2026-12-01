@@ -1,3 +1,4 @@
+import { SydIcon } from '@/components/icons/SydIcon';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -205,7 +206,7 @@ export default async function BlogPost({ params }: Props) {
           <ArticleCompressionRoot slug={slug}>
           <div className="blog-post-chrome blog-post-chrome--top" data-nosnippet>
             <a href="/blog" className="blog-back">
-              &larr; Back to blog
+              <SydIcon name="arrow-left" size={13} /> Back to blog
             </a>
             <div className="blog-post-chrome-tools">
               <ArticleCompressionTrigger />

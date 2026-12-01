@@ -23,6 +23,7 @@
  * focus-management library.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SydIcon } from '../icons/SydIcon.tsx';
 import { DocsBot } from './DocsBot.tsx';
 
 const ENABLED_PATH_PREFIX = '/docs/';
@@ -149,7 +150,7 @@ export function SlashCommand() {
           aria-label="close"
           onClick={() => setOpen(false)}
         >
-          esc ×
+          esc <SydIcon name="x" size={12} />
         </button>
         <DocsBot variant="modal" initialQuery={initialQuery} autoFocus />
       </div>

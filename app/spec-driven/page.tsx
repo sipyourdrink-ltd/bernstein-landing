@@ -23,6 +23,7 @@
  * the CLI would mislead operators. Keeping the prose in TSX means a
  * deliberate code change (and a diff in review) is required to amend it.
  */
+import { SydIcon } from '@/components/icons/SydIcon';
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
@@ -172,7 +173,7 @@ export default function SpecDrivenPage() {
         <div>
           <div className="blog-post-chrome blog-post-chrome--top" data-nosnippet>
             <a href="/" className="blog-back">
-              &larr; Back home
+              <SydIcon name="arrow-left" size={13} /> Back home
             </a>
           </div>
           <article className="blog-post">

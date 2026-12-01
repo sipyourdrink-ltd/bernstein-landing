@@ -20,6 +20,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { SydIcon } from '@/components/icons/SydIcon';
 import {
   BETA_NOTICE_COPY,
   BETA_NOTICE_DISMISS_KEY,
@@ -90,7 +91,7 @@ export function BetaNotice() {
           aria-label="dismiss beta notice"
           onClick={onDismiss}
         >
-          ×
+          <SydIcon name="x" size={13} style={{ verticalAlign: 0 }} />
         </button>
       </aside>
       {/* Pre-paint dismiss check — see beta-notice-data.ts for why this

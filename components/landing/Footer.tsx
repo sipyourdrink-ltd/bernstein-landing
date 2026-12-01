@@ -1,6 +1,7 @@
 'use client';
 
 import { withUtm } from '@/lib/utm';
+import { SydIcon } from '@/components/icons/SydIcon';
 import { ReadTheCode } from './ReadTheCode';
 import { PageSeal } from './PageSeal';
 import sharedLegal from '@/data/shared-legal.json';
@@ -56,10 +57,7 @@ export function Footer() {
               className="rss-subscribe-link"
             >
               <span className="rss-subscribe-link__icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-                  <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z" />
-                  <path d="M4.142 11.858a1.143 1.143 0 1 0 0-2.286 1.143 1.143 0 0 0 0 2.286M4 5.5a.5.5 0 0 1 .5-.5c3.59 0 6.5 2.91 6.5 6.5a.5.5 0 0 1-1 0A5.5 5.5 0 0 0 4.5 6a.5.5 0 0 1-.5-.5m0 3a.5.5 0 0 1 .5-.5A3.5 3.5 0 0 1 8 11.5a.5.5 0 0 1-1 0A2.5 2.5 0 0 0 4.5 9a.5.5 0 0 1-.5-.5" />
-                </svg>
+                <SydIcon name="rss" size={12} style={{ verticalAlign: 0 }} />
               </span>
               RSS
             </a>

@@ -12,6 +12,7 @@
  *     node without duplicating the Organization block.
  *   - WebPage - anchors the URL and breadcrumb.
  */
+import { SydIcon } from '@/components/icons/SydIcon';
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
@@ -93,7 +94,7 @@ export default async function SponsorsPage() {
       <Nav />
       <main id="main" className="sponsors-page">
         <div>
-          <a href="/" className="sponsors-page__back">&larr; back home</a>
+          <a href="/" className="sponsors-page__back"><SydIcon name="arrow-left" size={13} /> back home</a>
           <header className="sponsors-page__intro">
             <h1>sponsor bernstein</h1>
             <p>
