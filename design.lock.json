@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "source": "sipyourdrink-ltd/design",
+  "ref": "16303ed20585babcbc24c0400d919c17b099077b",
+  "hygienePaths": [
+    "app",
+    "components",
+    "styles",
+    "design.lock.json"
+  ],
+  "excludePaths": [
+    "tests",
+    "__tests__"
+  ],
+  "files": {
+    "tools/sync_design.py": {
+      "upstream": "scripts/sync_design.py",
+      "sha256": "baf84fb5696545ea1a9ff245a633190d6cc60cf824794b5be98f288c1f3e00c6"
+    },
+    "components/icons/syd-icons.ts": {
+      "upstream": "v1/icons/syd-icons.ts",
+      "sha256": "6ee087a040056eafd18581aa4257d078c03723c15bd4a2b8b9b47c11037f2ed9"
+    },
+    "styles/syd-tokens.css": {
+      "upstream": "v1/tokens/syd-tokens.css",
+      "sha256": "61eb0756791906d1f5a45644bce03d3b7d4f3216dbf303bfcd10498b1b4f96b4"
+    },
+    "styles/syd-blocks.css": {
+      "upstream": "v1/targets/css/syd-blocks.css",
+      "sha256": "ded0d6cae7c0dc08bdaef444810a0378fc39c4c2360b54e730e6c27c4f1d220b"
+    }
+  }
+}

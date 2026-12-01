@@ -55,6 +55,9 @@ export const SYD_ICON_BODIES = {
 export type SydIconName = keyof typeof SYD_ICON_BODIES;
 
 export function sydIconSvg(name: SydIconName, size = 14, className = 'syd-icon'): string {
-  const cls = className ? ` class="${className}"` : '';
-  return `<svg${cls} width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">${SYD_ICON_BODIES[name]}</svg>`;
+  if (!Object.prototype.hasOwnProperty.call(SYD_ICON_BODIES, name)) return '';
+  const safeSize = Number.isFinite(size) && size > 0 ? Number(size) : 14;
+  const safeCls = String(className || '').replace(/["&<>']/g, '').trim();
+  const cls = safeCls ? ` class="${safeCls}"` : '';
+  return `<svg${cls} width="${safeSize}" height="${safeSize}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">${SYD_ICON_BODIES[name]}</svg>`;
 }

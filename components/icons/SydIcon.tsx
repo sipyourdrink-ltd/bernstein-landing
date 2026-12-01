@@ -9,6 +9,7 @@ export type SydIconProps = {
 };
 
 export function SydIcon({ name, size = 14, className, style }: SydIconProps) {
+  if (!Object.prototype.hasOwnProperty.call(SYD_ICON_BODIES, name)) return null;
   return (
     <svg
       className={className}
