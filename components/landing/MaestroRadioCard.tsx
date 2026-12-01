@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SydIcon } from '@/components/icons/SydIcon';
 
 type Mount = 'valve' | 'clean';
 
@@ -132,9 +133,20 @@ export function MaestroRadioCard() {
               font: 'inherit',
               color: 'inherit',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.3rem',
             }}
           >
-            {playing ? '[ ‖ Pause · Patefona ]' : '[ ▶ Tune in · Patefona ]'}
+            {playing ? (
+              <>
+                [ <SydIcon name="pause-fill" size={11} style={{ verticalAlign: 0 }} /> Pause · Patefona ]
+              </>
+            ) : (
+              <>
+                [ <SydIcon name="play-fill" size={11} style={{ verticalAlign: 0 }} /> Tune in · Patefona ]
+              </>
+            )}
           </button>
 
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', opacity: 0.85 }}>
@@ -180,7 +192,7 @@ export function MaestroRadioCard() {
               rel="noopener noreferrer"
               style={{ textDecoration: 'none' }}
             >
-              patefona.com ↗
+              patefona.com <SydIcon name="arrow-up-right" size={11} />
             </a>
             <span>·</span>
             <a
@@ -189,7 +201,7 @@ export function MaestroRadioCard() {
               rel="noopener noreferrer"
               style={{ textDecoration: 'none' }}
             >
-              AI IDs · Credits ↗
+              AI IDs · Credits <SydIcon name="arrow-up-right" size={11} />
             </a>
           </span>
         </div>

@@ -26,6 +26,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { SydIcon } from '../icons/SydIcon.tsx';
 import type { Citation } from './types.ts';
 import { chipHrefState, sourceLabel } from './cite-helpers.ts';
 
@@ -235,7 +236,7 @@ export function CitationChip({ n, citation }: CitationChipProps) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {openLabel} →
+              {openLabel} <SydIcon name="arrow-right" size={12} />
             </a>
           ) : (
             <span className="docs-bot-cite-popover-open docs-bot-cite-popover-open--unavailable">

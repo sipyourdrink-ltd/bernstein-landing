@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { SydIcon } from '@/components/icons/SydIcon';
 import { ScrollReveal } from '@/components/ScrollReveal';
 
 export function EmailCapture() {
@@ -64,10 +65,7 @@ export function EmailCapture() {
             >
               {status === 'submitting' ? (
                 <span className="email-spinner" aria-label="Submitting">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="spin">
-                    <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="2" opacity="0.3"/>
-                    <path d="M14 8a6 6 0 00-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
+                  <SydIcon name="circle-notch" size={16} className="spin" style={{ verticalAlign: 0 }} />
                 </span>
               ) : status === 'success' ? 'you\u2019re in' : 'Subscribe'}
             </button>

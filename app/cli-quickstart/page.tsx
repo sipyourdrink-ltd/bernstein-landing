@@ -21,6 +21,7 @@
  *   - no em-dashes; use " - " or rewrite
  */
 
+import { SydIcon } from '@/components/icons/SydIcon';
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
@@ -147,7 +148,7 @@ export default function CliQuickstartPage() {
           <header className="cost-page-header">
             <p className="blog-back-link">
               <a href="/" className="blog-back">
-                &larr; back home
+                <SydIcon name="arrow-left" size={13} /> back home
               </a>
               <span aria-hidden="true"> &middot; </span>
               <a href="/cli-quickstart.md" type="text/markdown">

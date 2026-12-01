@@ -22,6 +22,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
 import { withUtm } from '@/lib/utm';
 import { MaestroRadioCard } from './MaestroRadioCard';
@@ -234,14 +235,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
              it dropped the delta chip the visible row shows. */
         >
           <div className="v2-gh-left">
-            <svg
-              className="v2-gh-star"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-              fill="currentColor"
-            >
-              <path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z" />
-            </svg>
+            <SydIcon name="star-fill" size={14} className="v2-gh-star" style={{ verticalAlign: 0 }} />
             <span>star on github</span>
           </div>
           <div className="v2-gh-right">
@@ -272,7 +266,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
           <span className="v2-gh-tooltip-body">
             also picked up by awesome lists, newsletters &amp; peer projects
           </span>
-          <span className="v2-gh-tooltip-cta">see mentioned in →</span>
+          <span className="v2-gh-tooltip-cta">see mentioned in <SydIcon name="arrow-right" size={11} /></span>
         </a>
       </div>
 
@@ -360,7 +354,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
             aria-label="/cost · what does it cost to run?"
           >
             <div className="v2-ms-n">/cost</div>
-            <div className="v2-ms-l">what does it cost to run? →</div>
+            <div className="v2-ms-l">what does it cost to run? <SydIcon name="arrow-right" size={11} /></div>
           </a>
         </div>
       </div>

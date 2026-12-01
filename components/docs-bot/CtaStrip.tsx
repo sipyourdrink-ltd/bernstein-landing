@@ -11,6 +11,7 @@
  * external links opening in a new tab.
  */
 import { useCallback, useState, type ReactElement } from 'react';
+import { SydIcon } from '../icons/SydIcon.tsx';
 
 import { withUtm } from '@/lib/utm';
 
@@ -56,7 +57,7 @@ export function CtaStrip(): ReactElement {
             : `copy install command: ${INSTALL_CMD}`
         }
       >
-        <span aria-hidden="true">&rarr;&nbsp;</span>
+        <span aria-hidden="true"><SydIcon name="arrow-right" size={12} />&nbsp;</span>
         <code>{copied ? 'copied' : INSTALL_CMD}</code>
       </button>
       <span className="docs-bot-cta-strip-sep" aria-hidden="true">
