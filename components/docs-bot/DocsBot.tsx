@@ -437,7 +437,7 @@ export function DocsBot({ variant = 'page', initialQuery = '', autoFocus = false
         ) : null}
       </form>
       <p id="docs-bot-hint" className="docs-bot-hint">
-        plain text. one question per try. answers cite the source.
+        ai assistant. plain text, one question per try. answers are generated from the docs, cite the source, and can be wrong.
       </p>
       <p className="docs-bot-hint">{SCOPE_HINT}</p>
 
