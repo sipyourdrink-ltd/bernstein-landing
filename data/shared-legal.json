@@ -313,7 +313,7 @@
     "docType": "privacy",
     "version": "1.0.0",
     "effectiveDate": "2026-12-02",
-    "updatedAt": "2026-11-30",
+    "updatedAt": "2026-12-02",
     "operator": {
       "name": "Alex Chernysh",
       "studioName": "Sip Your Drink",
@@ -335,7 +335,7 @@
         "dir": "ltr",
         "eyebrow": "Privacy · bernstein.run",
         "title": "Privacy",
-        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-11-30",
+        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-12-02",
         "summary": "What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.",
         "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
         "sections": [
@@ -394,7 +394,10 @@
             "heading": "6. The docs assistant, radio card, and client-side tools",
             "paragraphs": [
               "When you ask the docs assistant a question, your browser sends the question to /api/ask on this site (and conversation compaction helpers may call /api/ask/summarise), together with up to the last eight messages of the current conversation (your earlier questions and the answers). The service that answers and the site's /api/ask handler are not part of this site's published source code.",
-              "The site's proxy forwards the question (trimmed to 500 characters), up to eight earlier messages (each capped at 2,000 characters), and the locale en to the answering service. When completion logging is configured, it also sends the question, response identifier, model, timing, locale and whether the answer was declined to that service in a completion record. The proxy's separate full-text conversation log writer is disabled. The downstream model and embedding providers, cache duration and record deletion periods are not established by this proxy code.",
+              "The site's proxy forwards the question (trimmed to 500 characters), up to eight earlier messages (each capped at 2,000 characters), and the locale en to the answering service. When completion logging is configured, it also sends the question, response identifier, model, timing, locale and whether the answer was declined to that service in a completion record. The proxy's separate full-text conversation log writer is disabled. Cache duration and record deletion periods are not established by this proxy code.",
+              "To produce an answer, the answering service sends text to another company:",
+              "- Groq receives the question, the earlier messages and the documentation passages found for it, and runs the model that writes the answer. Groq's terms say that it does not use this text to train models. Groq may keep the text for up to 30 days to fix failures or look into abuse, and longer if the law requires it.",
+              "Groq handles the text under its own terms, which this site does not control. Do not put personal or confidential information into a question.",
               "Until 19 September 2026 the docs assistant wrote the full text of questions and answers to a log on the server, together with the time, a session identifier, the country, the browser and operating system family (no version numbers) and a daily-salted hash of the IP address. A separate table, written on 5 September 2026, holds the full text of questions sent to the assistant from May to July 2026, each with the time, the locale, a hash of the IP address and an embedding (a numerical representation of the text). Both were read on 29 November 2026 to analyse, in aggregate, what visitors asked about. They are held pending deletion and are not used for anything else.",
               "Outside the dialog, a submitted question is written into the page address as ?q=; text still being typed is not. Opening or reloading a link with that parameter automatically sends its question to the assistant. Those addresses can be shared or sent to the site when loaded, even though the browser analytics hook removes those parameters from its own requests.",
               "The blog's summary buttons send the article slug and summary mode to /api/blog/summary. They do not send a free-text question. The interactive calculators and linters on /cost and /tools/agent-md-bench run inside your browser; the spend figures you enter and the context files you paste or drop there are not sent to this site's server or to analytics.",
@@ -412,7 +415,7 @@
               "Cloudflare, Inc. (EU/US) and Netcup GmbH (EU) are named in the site's service information as its CDN and hosting providers (transfers safeguarded under EU adequacy for Netcup EU and the EU-US Data Privacy Framework / SCCs for Cloudflare). Cloudflare sits in front of every public request and may attach edge headers such as Network Error Logging; this repository's code does not load Cloudflare browser analytics or challenge widgets, and does not establish provider request logging or cookie behaviour.",
               "GitHub, Inc. (US): when the site shows sponsor avatars, your browser loads those images from GitHub. Server-side star, release and contributor counts are fetched and cached by the server without forwarding visitor IP addresses.",
               "Resend, Inc. (US, Standard Contractual Clauses): stores newsletter addresses and sends confirmation and update e-mails.",
-              "Answering service & patefona.com: The docs assistant sends questions and conversation history to its answering service as described above (downstream model providers whose live configuration is outside published site code are not fixed here). Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU)."
+              "The docs assistant's answering service sends questions and conversation history to Groq (US and other countries where Groq or its subprocessors operate; Standard Contractual Clauses under Groq's Data Processing Addendum), as described above. This list shows the configuration on the date at the top of this page. Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU)."
             ]
           },
           {
