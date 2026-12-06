@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * FeaturedPosts - compact 3-card "from the blog" triptych on the home page.
  *
@@ -24,6 +26,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useHanukkahSeason } from '@/components/seasonal/HanukkahDecor';
 import type { PostIndex } from '@/lib/mdx';
 
 export const MAX_FEATURED_POSTS = 3;
@@ -43,10 +46,15 @@ interface FeaturedPostsProps {
   /** Curated featured posts, newest first. Empty array → section
    *  renders nothing (safe degrade if every flag is removed). */
   posts: PostIndex[];
+  hanukkahPost?: PostIndex;
 }
 
-export function FeaturedPosts({ posts }: FeaturedPostsProps) {
-  const items = posts.slice(0, MAX_FEATURED_POSTS);
+export function FeaturedPosts({ posts, hanukkahPost }: FeaturedPostsProps) {
+  const active = useHanukkahSeason();
+  const seasonalPost = active ? hanukkahPost : undefined;
+  const items = posts.slice(0, MAX_FEATURED_POSTS).map((post) =>
+    seasonalPost && post.slug === 'bernstein-org-kit' ? seasonalPost : post,
+  );
   if (items.length === 0) return null;
   return (
     <section
@@ -62,7 +70,8 @@ export function FeaturedPosts({ posts }: FeaturedPostsProps) {
             <em>hand-picked</em>.
           </h2>
           <p className="v2-blog-sub">
-            the org-kit plugin, what 4.0 tightened, and the 1.0 launch post.
+            {seasonalPost ? 'a Hanukkah special, what 4.0 tightened, and the 1.0 launch post.'
+              : 'the org-kit plugin, what 4.0 tightened, and the 1.0 launch post.'}
           </p>
         </div>
         <Link href="/blog" className="v2-blog-all">

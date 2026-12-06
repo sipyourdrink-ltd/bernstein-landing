@@ -6,6 +6,7 @@ import { withUtm } from '@/lib/utm';
 import Image from 'next/image';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
+import { HanukkahNavDecor } from '@/components/seasonal/HanukkahDecor';
 
 /* Primary nav is one entry point per job: Install, Verify, Plugins, Docs,
    Ask, plus GitHub. Everything else (how it works, cost, blog, the code-map
@@ -174,6 +175,7 @@ export function Nav() {
             </a>
           </nav>
         </div>
+        <HanukkahNavDecor />
       </header>
     </>
   );
