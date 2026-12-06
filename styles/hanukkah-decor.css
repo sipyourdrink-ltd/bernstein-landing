@@ -1,0 +1,78 @@
+/* Seasonal homepage accents only. Absolute positioning makes the post-hydration
+   reveal layout-neutral; the existing typography, CTAs and page rhythm stay put. */
+.hn-home-ornament {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  color: var(--syd-bernstein-fill, #A05A41);
+  line-height: 0;
+  z-index: 1;
+}
+.hn-home-ornament svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hn-nav-decor {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+/* The fixed header must not drag the garland over article/section copy. */
+.nav-scrolled .hn-nav-decor { visibility: hidden; }
+.hn-garland {
+  top: -3px;
+  left: max(24px, calc((100% - var(--container-w, 1280px)) / 2));
+  right: max(154px, calc((100% - var(--container-w, 1280px)) / 2 + 140px));
+  height: 26px;
+  opacity: .82;
+}
+.hn-decor-toggle {
+  position: absolute;
+  right: max(24px, calc((100% - var(--container-w, 1280px)) / 2));
+  top: 4px;
+  border: 0;
+  margin: 0;
+  padding: 8px 0;
+  min-height: 44px;
+  background: var(--syd-page, #FFFFFF);
+  color: var(--syd-muted, #5E646B);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-color: var(--syd-rule, #D5D8DB);
+  text-underline-offset: 3px;
+}
+.hn-decor-toggle:hover { color: var(--syd-bernstein-text-light, #984526); }
+.hn-decor-toggle:focus-visible { outline: 2px solid var(--syd-focus, #1F242B); outline-offset: 4px; }
+.v2-right-col.hn-rail-slot { position: relative; }
+.hn-mini-menorah { top: -59px; right: 28px; width: 118px; height: 58px; }
+.hn-stats-slot { position: relative; }
+.hn-dreidel { top: -14px; left: 67px; width: 26px; height: 36px; }
+.hn-dreidel-rotor { transform-box: view-box; transform-origin: 32px 44px; transition: transform 280ms ease-out; }
+.hn-stats-slot:hover .hn-dreidel-rotor { transform: rotate(9deg); }
+.hn-oil-jug { right: -15px; bottom: 20px; width: 39px; height: 53px; }
+.hn-newsletter-slot { position: relative; }
+.hn-doughnuts { right: 12px; bottom: -37px; width: 82px; height: 39px; }
+
+@media (max-width: 900px) {
+  .hn-install-label { position: relative; padding-right: 92px; }
+  .hn-mini-menorah { top: -15px; right: 0; width: 79px; height: 39px; }
+  .hn-oil-jug { right: -13px; bottom: 18px; width: 34px; height: 46px; }
+  .hn-doughnuts { top: -29px; bottom: auto; right: 8px; width: 62px; height: 29px; }
+}
+@media (max-width: 480px) {
+  .hn-garland { left: 20px; right: 126px; height: 20px; top: -1px; }
+  .hn-decor-toggle { right: 20px; top: 2px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-home-ornament, .hn-home-ornament * { animation: none !important; transition: none !important; }
+  .hn-stats-slot:hover .hn-dreidel-rotor { transform: none; }
+}
+@media print {
+  .hn-home-ornament, .hn-nav-decor { display: none !important; }
+}
