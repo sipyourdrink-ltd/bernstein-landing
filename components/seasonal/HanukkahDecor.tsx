@@ -135,19 +135,42 @@ export function HanukkahNavDecor() {
   );
 }
 
+function OrnamentButton({ className, label, svg }: { className: string; label: string; svg: string }) {
+  const { visible } = useContext(Context);
+  const [play, setPlay] = useState(0);
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      className={`hn-home-ornament hn-ornament-button ${className}`}
+      aria-label={label}
+      onClick={() => setPlay((previous) => previous + 1)}
+    >
+      <span
+        key={play}
+        className="hn-ornament-art"
+        data-play={play > 0 ? 'true' : undefined}
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </button>
+  );
+}
+
 export function HanukkahInstallDecor() {
   const { candles } = useContext(Context);
-  return <Ornament className="hn-mini-menorah" svg={miniHanukkiahSvg(candles)} />;
+  return <OrnamentButton className="hn-mini-menorah" label="Flicker the Hanukkiah candles" svg={miniHanukkiahSvg(candles)} />;
 }
 
 export function HanukkahDreidel() {
-  return <Ornament className="hn-dreidel" svg={DREIDEL_SVG} />;
+  return <OrnamentButton className="hn-dreidel" label="Spin the dreidel" svg={DREIDEL_SVG} />;
 }
 
 export function HanukkahOilJug() {
-  return <Ornament className="hn-oil-jug" svg={OIL_JUG_SVG} />;
+  return <OrnamentButton className="hn-oil-jug" label="Rock the oil jug" svg={OIL_JUG_SVG} />;
 }
 
 export function HanukkahSufganiyot() {
-  return <Ornament className="hn-doughnuts" svg={SUFGANIYOT_SVG} />;
+  return <OrnamentButton className="hn-doughnuts" label="Bounce the sufganiyot" svg={SUFGANIYOT_SVG} />;
 }
