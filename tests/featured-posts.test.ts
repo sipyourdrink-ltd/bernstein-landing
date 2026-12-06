@@ -43,7 +43,7 @@ function loadComponent(file: string, hanukkahActive = false) {
         }
         if (name === 'next/link') {
           return function TestLink({ href, children, ...props }: any) {
-            return React.createElement('a', { href, ...props }, children);
+            return React.createElement('a', { href, 'data-next-link': '', ...props }, children);
           };
         }
         return require(name);
@@ -180,6 +180,8 @@ test('the Hanukkah pin replaces only org-kit during the season', () => {
     const html = renderToStaticMarkup(React.createElement(FeaturedPosts, { posts, hanukkahPost }));
     assert.equal(html.includes('/blog/miracles-with-receipts'), active);
     assert.equal(html.includes('/blog/bernstein-org-kit'), !active);
+    if (active) assert.match(html, /<a href="\/blog\/miracles-with-receipts" class="v2-blog-pick">/);
+    assert.match(html, /<a href="\/blog\/v4-0-release" data-next-link=""/);
     assert.ok(html.includes('/blog/v4-0-release'));
     assert.ok(html.includes('/blog/introducing-bernstein'));
   }
