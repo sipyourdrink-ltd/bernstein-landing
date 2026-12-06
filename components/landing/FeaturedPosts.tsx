@@ -90,50 +90,54 @@ export function FeaturedPosts({ posts, hanukkahPost }: FeaturedPostsProps) {
         </Link>
       </div>
       <div className="v2-blog-grid">
-        {items.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className="v2-blog-pick"
-          >
-            {post.fm.cover && post.fm.coverAlt ? (
-              <Image
-                className="v2-blog-pick-cover"
-                src={post.fm.cover}
-                alt=""
-                width={1200}
-                height={630}
-                unoptimized
-                loading="lazy"
-              />
-            ) : (
-              <div className="v2-blog-pick-cover v2-blog-pick-plate" aria-hidden="true">
-                <svg
-                  viewBox="0 0 1200 630"
-                  width="1200"
-                  height="630"
-                  preserveAspectRatio="xMidYMid slice"
-                  className="v2-blog-pick-plate-svg"
-                >
-                  <path d="M120 150 H360 L600 315 H1080" />
-                  <path d="M120 260 H360 L600 315 H1080" />
-                  <path d="M120 370 H360 L600 315 H1080" />
-                  <path d="M120 480 H360 L600 315 H1080" />
-                  <circle cx="600" cy="315" r="14" />
-                </svg>
-              </div>
-            )}
-            <div className="v2-blog-pick-body">
-              <div className="v2-blog-pick-meta">
-                <time dateTime={post.fm.date}>{formatDate(post.fm.date)}</time>
-                <span aria-hidden="true">·</span>
-                <span>{post.readingMinutes} min read</span>
-              </div>
-              <h3 className="v2-blog-pick-title">{post.fm.title}</h3>
-              <p className="v2-blog-pick-desc">{post.fm.description}</p>
-            </div>
-          </Link>
-        ))}
+        {items.map((post) => {
+          // A new document loads the article CSP that permits its gallery iframe.
+          const PostLink = post.slug === 'miracles-with-receipts' ? 'a' : Link;
+          return (
+              <PostLink
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="v2-blog-pick"
+              >
+                {post.fm.cover && post.fm.coverAlt ? (
+                  <Image
+                    className="v2-blog-pick-cover"
+                    src={post.fm.cover}
+                    alt=""
+                    width={1200}
+                    height={630}
+                    unoptimized
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="v2-blog-pick-cover v2-blog-pick-plate" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 1200 630"
+                      width="1200"
+                      height="630"
+                      preserveAspectRatio="xMidYMid slice"
+                      className="v2-blog-pick-plate-svg"
+                    >
+                      <path d="M120 150 H360 L600 315 H1080" />
+                      <path d="M120 260 H360 L600 315 H1080" />
+                      <path d="M120 370 H360 L600 315 H1080" />
+                      <path d="M120 480 H360 L600 315 H1080" />
+                      <circle cx="600" cy="315" r="14" />
+                    </svg>
+                  </div>
+                )}
+                <div className="v2-blog-pick-body">
+                  <div className="v2-blog-pick-meta">
+                    <time dateTime={post.fm.date}>{formatDate(post.fm.date)}</time>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.readingMinutes} min read</span>
+                  </div>
+                  <h3 className="v2-blog-pick-title">{post.fm.title}</h3>
+                  <p className="v2-blog-pick-desc">{post.fm.description}</p>
+                </div>
+              </PostLink>
+          );
+        })}
       </div>
     </section>
   );
