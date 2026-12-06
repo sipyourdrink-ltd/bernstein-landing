@@ -50,7 +50,13 @@
 .hn-decor-toggle:hover { color: var(--syd-bernstein-text-light, #984526); }
 .hn-decor-toggle:focus-visible { outline: 2px solid var(--syd-focus, #1F242B); outline-offset: 4px; }
 .v2-right-col.hn-rail-slot { position: relative; }
-.hn-mini-menorah { top: -59px; right: 28px; width: 118px; height: 58px; }
+.hn-install-label:has(.hn-mini-menorah) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hn-mini-menorah { position: static; flex: none; width: 62px; height: 30px; }
 .hn-stats-slot { position: relative; }
 .hn-dreidel { top: -14px; left: 67px; width: 26px; height: 36px; }
 .hn-dreidel-rotor { transform-box: view-box; transform-origin: 32px 44px; transition: transform 280ms ease-out; }
@@ -60,8 +66,6 @@
 .hn-doughnuts { right: 12px; bottom: -37px; width: 82px; height: 39px; }
 
 @media (max-width: 900px) {
-  .hn-install-label { position: relative; padding-right: 92px; }
-  .hn-mini-menorah { top: -15px; right: 0; width: 79px; height: 39px; }
   .hn-oil-jug { right: -13px; bottom: 18px; width: 34px; height: 46px; }
   .hn-doughnuts { top: -29px; bottom: auto; right: 8px; width: 62px; height: 29px; }
 }
