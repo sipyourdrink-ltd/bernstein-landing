@@ -1,5 +1,4 @@
-/* Seasonal homepage accents only. Absolute positioning makes the post-hydration
-   reveal layout-neutral; the existing typography, CTAs and page rhythm stay put. */
+/* Seasonal homepage accents. The Hanukkiah shares the install label row. */
 .hn-home-ornament {
   position: absolute;
   display: block;
@@ -59,11 +58,54 @@
 .hn-mini-menorah { position: static; flex: none; width: 62px; height: 30px; }
 .hn-stats-slot { position: relative; }
 .hn-dreidel { top: -14px; left: 67px; width: 26px; height: 36px; }
-.hn-dreidel-rotor { transform-box: view-box; transform-origin: 32px 44px; transition: transform 280ms ease-out; }
-.hn-stats-slot:hover .hn-dreidel-rotor { transform: rotate(9deg); }
 .hn-oil-jug { right: -15px; bottom: 20px; width: 39px; height: 53px; }
 .hn-newsletter-slot { position: relative; }
 .hn-doughnuts { right: 12px; bottom: -37px; width: 82px; height: 39px; }
+
+.hn-ornament-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.hn-ornament-button:focus-visible {
+  outline: 2px solid var(--syd-focus, #1F242B);
+  outline-offset: 3px;
+}
+.hn-ornament-art { display: block; width: 100%; height: 100%; transition: transform 180ms ease-out; }
+.hn-ornament-button:focus-visible .hn-ornament-art,
+.hn-ornament-button:hover .hn-ornament-art { transform: var(--hn-ornament-hover); }
+.hn-mini-menorah { --hn-ornament-hover: translateY(-2px); }
+.hn-dreidel { --hn-ornament-hover: rotate(12deg); }
+.hn-oil-jug { --hn-ornament-hover: rotate(-12deg); }
+.hn-doughnuts { --hn-ornament-hover: scale(1.12); }
+.hn-dreidel [data-play] svg { animation: hn-dreidel-spin 780ms ease-in-out; }
+.hn-oil-jug [data-play] svg { animation: hn-jug-rock 680ms ease-in-out; transform-origin: center bottom; }
+.hn-doughnuts [data-play] svg { animation: hn-doughnut-bounce 580ms ease-in-out; }
+.hn-mini-menorah:hover [data-lit="true"] { filter: drop-shadow(0 0 1.5px #d07532); }
+.hn-mini-menorah [data-play] [data-lit="true"] { animation: hn-flame-flicker 650ms ease-in-out; }
+
+@keyframes hn-dreidel-spin {
+  24% { transform: translateY(-7px) rotateY(150deg) rotate(7deg); }
+  68% { transform: translateY(-2px) rotateY(540deg) rotate(-7deg); }
+  100% { transform: rotateY(720deg); }
+}
+@keyframes hn-jug-rock {
+  28% { transform: rotate(23deg); }
+  62% { transform: rotate(-13deg); }
+  84% { transform: rotate(6deg); }
+}
+@keyframes hn-doughnut-bounce {
+  28% { transform: translateY(-8px) rotate(-8deg) scale(1.06, .94); }
+  63% { transform: translateY(2px) rotate(5deg) scale(1.12, .86); }
+  82% { transform: translateY(-3px); }
+}
+@keyframes hn-flame-flicker {
+  25%, 65% { opacity: .48; }
+  45%, 85% { opacity: 1; filter: drop-shadow(0 0 3px #d07532); }
+}
 
 @media (max-width: 900px) {
   .hn-oil-jug { right: -13px; bottom: 18px; width: 34px; height: 46px; }
@@ -75,7 +117,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hn-home-ornament, .hn-home-ornament * { animation: none !important; transition: none !important; }
-  .hn-stats-slot:hover .hn-dreidel-rotor { transform: none; }
+  .hn-ornament-button .hn-ornament-art { transform: none !important; }
 }
 @media print {
   .hn-home-ornament, .hn-nav-decor { display: none !important; }
