@@ -26,9 +26,6 @@ import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
 import { withUtm } from '@/lib/utm';
 import { MaestroRadioCard } from './MaestroRadioCard';
-import {
-  HanukkahInstallDecor, HanukkahDreidel, HanukkahOilJug,
-} from '@/components/seasonal/HanukkahDecor';
 
 interface RightRailProps {
   /**
@@ -141,7 +138,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
      array, the sparkline can return backed by real numbers. */
 
   return (
-    <aside className="v2-right-col hn-rail-slot" aria-label="install · github · evidence">
+    <aside className="v2-right-col" aria-label="install · github · evidence">
       {/* INSTALL - the primary action in this column. The sibling tiles
           (github row, mini-stats, fact list) are visually quieter via
           Tailwind utility classes layered on top of the existing v2-*
@@ -150,9 +147,8 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
         {/* No time estimate here: the previous "· 5 min" chip was a
             hand-typed figure with nothing behind it, and install time is
             dominated by the visitor's Python setup, not by us. */}
-        <p className="v2-rc-label hn-install-label !text-[color:var(--accent)] !mb-2">
+        <p className="v2-rc-label !text-[color:var(--accent)] !mb-2">
           Copy &amp; install
-          <HanukkahInstallDecor />
         </p>
         <div className="v2-install" role="group" aria-label="install command">
           <div className="v2-install-tabs" role="tablist">
@@ -286,9 +282,8 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
           row so they read as supporting evidence rather than competing
           for the same attention as the install block. Hover restores
           full contrast on interactive tiles. */}
-      <div className="opacity-70 hover:opacity-100 transition-opacity hn-stats-slot">
+      <div className="opacity-70 hover:opacity-100 transition-opacity">
         <p className="v2-rc-label">today</p>
-        <HanukkahDreidel />
         <div className="v2-mini-stats" role="list">
           <div className="v2-ms" role="listitem">
             <div className="v2-ms-n">55</div>
@@ -439,7 +434,6 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
       </div>
 
       <MaestroRadioCard />
-      <HanukkahOilJug />
     </aside>
   );
 }

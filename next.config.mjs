@@ -201,29 +201,11 @@ const nextConfig = {
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     ];
-    /* The Hanukkah article embeds one same-origin, self-contained gallery.
-       Keep framing and optional location permission scoped to these paths. */
-    const hanukkahHeaders = pageSecurityHeaders
-      .filter(({ key }) => key === 'Content-Security-Policy' || key === 'Permissions-Policy')
-      .map((header) => ({
-        ...header,
-        value: header.key === 'Content-Security-Policy'
-          ? header.value.replace("frame-src 'none'", "frame-src 'self'")
-          : 'camera=(), microphone=(), geolocation=(self), payment=()',
-      }));
     return [
       /* Non-API surfaces — full security + crawler headers. */
       {
         source: '/((?!api/).*)',
         headers: pageSecurityHeaders,
-      },
-      {
-        source: '/blog/miracles-with-receipts',
-        headers: hanukkahHeaders,
-      },
-      {
-        source: '/hanukkah/bernstein-hanukkah.html',
-        headers: hanukkahHeaders,
       },
       /* Published JSON Schemas: schema media type, readable cross-origin
          by validators. See lib/published-urls.mjs. */

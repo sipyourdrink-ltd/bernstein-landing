@@ -60,7 +60,7 @@ import {
   PROJECT_ALTERNATE_NAME,
   PROJECT_SITE_DESCRIPTION,
 } from '@/lib/project-description';
-import { getAllPosts } from '@/lib/mdx';
+import { getFeaturedPosts, getPostCount } from '@/lib/mdx';
 /* Client-only mount: the bot uses `window` + `performance.mark` and a
    useReducer that never matches SSR. Next 15 forbids `next/dynamic`
    with `ssr:false` from a Server Component, so the dynamic import
@@ -68,8 +68,6 @@ import { getAllPosts } from '@/lib/mdx';
    contract is unchanged: the placeholder reserves height to keep CLS
    pinned. */
 import { DocsBotClient as DocsBot } from '@/components/docs-bot/DocsBotClient';
-import { HanukkahDecorProvider } from '@/components/seasonal/HanukkahDecor';
-import '@/styles/hanukkah-decor.css';
 
 /* Page-level ISR window. The render path awaits several third-party
    fetches (adapter registry, pypi, github, sponsors graphql, peer-project
@@ -192,10 +190,17 @@ export default async function LandingPage() {
        every surface that needs them gets a free hit)
      Both have hardcoded fallbacks inside their respective lib helpers,
      so a network outage does not break the page render. */
-  const [adapterCount, pkgStats, posts, sponsors] = await Promise.all([
+  const [adapterCount, pkgStats, featuredPosts, postCount, sponsors] = await Promise.all([
     fetchAdapterCount(),
     fetchPackageStats(),
-    getAllPosts(),
+    /* Drives the "from the blog" strip below the hero, so the home page
+       links into /blog/<slug> at all. The slug set is curated via
+       `featured: true` MDX frontmatter, not derived from latest-three. */
+    getFeaturedPosts(),
+    /* Feeds the hero's "grounded in source + N posts" kicker. Counted
+       from content/blog/ rather than stated, so publishing a post
+       updates the claim on the next build. */
+    getPostCount(),
     /* Powers the in-fold sponsor strip. The fetcher returns an empty
        array when no token is configured; SponsorStrip renders nothing in
        that case so the fold band degrades cleanly to social proof
@@ -204,7 +209,7 @@ export default async function LandingPage() {
   ]);
 
   return (
-    <HanukkahDecorProvider>
+    <>
       <Nav />
       <ReadingProgress />
       <main id="main">
@@ -213,7 +218,7 @@ export default async function LandingPage() {
           adapterCount={adapterCount}
           closedPrs={pkgStats.closed_prs}
           contributors={pkgStats.contributors}
-          postCount={posts.length}
+          postCount={postCount}
         />
         {/* Beta status strip - one line, dismissible, localStorage-backed.
             Server-rendered in flow so it exists at first paint (no CLS);
@@ -237,10 +242,7 @@ export default async function LandingPage() {
             /blog/<slug>. Sits above AuditLogEvidence so a reader meets
             the writing before the technical centerpiece. The component
             no-ops cleanly when no posts are flagged. */}
-        <FeaturedPosts
-          posts={posts.filter((post) => post.fm.featured)}
-          hanukkahPost={posts.find((post) => post.slug === 'miracles-with-receipts')}
-        />
+        <FeaturedPosts posts={featuredPosts} />
         <AuditLogEvidence />
         <FaqV2 />
         {/* One newsletter form on the page, monthly cadence. A second
@@ -261,6 +263,6 @@ export default async function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SITELINKS_JSON_LD) }}
       />
-    </HanukkahDecorProvider>
+    </>
   );
 }
