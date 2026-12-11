@@ -1,0 +1,145 @@
+{
+  "source": "https://demo.bernstein.run/ui/",
+  "capturedAt": "2026-12-11",
+  "demo": {
+    "version": "4.0.4",
+    "commit": "5bf6b73be1a8488fbc12d983c9a32a87231a8f45"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 2
+  },
+  "screens": {
+    "tasks": {
+      "light-2880": {
+        "file": "/screens/webui/tasks-light-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 130566
+      },
+      "light-1440": {
+        "file": "/screens/webui/tasks-light-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 54458
+      },
+      "dark-2880": {
+        "file": "/screens/webui/tasks-dark-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 120758
+      },
+      "dark-1440": {
+        "file": "/screens/webui/tasks-dark-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 51564
+      }
+    },
+    "approvals": {
+      "light-2880": {
+        "file": "/screens/webui/approvals-light-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 99228
+      },
+      "light-1440": {
+        "file": "/screens/webui/approvals-light-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 42092
+      },
+      "dark-2880": {
+        "file": "/screens/webui/approvals-dark-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 100000
+      },
+      "dark-1440": {
+        "file": "/screens/webui/approvals-dark-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 41748
+      }
+    },
+    "audit": {
+      "light-2880": {
+        "file": "/screens/webui/audit-light-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 121630
+      },
+      "light-1440": {
+        "file": "/screens/webui/audit-light-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 51886
+      },
+      "dark-2880": {
+        "file": "/screens/webui/audit-dark-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 117790
+      },
+      "dark-1440": {
+        "file": "/screens/webui/audit-dark-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 50642
+      }
+    },
+    "governance": {
+      "light-2880": {
+        "file": "/screens/webui/governance-light-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 137536
+      },
+      "light-1440": {
+        "file": "/screens/webui/governance-light-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 57320
+      },
+      "dark-2880": {
+        "file": "/screens/webui/governance-dark-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 127036
+      },
+      "dark-1440": {
+        "file": "/screens/webui/governance-dark-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 51738
+      }
+    },
+    "costs": {
+      "light-2880": {
+        "file": "/screens/webui/costs-light-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 107620
+      },
+      "light-1440": {
+        "file": "/screens/webui/costs-light-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 46328
+      },
+      "dark-2880": {
+        "file": "/screens/webui/costs-dark-2880.webp",
+        "width": 2880,
+        "height": 1800,
+        "bytes": 100140
+      },
+      "dark-1440": {
+        "file": "/screens/webui/costs-dark-1440.webp",
+        "width": 1440,
+        "height": 900,
+        "bytes": 42670
+      }
+    }
+  }
+}
