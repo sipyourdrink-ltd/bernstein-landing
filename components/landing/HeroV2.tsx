@@ -190,6 +190,13 @@ export async function HeroV2({
               policy, bernstein enforces it, and produces the verifiable
               record.
             </p>
+            <p className="v2-hero-demo">
+              <a href="https://demo.bernstein.run/" target="_blank" rel="noopener noreferrer">
+                open the live demo
+              </a>
+              {' '}
+              - the web dashboard, read-only, no sign-in.
+            </p>
           </div>
         </div>
 

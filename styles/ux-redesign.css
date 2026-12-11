@@ -99,6 +99,22 @@
   max-width: 560px;
   margin-bottom: 28px;
 }
+/* One-line pointer to demo.bernstein.run under the sub; pulls the sub's
+   bottom margin up so the pair reads as one block. */
+.v2-hero .v2-hero-demo {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: -16px 0 28px;
+}
+.v2-hero .v2-hero-demo a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.v2-hero .v2-hero-demo a:hover { color: var(--accent); }
 
 /* ---------------------------------------------------------------------------
    2. ASK-FIRST hero block (left column intro to the DocsBot).
