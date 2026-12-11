@@ -227,6 +227,10 @@ html:has(.v2-shots-dialog[open]) {
   border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
+/* Give the viewer horizontal swipes in fit mode. Keep vertical and pinch gestures native. */
+.v2-shots-stage[data-zoomed='false'] {
+  touch-action: pan-y pinch-zoom;
+}
 /* Zoomed: the image is shown large and the stage pans (scroll, arrow
    keys when the stage has focus, or a finger drag on touch screens). */
 .v2-shots-stage[data-zoomed='true'] {

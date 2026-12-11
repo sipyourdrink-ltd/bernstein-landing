@@ -53,15 +53,19 @@ for (const vp of VIEWPORTS) {
       test('shots render, and the viewer works', async ({ page }) => {
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(String(e)));
+        if (vp.touch) await page.goto('/about');
         await page.goto('/');
+        const homeUrl = page.url();
 
         const section = page.locator('#dashboard');
         await section.scrollIntoViewIfNeeded();
         await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
+        await expect(section.getByRole('link', { name: 'demo.bernstein.run' }))
+          .toHaveAttribute('href', 'https://demo.bernstein.run/');
 
         const links = section.locator('a.v2-shot-frame');
+        await expect(links).toHaveCount(5);
         const count = await links.count();
-        expect(count).toBeGreaterThanOrEqual(4);
 
         /* Each shot decodes, carries alt text, and follows the theme. */
         for (const img of await section.locator('a.v2-shot-frame img').all()) {
@@ -85,7 +89,8 @@ for (const vp of VIEWPORTS) {
         }
 
         const dialog = page.locator('dialog.v2-shots-dialog');
-        const image = dialog.locator('.v2-shots-stage img');
+        const stage = dialog.getByRole('region', { name: 'Screenshot' });
+        const image = stage.locator('img');
         const title = dialog.locator('#webui-shot-title');
         const close = dialog.getByRole('button', { name: 'Close screenshot' });
 
@@ -93,6 +98,7 @@ for (const vp of VIEWPORTS) {
         const titles: string[] = [];
         for (let i = 0; i < count; i += 1) {
           const link = links.nth(i);
+          await expect(link).toHaveAttribute('href', /^\/screens\/webui\/.+-light-2880\.webp$/);
           await link.scrollIntoViewIfNeeded();
           if (vp.touch) await link.tap();
           else await link.click();
@@ -125,22 +131,27 @@ for (const vp of VIEWPORTS) {
         await expect(title).toHaveText(first);
 
         if (vp.touch) {
-          const stage = dialog.getByRole('region', { name: 'Screenshot' });
+          await expect(stage).toHaveCSS('touch-action', 'pan-y pinch-zoom');
           await swipe(page, stage, true);
           await expect(title).not.toHaveText(first);
           await swipe(page, stage, false);
           await expect(title).toHaveText(first);
+          await expect(page).toHaveURL(homeUrl);
         }
 
         /* Zoom enlarges the image and the stage pans. */
         const fitted = (await image.boundingBox())!.width;
         await dialog.getByRole('button', { name: 'Zoom in on screenshot' }).click();
         await expect.poll(async () => (await image.boundingBox())!.width).toBeGreaterThan(fitted + 1);
-        const stage = dialog.getByRole('region', { name: 'Screenshot' });
         const canPan = await stage.evaluate((el) => el.scrollWidth > el.clientWidth + 10);
         expect(canPan).toBe(true);
-        await stage.evaluate((el) => el.scrollBy({ left: 200, behavior: 'instant' }));
-        expect(await stage.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+        if (vp.touch) {
+          await swipe(page, stage, true);
+        } else {
+          await stage.evaluate((el) => el.scrollBy({ left: 200, behavior: 'instant' }));
+        }
+        await expect.poll(async () => await stage.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+        await expect(title).toHaveText(first);
         if (OUT) await page.screenshot({ path: `${OUT}/viewer-zoom-${vp.width}-${theme}.png` });
         await dialog.getByRole('button', { name: 'Fit screenshot to screen' }).click();
 
