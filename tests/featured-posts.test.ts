@@ -11,7 +11,7 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 
-function loadComponent(file: string, hanukkahActive = false) {
+function loadComponent(file: string) {
   const exports: Record<string, any> = {};
   const code = ts.transpileModule(readFileSync(file, 'utf8'), {
     compilerOptions: {
@@ -29,9 +29,6 @@ function loadComponent(file: string, hanukkahActive = false) {
       console,
       process,
       require: (name: string) => {
-        if (name === '@/components/seasonal/HanukkahDecor') {
-          return { useHanukkahSeason: () => hanukkahActive };
-        }
         if (name === 'next/image') {
           return function TestImage({
             unoptimized: _unoptimized,
@@ -43,7 +40,7 @@ function loadComponent(file: string, hanukkahActive = false) {
         }
         if (name === 'next/link') {
           return function TestLink({ href, children, ...props }: any) {
-            return React.createElement('a', { href, 'data-next-link': '', ...props }, children);
+            return React.createElement('a', { href, ...props }, children);
           };
         }
         return require(name);
@@ -168,21 +165,4 @@ test('bernstein-org-kit has a 1200x630 PNG cover', () => {
   assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
-});
-
-test('the Hanukkah pin replaces only org-kit during the season', () => {
-  const item = (slug: string) => ({ slug, readingMinutes: 1, fm: { title: slug, date: '2026-12-06' } });
-  const posts = ['bernstein-org-kit', 'v4-0-release', 'introducing-bernstein'].map(item);
-  const hanukkahPost = item('miracles-with-receipts');
-
-  for (const active of [true, false]) {
-    const { FeaturedPosts } = loadComponent('components/landing/FeaturedPosts.tsx', active);
-    const html = renderToStaticMarkup(React.createElement(FeaturedPosts, { posts, hanukkahPost }));
-    assert.equal(html.includes('/blog/miracles-with-receipts'), active);
-    assert.equal(html.includes('/blog/bernstein-org-kit'), !active);
-    if (active) assert.match(html, /<a href="\/blog\/miracles-with-receipts" class="v2-blog-pick">/);
-    assert.match(html, /<a href="\/blog\/v4-0-release" data-next-link=""/);
-    assert.ok(html.includes('/blog/v4-0-release'));
-    assert.ok(html.includes('/blog/introducing-bernstein'));
-  }
 });

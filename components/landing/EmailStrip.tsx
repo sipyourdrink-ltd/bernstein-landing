@@ -13,7 +13,6 @@
  */
 
 import { useState } from 'react';
-import { HanukkahSufganiyot } from '@/components/seasonal/HanukkahDecor';
 
 type Status = 'idle' | 'submitting' | 'ok' | 'error';
 
@@ -69,7 +68,7 @@ export function EmailStrip() {
       aria-labelledby="email-strip-heading"
     >
       <div className="v2-email-inner">
-        <div className="hn-newsletter-slot">
+        <div>
           <h3 id="email-strip-heading">
             one engineering post <em>a month</em>.
           </h3>
@@ -77,7 +76,6 @@ export function EmailStrip() {
             what we shipped, what broke, what we learned. one click
             to unsubscribe.
           </p>
-          <HanukkahSufganiyot />
         </div>
         <form
           className="v2-email-form"
