@@ -8,8 +8,9 @@ import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
 import { HanukkahNavDecor } from '@/components/seasonal/HanukkahDecor';
 
-/* Primary nav is one entry point per job: Install, Verify, Plugins, Docs,
-   Ask, plus GitHub. Everything else (how it works, cost, blog, the code-map
+/* Primary nav is one entry point per job: Install, Demo, Verify, Plugins,
+   Docs, Ask, plus GitHub. Demo opens the read-only web UI at
+   demo.bernstein.run. Everything else (how it works, cost, blog, the code-map
    shortcuts, the LinkedIn profile) lives in the footer or inline in page
    copy instead - see Footer.tsx. There is no on-page scroll-spy anymore:
    none of the five entries point at a same-page anchor, so the previous
@@ -63,6 +64,14 @@ export function Nav() {
             className={pathname?.startsWith('/cli-quickstart') ? 'nav-active' : undefined}
           >
             Install
+          </a>
+          <a
+            href="https://demo.bernstein.run/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open the live web UI demo"
+          >
+            Demo
           </a>
           <a
             href="https://mcp.bernstein.run/verify"
@@ -120,6 +129,14 @@ export function Nav() {
               className={pathname?.startsWith('/cli-quickstart') ? 'nav-active' : undefined}
             >
               Install
+            </a>
+            <a
+              href="https://demo.bernstein.run/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the live web UI demo"
+            >
+              Demo
             </a>
             <a
               href="https://mcp.bernstein.run/verify"
