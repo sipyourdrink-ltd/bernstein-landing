@@ -39,13 +39,21 @@ Click a task row, side drawer with six tabs:
 - **Deps** - upstream / downstream task graph for `depends_on`.
 - **Trace** - timeline from `.sdd/traces/{task_id}.jsonl` with filter chips and search.
 
-<img src="/screens/webui-agents-diffs.png" alt="Tasks page with the Diff drawer open showing a split-view git diff." />
+<figure>
+  <img src="/screens/webui-agents-diffs.png" alt="Tasks page with the Diff tab open, showing a file list and a unified Git diff." />
+  <figcaption>Bernstein v2.0.0 task drawer.</figcaption>
+</figure>
 
 ## Agents
 
 Live grid of running agent sessions. Each card shows status, current task, and a four-metric strip (duration, tokens in, tokens out, cost). Side drawer opens with a stacked token meter (prompt / context / tools), live log tail with INFO / PLAN / PASS / WARN / WAIT / LIVE colouring, and a kill-session action.
 
-<img src="/screens/webui-agents-panel.png" alt="Agents grid with token meter and selected-agent drawer open." />
+<figure>
+  <img src="/screens/webui-agents-panel.png" alt="Agents grid with the selected QA session open and its token count at zero." />
+  <figcaption>Bernstein v2.0.0 agent session drawer.</figcaption>
+</figure>
+
+See the [current web UI screenshots](https://github.com/sipyourdrink-ltd/bernstein/blob/main/docs/gui/screens.md#screenshots).
 
 ## Why this is shipped intentionally minimal
 
