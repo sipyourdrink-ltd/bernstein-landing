@@ -40,16 +40,18 @@
 }
 .bernstein-install [data-quick-install] .quick-options {
   width: 100%;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-1);
 }
 .bernstein-install .quick-options button {
-  flex: 0 1 auto;
+  flex: none;
   min-inline-size: 24px;
+  max-inline-size: 100%;
   padding-inline: var(--space-1);
   font-size: var(--text-sm);
   min-height: 44px;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
 }
 .bernstein-install .quick-options [aria-checked="true"] { font-weight: 600; }
 .bernstein-install [data-quick-install] .quick-row {
@@ -127,7 +129,6 @@
   .bernstein-install :is(.install-title, .install-line),
   .bernstein-install [data-quick-install] :is(.quick-head, .quick-row) { padding-inline: var(--space-2); }
   .bernstein-install .quick-options button { font-size: var(--text-xs); }
-  .bernstein-install .quick-options button:first-child { max-width: 8ch; }
   .bernstein-install .quick-copy { min-width: 0; }
   .bernstein-install .install-title a { font-size: var(--text-xs); }
   .bernstein-install [data-quick-install] .quick-row { column-gap: var(--space-1); }

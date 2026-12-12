@@ -67,6 +67,55 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
+for (const width of [320, 390]) {
+  test('installation methods reflow with doubled text at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const panel = page.locator('#quick-install');
+    const group = panel.getByRole('radiogroup', { name: 'Installation method' });
+    const options = group.getByRole('radio');
+    await expect(options).toHaveText(['Agent prompt', 'pipx', 'brew', 'uv', 'docker']);
+    await page.evaluate(() => document.fonts.ready);
+    await panel.locator('button, header h2, header a, .quick-row p').evaluateAll(controls => {
+      const sizes = controls.map(control => parseFloat(getComputedStyle(control).fontSize));
+      controls.forEach((control, index) => (control as HTMLElement).style.setProperty('font-size', `${2 * sizes[index]}px`));
+    });
+
+    const overflowing = await options.evaluateAll(buttons => buttons.filter(button => {
+      const bounds = button.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(button);
+      return Array.from(label.getClientRects()).some(rect =>
+        rect.left < bounds.left - 0.5 || rect.right > bounds.right + 0.5 ||
+        rect.top < bounds.top - 0.5 || rect.bottom > bounds.bottom + 0.5);
+    }).map(button => button.textContent?.trim()));
+    expect(overflowing).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    const agent = group.getByRole('radio', { name: 'Agent prompt' });
+    const pipx = group.getByRole('radio', { name: 'pipx' });
+    const docker = group.getByRole('radio', { name: 'docker' });
+    await agent.focus();
+    await agent.press('ArrowLeft');
+    await expect(docker).toBeFocused();
+    await docker.press('ArrowRight');
+    await expect(agent).toBeFocused();
+    await agent.press('ArrowRight');
+    await expect(pipx).toBeFocused();
+    await expect(pipx).toBeChecked();
+    await panel.locator('#install-body-pipx button').click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', 'pipx install bernstein');
+    await pipx.press('ArrowLeft');
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+    });
+    await panel.getByRole('button', { name: 'Copy prompt' }).click();
+    const preview = panel.locator('[data-quick-text]');
+    await expect(preview).toBeFocused();
+    expect(await preview.textContent()).toBe(AGENT_INSTALL_PROMPT.trim());
+  });
+}
+
 test('a rejected write exposes the same selectable text and focuses it', async ({ page }) => {
   await page.goto('/');
   const panel = page.locator('#quick-install');
