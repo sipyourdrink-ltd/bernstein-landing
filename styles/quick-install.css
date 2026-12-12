@@ -1,0 +1,60 @@
+/* Site adapters may override the studio palette and style .btn.btn-small. */
+[data-quick-install] {
+  --qi-rule: var(--divider, var(--syd-rule));
+  --qi-text: var(--accent-text, var(--syd-accent-text));
+  --qi-radius: var(--radius, var(--syd-radius-control));
+  border: 1px solid var(--qi-rule);
+  border-radius: var(--qi-radius);
+  color: var(--foreground, var(--syd-ink));
+  overflow-wrap: anywhere;
+}
+[data-quick-install][hidden], [data-quick-install] [hidden] { display: none; }
+[data-quick-install] :focus-visible { outline: 2px solid var(--focus, var(--syd-focus)); outline-offset: 2px; }
+[data-quick-install] :is(.quick-head, .quick-row) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; padding-inline: 20px;
+}
+[data-quick-install] .quick-head h2 { margin: 0; font-size: 26px; }
+[data-quick-install] :is(.quick-head a, .quick-view) {
+  color: var(--qi-text); font: inherit; font-size: 14px; text-underline-offset: 3px;
+}
+[data-quick-install] .quick-head a { margin-inline-start: auto; }
+[data-quick-install] .quick-options { display: flex; max-width: 100%; gap: 20px; }
+[data-quick-install] .quick-options button {
+  background: transparent; font: inherit; min-width: 0; border: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 6px 2px 4px; border-bottom: 2px solid transparent;
+  color: var(--muted, var(--syd-muted)); font-size: 14px; font-weight: 500;
+}
+[data-quick-install] .quick-options [aria-checked="true"] { color: var(--qi-text); border-color: currentColor; }
+[data-quick-install] .quick-options button:hover { color: var(--foreground, var(--syd-ink)); }
+[data-quick-install] .quick-row {
+  gap: 8px 18px; padding-block: 10px; border-top: 1px solid var(--qi-rule);
+  background: var(--surface, var(--syd-surface)); border-radius: 0 0 var(--qi-radius) var(--qi-radius);
+}
+[data-quick-install] .quick-row p { flex: 1 1 22em; margin: 0; font-size: 15px; }
+[data-quick-install] .quick-view {
+  cursor: pointer; background: transparent; padding: 0; border: 0; text-decoration: underline; min-height: 36px;
+}
+[data-quick-install] .quick-view:hover { color: var(--foreground, var(--syd-ink)); text-decoration-thickness: 2px; }
+[data-quick-install] .quick-copy {
+  gap: 10px; min-width: min(144px, 100%); color: var(--qi-text);
+  background: var(--background, var(--syd-page)); border-color: var(--primary, var(--qi-text));
+}
+[data-quick-install] .quick-copy:hover { background: var(--accent, var(--syd-surface)); border-color: var(--qi-text); }
+[data-quick-install] .quick-status:not(:empty) { display: block; padding: 8px 20px; font-size: 14px; }
+[data-quick-install] [data-quick-text] {
+  margin: 0; padding: 16px 20px; max-height: 18em; overflow: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; font: 14px/1.6 var(--font-mono, var(--syd-font-mono));
+}
+@media (max-width: 960px) {
+  [data-quick-install] :is(.quick-head, .quick-row) { padding-inline: 14px; }
+  [data-quick-install] .quick-head { padding-top: 12px; }
+  [data-quick-install] .quick-options { order: 1; width: 100%; gap: 12px; justify-content: space-between; }
+  [data-quick-install] .quick-options button { font-size: 13px; }
+  [data-quick-install] .quick-row p { flex-basis: 100%; }
+  [data-quick-install] .quick-copy { margin-inline-start: auto; }
+  [data-quick-install] :is(.quick-view, .quick-copy) { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  [data-quick-install] .quick-options [aria-checked="true"] { border-color: Highlight; text-decoration: underline; }
+}
