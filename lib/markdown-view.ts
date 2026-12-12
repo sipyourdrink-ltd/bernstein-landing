@@ -6,6 +6,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { BERNSTEIN_VERSION } from './version.ts';
 
 import { getAllSeedItems, getSeedItem } from './ask-seed.ts';
 import {
@@ -90,7 +91,7 @@ export function enrichLlmsTxt(raw: string): string {
   const resourceEntries: ReadonlyArray<{ url: string; line: string }> = [
     {
       url: `${CANONICAL_PUBLIC_ORIGIN}/llms-ctx.txt`,
-      line: `- [Compact LLM Context](${CANONICAL_PUBLIC_ORIGIN}/llms-ctx.txt): Token-budgeted (< 18 KB) single-pass technical summary of Bernstein 4.0.2, MCP endpoints, and \`.md\` twin URLs`,
+      line: `- [Compact LLM Context](${CANONICAL_PUBLIC_ORIGIN}/llms-ctx.txt): Token-budgeted (< 18 KB) single-pass technical summary of Bernstein ${BERNSTEIN_VERSION}, MCP endpoints, and \`.md\` twin URLs`,
     },
     {
       url: `${CANONICAL_PUBLIC_ORIGIN}/.well-known/mcp.json`,

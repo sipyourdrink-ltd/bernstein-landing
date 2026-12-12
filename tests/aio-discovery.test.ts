@@ -10,7 +10,7 @@
  *      paths and stamps X-Robots-Tag: noindex, follow on discovery files
  *      (including `/llms-ctx.txt`, `/.well-known/mcp.json`,
  *      `/.well-known/ai-catalog.json`, `/spec/agent-failure-taxonomy/v0.1.json`).
- *   3. `/llms-ctx.txt` serves compact (< 18 KB) 4.0.2 single-pass context
+ *   3. `/llms-ctx.txt` serves compact (< 18 KB) versioned single-pass context
  *      with explicit `https://bernstein.run/*.md` twin URLs for Claude
  *      `web_fetch`'s URL prior-appearance validator.
  *   4. SEP-1649 `/.well-known/mcp.json` and SEP-2127 `/.well-known/ai-catalog.json`
@@ -22,6 +22,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { BERNSTEIN_VERSION } from '../lib/version.ts';
 
 import { GET as llmsCtxGET } from '../app/llms-ctx.txt/route.ts';
 import { GET as mcpWellKnownGET } from '../app/.well-known/mcp.json/route.ts';
@@ -169,7 +170,7 @@ test('middleware page headers emit per-page .md alternate + describedby Link for
   assert.match(mwSrc, /buildPageResponseHeaders/);
 });
 
-test('/llms-ctx.txt is < 18 KB, carries 4.0.2 + MCP + taxonomy facts, and lists explicit /*.md twin URLs', async () => {
+test('/llms-ctx.txt is < 18 KB, carries the CLI version + MCP + taxonomy facts, and lists explicit /*.md twin URLs', async () => {
   const res = llmsCtxGET();
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type') ?? '', /^text\/plain;\s*charset=utf-8$/i);
@@ -182,7 +183,7 @@ test('/llms-ctx.txt is < 18 KB, carries 4.0.2 + MCP + taxonomy facts, and lists 
   assert.ok(!/[\u2013\u2014\u2015]/.test(body), '/llms-ctx.txt must use ASCII hyphens only');
 
   for (const required of [
-    '4.0.2',
+    BERNSTEIN_VERSION,
     'pipx install bernstein',
     'bernstein init',
     'bernstein run',
@@ -223,7 +224,7 @@ test('SEP-1649 /.well-known/mcp.json and SEP-2127 /.well-known/ai-catalog.json c
   assert.equal(mcp.$schema, 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json');
   assert.equal(mcp.name, 'run.bernstein/bernstein');
   assert.equal(mcp.title, 'Bernstein MCP Server');
-  assert.equal(mcp.version, '4.0.2');
+  assert.equal(mcp.version, BERNSTEIN_VERSION);
   assert.ok(typeof mcp.description === 'string' && mcp.description.length > 0 && mcp.description.length <= 100);
   assert.equal(mcp.websiteUrl, 'https://bernstein.run');
   assert.deepEqual(mcp.repository, {
