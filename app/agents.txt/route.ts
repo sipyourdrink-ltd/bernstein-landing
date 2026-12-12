@@ -20,7 +20,7 @@ Homepage: https://bernstein.run
 Repository: https://github.com/sipyourdrink-ltd/bernstein
 Package: https://pypi.org/project/bernstein/
 Documentation: https://docs.bernstein.run/
-API: https://docs.bernstein.run/en/latest/openapi-reference/
+API: https://docs.bernstein.run/en/latest/reference/openapi-reference/
 Author: Alex Chernysh <https://alexchernysh.com>
 Author-X: https://x.com/alex_chernysh
 License: Apache-2.0

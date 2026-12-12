@@ -1,0 +1,144 @@
+import { test, expect } from '@playwright/test';
+import { AGENT_INSTALL_PROMPT } from '../../lib/agent-install-prompt';
+
+// Do not use the host clipboard or contact analytics in a browser test.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://**/*', (route) => route.abort());
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+  });
+});
+
+for (const width of [320, 390, 1440]) {
+  test('agent first, all methods usable at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const install = page.locator('#quick-install');
+    const agent = install.getByRole('radio', { name: 'Agent prompt' });
+    await expect(agent).toBeChecked();
+    await page.evaluate(() => document.fonts.ready);
+    const view = install.getByRole('button', { name: 'View prompt' });
+    await agent.focus();
+    await page.keyboard.press('Tab');
+    await expect(view).toBeFocused();
+    await view.press('Enter');
+    const preview = install.locator('[data-quick-text]');
+    await expect(preview).toBeVisible();
+    expect(await preview.textContent()).toBe(AGENT_INSTALL_PROMPT.trim());
+    expect(await preview.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const copy = install.getByRole('button', { name: 'Copy prompt' });
+    await expect(copy.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    await copy.click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', AGENT_INSTALL_PROMPT.trim());
+    await expect(install.getByRole('button', { name: 'Copied' })).toBeVisible();
+    await agent.focus();
+    for (const [method, command] of [
+      ['pipx', 'pipx install bernstein'],
+      ['brew', 'brew tap chernistry/tap && brew install bernstein'],
+      ['uv', 'uv tool install bernstein'],
+      ['docker', 'docker run --rm ghcr.io/sipyourdrink-ltd/bernstein'],
+    ]) {
+      await page.keyboard.press('ArrowRight');
+      const radio = install.getByRole('radio', { name: method, exact: true });
+      await expect(radio).toBeFocused();
+      await expect(radio).toBeChecked();
+      await expect(preview).toBeHidden();
+      const row = install.locator('#install-body-' + method);
+      await expect(row.locator('code')).toHaveText(command);
+      await row.getByRole('button').click();
+      await expect(page.locator('body')).toHaveAttribute('data-copied', command);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await radio.focus();
+    }
+    const init = install.getByRole('button', { name: 'Copy bernstein init command' });
+    await expect(init).toBeHidden();
+    await expect(install.locator('.install-note')).toContainText('inside Docker');
+    await install.getByRole('radio', { name: 'docker' }).press('ArrowDown');
+    await expect(agent).toBeFocused();
+    await expect(agent).toBeChecked();
+    await expect(install.getByRole('button', { name: 'Copy prompt' })).toBeVisible();
+    await expect(init).toBeHidden();
+    await agent.press('ArrowRight');
+    await init.click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', 'bernstein init');
+  });
+}
+
+for (const width of [320, 390]) {
+  test('installation methods reflow with doubled text at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const panel = page.locator('#quick-install');
+    const group = panel.getByRole('radiogroup', { name: 'Installation method' });
+    const options = group.getByRole('radio');
+    await expect(options).toHaveText(['Agent prompt', 'pipx', 'brew', 'uv', 'docker']);
+    await page.evaluate(() => document.fonts.ready);
+    await panel.locator('button, header h2, header a, .quick-row p').evaluateAll(controls => {
+      const sizes = controls.map(control => parseFloat(getComputedStyle(control).fontSize));
+      controls.forEach((control, index) => (control as HTMLElement).style.setProperty('font-size', `${2 * sizes[index]}px`));
+    });
+
+    const overflowing = await options.evaluateAll(buttons => buttons.filter(button => {
+      const bounds = button.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(button);
+      return Array.from(label.getClientRects()).some(rect =>
+        rect.left < bounds.left - 0.5 || rect.right > bounds.right + 0.5 ||
+        rect.top < bounds.top - 0.5 || rect.bottom > bounds.bottom + 0.5);
+    }).map(button => button.textContent?.trim()));
+    expect(overflowing).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    const agent = group.getByRole('radio', { name: 'Agent prompt' });
+    const pipx = group.getByRole('radio', { name: 'pipx' });
+    const docker = group.getByRole('radio', { name: 'docker' });
+    await agent.focus();
+    await agent.press('ArrowLeft');
+    await expect(docker).toBeFocused();
+    await docker.press('ArrowRight');
+    await expect(agent).toBeFocused();
+    await agent.press('ArrowRight');
+    await expect(pipx).toBeFocused();
+    await expect(pipx).toBeChecked();
+    await panel.locator('#install-body-pipx button').click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied', 'pipx install bernstein');
+    await pipx.press('ArrowLeft');
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+    });
+    await panel.getByRole('button', { name: 'Copy prompt' }).click();
+    const preview = panel.locator('[data-quick-text]');
+    await expect(preview).toBeFocused();
+    expect(await preview.textContent()).toBe(AGENT_INSTALL_PROMPT.trim());
+  });
+}
+
+test('a rejected write exposes the same selectable text and focuses it', async ({ page }) => {
+  await page.goto('/');
+  const panel = page.locator('#quick-install');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+  });
+  await panel.getByRole('button', { name: 'Copy prompt' }).click();
+  const preview = panel.locator('[data-quick-text]');
+  await expect(preview).toBeFocused();
+  expect(await preview.textContent()).toBe(AGENT_INSTALL_PROMPT.trim());
+  await expect(panel.getByRole('status')).toContainText('copy it manually');
+  await panel.getByRole('radio', { name: 'pipx' }).click();
+  await panel.locator('#install-body-pipx button').click();
+  await expect(panel.locator('#install-body-pipx code')).toBeFocused();
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('pipx install bernstein');
+});
+
+test('a blocked design script leaves the complete manual guide', async ({ page }) => {
+  await page.route('**/quick-install.js', route => route.abort());
+  await page.goto('/');
+  const guide = page.locator('#quick-install .install-guide');
+  await expect(guide.locator('details')).toHaveCount(6);
+  await guide.getByText('Agent prompt', { exact: true }).click();
+  await expect(guide.locator('#setup-prompt')).toBeVisible();
+  expect(await guide.locator('#setup-prompt').textContent()).toBe(AGENT_INSTALL_PROMPT);
+});

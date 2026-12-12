@@ -3,16 +3,14 @@
  *
  * Layout (desktop, 1.55fr / 1fr split):
  *   ┌──────────────────────────┐  ┌───────────────┐
- *   │ preamble · stamp · meta  │  │  install      │
- *   │ H1 (56 px serif italic)  │  │  bernstein init│
- *   │ sub                      │  │  github row   │
- *   │ kicker · ask anything.   │  │  mini-stats   │
- *   │ <DocsBot variant=hero/>  │  │  fact list    │
- *   └──────────────────────────┘  └───────────────┘
+ *   │ introduction             │  │ Quick install  │
+ *   │                          │  └────────────────┘
+ *   │                          │  ┌────────────────┐
+ *   │ ask anything             │  │ GitHub + facts │
+ *   │ <DocsBot variant=hero/>  │  │                │
+ *   └──────────────────────────┘  └────────────────┘
  *
- * Mobile: stacks. Right rail promotes ABOVE the bot block (typing on
- * phone is high-friction; mobile users want install first). See
- * variant-2 README §5.
+ * On mobile the DOM puts the installer between the lede and the bot.
  *
  * The DocsBot is mounted in a Suspense-boundary-safe wrapper at the page
  * level; HeroV2 renders the kicker and ask-h heading then leaves a
@@ -24,6 +22,7 @@
 import { ReactNode } from 'react';
 import Image from 'next/image';
 import { RightRail } from './RightRail';
+import { QuickInstall } from './QuickInstall';
 /* Both figures are baked at build time by the prebuild step - the
    adapter count from the bernstein registry, the version from the
    latest release tag. They are the fallbacks used when the
@@ -140,7 +139,7 @@ export async function HeroV2({
 
   return (
     <section className="v2-hero" aria-labelledby="hero-heading">
-      {/* LEFT COLUMN - preamble + H1 + sub + ask-first slot */}
+      {/* The visual and keyboard order match on narrow screens. */}
       <div className="v2-hero-lede">
         <div className="spines-hero-intro">
           <Image
@@ -199,7 +198,11 @@ export async function HeroV2({
             </p>
           </div>
         </div>
+      </div>
 
+      <QuickInstall />
+
+      <div className="v2-hero-ask">
         {/* Each item carries its own leading separator; the row is pulled
             left by one separator width and the kicker clips it, so the
             separator that starts any wrapped line is hidden. */}

@@ -1,0 +1,135 @@
+/* The shared layout normally spans the page. Fit its controls to the rail. */
+.bernstein-install {
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-paper);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.bernstein-install .install-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+}
+.bernstein-install h2 {
+  font: 600 var(--text-lg)/1.25 var(--font-display);
+}
+.bernstein-install .install-title a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bernstein-install .install-title a:hover { color: var(--ink); }
+.bernstein-install [data-quick-install] {
+  border: 0;
+  --surface: var(--bg-paper);
+}
+.bernstein-install [data-quick-install]:not([hidden]) + .install-guide,
+.bernstein-install [data-hint="setup-prompt"]:not([hidden]) ~ .install-init,
+.bernstein-install [data-hint="setup-docker"]:not([hidden]) ~ .install-init,
+.bernstein-install [data-quick-install] [hidden] { display: none; }
+.bernstein-install [data-quick-install] .quick-head {
+  padding: 0 var(--space-4);
+}
+.bernstein-install [data-quick-install] .quick-options {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.bernstein-install .quick-options button {
+  flex: none;
+  min-inline-size: 24px;
+  max-inline-size: 100%;
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.bernstein-install .quick-options [aria-checked="true"] { font-weight: 600; }
+.bernstein-install [data-quick-install] .quick-row {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+.bernstein-install [data-quick-install] .quick-row p {
+  flex: 1 0 100%;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.bernstein-install .quick-view { min-height: 44px; }
+.bernstein-install :is(.quick-copy, .v2-install-copy) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg-paper);
+  font: 600 var(--text-sm)/1.4 var(--font-body);
+  cursor: pointer;
+}
+.bernstein-install :is(.quick-copy, .v2-install-copy):hover {
+  color: var(--bg-paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.bernstein-install .install-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.bernstein-install .install-line code {
+  font: var(--text-sm)/1.5 var(--font-mono);
+  flex: 1 1 15ch;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  user-select: all;
+}
+.bernstein-install .install-line button { margin-inline-start: auto; }
+.bernstein-install .install-init button {
+  color: var(--ink-soft);
+  background: var(--bg-paper);
+  border-color: var(--rule-strong);
+}
+.bernstein-install .install-note {
+  color: var(--ink-soft);
+  padding: 0 var(--space-4) var(--space-3);
+}
+.bernstein-install .install-guide { padding: var(--space-3) var(--space-4); }
+.bernstein-install summary { padding-block: var(--space-2); cursor: pointer; }
+.bernstein-install .install-guide pre,
+.bernstein-install [data-quick-text] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--text-sm)/1.6 var(--font-mono);
+  background: var(--bg-paper-2);
+  padding: var(--space-3);
+}
+.bernstein-install :focus-visible { outline: 2px solid var(--syd-focus); outline-offset: 2px; }
+.bernstein-install [data-quick-text]:focus-visible { outline-offset: -3px; }
+@container (max-width: 310px) {
+  .bernstein-install :is(.install-title, .install-line),
+  .bernstein-install [data-quick-install] :is(.quick-head, .quick-row) { padding-inline: var(--space-2); }
+  .bernstein-install .quick-options button { font-size: var(--text-xs); }
+  .bernstein-install .quick-copy { min-width: 0; }
+  .bernstein-install .install-title a { font-size: var(--text-xs); }
+  .bernstein-install [data-quick-install] .quick-row { column-gap: var(--space-1); }
+}

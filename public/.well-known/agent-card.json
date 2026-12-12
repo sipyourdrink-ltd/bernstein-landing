@@ -22,8 +22,8 @@
       "x": "https://x.com/alex_chernysh"
     }
   },
-  "version": "4.0.2",
-  "agentVersion": "4.0.2",
+  "version": "4.0.4",
+  "agentVersion": "4.0.4",
   "homepage": "https://bernstein.run",
   "repository": "https://github.com/sipyourdrink-ltd/bernstein",
   "package": "https://pypi.org/project/bernstein/",

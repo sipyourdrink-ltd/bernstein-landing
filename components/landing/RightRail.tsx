@@ -3,22 +3,19 @@
 /**
  * RightRail - evidence column for the ask-first hero (right 40 %).
  *
- * Stacks four single-purpose surfaces:
- *   1. Install snippet (segmented tabset: pipx / brew / uv / docker), with
- *      a follow-up `bernstein init` row directly under it. Both setup
- *      steps are shown verbatim rather than collapsed into one line.
- *   2. GitHub star row - paper-surface row with the 7-day delta. Star
+ * Sits below QuickInstall and stacks three evidence surfaces:
+ *   1. GitHub star row - paper-surface row with the 7-day delta. Star
  *      count fetched via /api/stats (same source the Nav uses) so the
  *      number stays consistent across nav & rail.
- *   3. Mini-stats grid (2×2) - adapters / closed PRs / contributors / $0.
+ *   2. Mini-stats grid (2×2) - adapters / closed PRs / contributors / $0.
  *      PR and contributor counts are server-fetched at the page level
  *      and threaded through as props.
- *   4. Fact list - verb→object table answering "what is bernstein".
+ *   3. Fact list - verb→object table answering "what is bernstein".
  *
  * The column carries equal vertical weight to the ask box (its own bg +
  * border + 24 px padding) so it reads as a peer column, not a sidebar.
  * Below 1280 px css gives the ask box a bit more dominance; below 900 px
- * the column promotes above the ask block.
+ * the evidence follows the ask block.
  */
 
 import { useEffect, useState } from 'react';
@@ -63,15 +60,6 @@ const CONTRIBUTORS_FALLBACK: number | null = null;
  */
 const CLOSED_PR_FALLBACK: number | null = null;
 
-type Tab = { id: string; label: string; cmd: string };
-
-const INSTALL_TABS: Tab[] = [
-  { id: 'pipx', label: 'pipx', cmd: 'pipx install bernstein' },
-  { id: 'brew', label: 'brew', cmd: 'brew tap chernistry/tap && brew install bernstein' },
-  { id: 'uv', label: 'uv', cmd: 'uv tool install bernstein' },
-  { id: 'docker', label: 'docker', cmd: 'docker run --rm ghcr.io/sipyourdrink-ltd/bernstein' },
-];
-
 /* The /api/stats endpoint already feeds the Nav - reuse it so the star
    count + (eventual) 7-day delta stay coherent across surfaces.
 
@@ -92,8 +80,6 @@ const DELTA_FALLBACK = 0;
 export function RightRail({ closedPrs, contributors }: RightRailProps) {
   const resolvedClosedPrs: number | null = closedPrs ?? CLOSED_PR_FALLBACK;
   const resolvedContributors: number | null = contributors ?? CONTRIBUTORS_FALLBACK;
-  const [activeTab, setActiveTab] = useState<string>('pipx');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [stars, setStars] = useState<number | null>(STAR_FALLBACK);
   const [delta, setDelta] = useState<number>(DELTA_FALLBACK);
 
@@ -118,18 +104,6 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
     };
   }, []);
 
-  const tab = INSTALL_TABS.find((t) => t.id === activeTab) ?? INSTALL_TABS[0];
-
-  const onCopy = (id: string, cmd: string) => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(cmd).then(() => {
-      setCopiedId(id);
-      window.setTimeout(() => {
-        setCopiedId((cur) => (cur === id ? null : cur));
-      }, 1400);
-    });
-  };
-
   /* The sparkline was removed: its 12-bucket ascending shape was
      hand-tuned for visual rhythm rather than derived from real weekly
      data, and the page does not ship invented numbers. The row now
@@ -138,72 +112,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
      array, the sparkline can return backed by real numbers. */
 
   return (
-    <aside className="v2-right-col" aria-label="install · github · evidence">
-      {/* INSTALL - the primary action in this column. The sibling tiles
-          (github row, mini-stats, fact list) are visually quieter via
-          Tailwind utility classes layered on top of the existing v2-*
-          CSS, so dropping the className additions reverts the emphasis. */}
-      <div className="v2-install-frame">
-        {/* No time estimate here: the previous "· 5 min" chip was a
-            hand-typed figure with nothing behind it, and install time is
-            dominated by the visitor's Python setup, not by us. */}
-        <p className="v2-rc-label !text-[color:var(--accent)] !mb-2">
-          Copy &amp; install
-        </p>
-        <div className="v2-install" role="group" aria-label="install command">
-          <div className="v2-install-tabs" role="tablist">
-            {INSTALL_TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                type="button"
-                aria-selected={t.id === activeTab}
-                aria-controls={`install-body-${t.id}`}
-                className={`v2-install-tab ${t.id === activeTab ? 'is-on' : ''}`.trim()}
-                onClick={() => setActiveTab(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div className="v2-install-body !py-4" id={`install-body-${tab.id}`}>
-            <span className="v2-install-cmd !text-[length:var(--text-base)]">
-              <span className="v2-prompt">$</span>
-              {tab.cmd}
-            </span>
-            <button
-              type="button"
-              className={`v2-install-copy ${copiedId === tab.id ? 'is-copied' : ''} !text-[length:var(--text-xs)] !py-2 !px-3 !font-semibold !bg-[color:var(--accent)] !text-[color:var(--bg-paper)] !border-[color:var(--accent)] hover:!bg-[color:var(--ink)] hover:!border-[color:var(--ink)]`.trim()}
-              onClick={() => onCopy(tab.id, tab.cmd)}
-              aria-label={`Copy command: ${tab.cmd}`}
-            >
-              {copiedId === tab.id ? 'copied' : 'Copy command'}
-            </button>
-          </div>
-        </div>
-        {/* `bernstein init` - demoted to a follow-up; smaller + muted so
-            the primary install block above reads as the single CTA. */}
-        <div
-          className="v2-install opacity-60 !mt-2 hover:opacity-90 transition-opacity"
-          role="group"
-          aria-label="post-install init command"
-        >
-          <div className="v2-install-body !py-2">
-            <span className="v2-install-cmd !text-[length:var(--text-xs)]">
-              <span className="v2-prompt">$</span>bernstein init
-            </span>
-            <button
-              type="button"
-              className={`v2-install-copy ${copiedId === 'init' ? 'is-copied' : ''}`.trim()}
-              onClick={() => onCopy('init', 'bernstein init')}
-              aria-label="copy bernstein init command"
-            >
-              {copiedId === 'init' ? 'copied' : 'copy'}
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <aside className="v2-right-col" aria-label="github · evidence">
       {/* GITHUB ROW + featured-in popover.
           The wrapper exists purely to host the hover/focus tooltip below
           the star CTA. The CTA itself stays a single anchor so screen

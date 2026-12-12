@@ -36,6 +36,11 @@
   --syd-patefona-text-light: #784B20;
   --syd-patefona-text-dark: #D6A77A;
 
+  --syd-hireex-fill: #A85B1E;
+  --syd-hireex-tone: #7F4212;
+  --syd-hireex-text-light: #7F4212;
+  --syd-hireex-text-dark: #D9A441;
+
   --syd-andantino-fill: #2A64D6;
   --syd-andantino-tone: #1E4FB0;
   --syd-andantino-text-light: #2457BD;
@@ -161,6 +166,16 @@
   :root[data-product="patefona"]:not([data-theme="light"]) { --syd-accent-text: #D6A77A; }
 }
 :root[data-product="patefona"][data-theme="dark"] { --syd-accent-text: #D6A77A; }
+
+:root[data-product="hireex"] {
+  --syd-accent: var(--syd-hireex-fill);
+  --syd-accent-tone: var(--syd-hireex-tone);
+  --syd-accent-text: var(--syd-hireex-text-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-product="hireex"]:not([data-theme="light"]) { --syd-accent-text: var(--syd-hireex-text-dark); }
+}
+:root[data-product="hireex"][data-theme="dark"] { --syd-accent-text: var(--syd-hireex-text-dark); }
 
 :root[data-product="andantino"] {
   --syd-accent: #2A64D6;
