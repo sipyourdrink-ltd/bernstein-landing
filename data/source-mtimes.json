@@ -1,9 +1,10 @@
 {
   "version": 1,
-  "builtAt": "2026-11-27",
+  "builtAt": "2026-12-12",
   "mtimes": {
     "app/page.tsx": "2026-11-27",
     "app/cli-quickstart/page.tsx": "2026-11-27",
+    "app/built-with/page.tsx": "2026-12-12",
     "app/cost/page.tsx": "2026-11-27",
     "app/sponsors/page.tsx": "2026-11-12",
     "app/tools/agent-md-bench/page.tsx": "2026-11-27",

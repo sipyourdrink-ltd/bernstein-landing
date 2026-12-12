@@ -47,6 +47,7 @@ export function Footer() {
                 Ask (plus GitHub) - the section itself still lives on the
                 home page, unchanged. */}
             <a href="/#how">How it works</a>
+            <a href="/built-with">Built with Bernstein</a>
             <a href="/blog">Blog</a>
             {/* RSS subscribe - surfaced as a primary subscribe option
                 (conv-003, 2026-05-17). The <link rel="alternate"> in

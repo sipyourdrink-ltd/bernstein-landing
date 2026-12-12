@@ -1,0 +1,191 @@
+.page {
+  width: min(calc(100% - 2 * var(--space-5)), var(--container-w));
+  margin-inline: auto;
+  padding-top: var(--header-h);
+  overflow-wrap: anywhere;
+}
+
+.page p {
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.page h1,
+.page h2 {
+  font: 450 var(--text-xl)/1.08 var(--font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.page .label {
+  color: var(--accent);
+  font: 500 var(--text-xs)/1.5 var(--font-mono);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.intro {
+  padding-block: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
+}
+
+.intro h1 {
+  font-size: clamp(2.5rem, 8vw, 5.7rem);
+  letter-spacing: -.045em;
+  margin-block: var(--space-3) var(--space-4);
+}
+
+.intro em {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.lede {
+  max-inline-size: 62ch;
+  font-size: var(--text-lead);
+}
+
+.page p a,
+.page .source,
+.entry h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+}
+
+.page .source:hover {
+  text-decoration: none;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem);
+  border-block: 1px solid var(--rule);
+}
+
+.feature h2 {
+  margin-block: var(--space-3) var(--space-4);
+  font-size: clamp(2.25rem, 4.2vw, 3.875rem);
+}
+
+.feature p + p {
+  margin-top: var(--space-2);
+}
+
+.page code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+
+.art {
+  --syd-illustration-width: 26rem;
+  justify-self: center;
+}
+
+.actions,
+.trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.actions {
+  margin-top: var(--space-4);
+}
+
+.loop,
+.source,
+.entry h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.source {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  min-height: 2rem;
+}
+
+.actions .source {
+  font-size: var(--text-base);
+}
+
+.loop {
+  color: var(--ink-soft);
+  padding-block: var(--space-2);
+}
+
+/* An ordinary fragment link works with scripts disabled and on Back. */
+.feature .punchline {
+  display: none;
+  font: italic var(--text-lead)/1.4 var(--font-display);
+  color: var(--accent);
+  margin-block-start: var(--space-2);
+}
+
+.feature:target .punchline {
+  display: block;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 2rem minmax(12rem, 1fr) minmax(15rem, 1.65fr) minmax(10rem, .85fr);
+  gap: var(--space-2) var(--space-6);
+  align-items: start;
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.entry .label {
+  padding-top: var(--space-2);
+}
+
+.entry h2 a {
+  gap: var(--space-3);
+}
+
+.entry h2 img {
+  border-radius: var(--radius-sm);
+}
+
+.entry .source {
+  justify-self: end;
+}
+
+.trail {
+  justify-content: space-between;
+  padding-block: var(--space-7);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 62rem) {
+  .entry {
+    grid-template-columns: 1.5rem 12rem 1fr;
+    column-gap: var(--space-4);
+  }
+  .entry .source {
+    grid-column: 3;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 46rem) {
+  .intro h1 { font-size: clamp(2.5rem, 12vw, 4.25rem); }
+  .lede { font-size: var(--text-base); }
+  .feature { grid-template-columns: 1fr; }
+  .art { --syd-illustration-width: min(80%, 20rem); }
+  .entry {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    padding-block: var(--space-5);
+    column-gap: var(--space-3);
+  }
+  .entry p,
+  .entry .source { grid-column: 2; }
+  .trail { padding-block: var(--space-5); }
+}

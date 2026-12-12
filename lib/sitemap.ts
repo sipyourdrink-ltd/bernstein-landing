@@ -177,6 +177,7 @@ export async function buildSitemapUrls(
     homeLastMod,
     indexLastMod,
     cliQuickstartLastMod,
+    builtWithLastMod,
     costLastMod,
     sponsorsLastMod,
     toolsAgentMdBenchLastMod,
@@ -187,6 +188,7 @@ export async function buildSitemapUrls(
     lastModFromSource(['app/page.tsx']),
     blogIndexLastMod(posts, buildAt),
     lastModFromSource(['app/cli-quickstart/page.tsx']),
+    lastModFromSource(['app/built-with/page.tsx']),
     lastModFromSource(['app/cost/page.tsx']),
     lastModFromSource(['app/sponsors/page.tsx']),
     lastModFromSource(['app/tools/agent-md-bench/page.tsx']),
@@ -226,6 +228,12 @@ export async function buildSitemapUrls(
     {
       loc: `${SITEMAP_SITE_URL}/about`,
       lastmod: ABOUT_LAST_MOD,
+      changefreq: 'monthly',
+      priority: 0.6,
+    },
+    {
+      loc: `${SITEMAP_SITE_URL}/built-with`,
+      lastmod: builtWithLastMod,
       changefreq: 'monthly',
       priority: 0.6,
     },
