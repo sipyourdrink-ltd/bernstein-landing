@@ -1,26 +1,12 @@
 /**
- * HeroV2 - variant-2 ask-first hero.
- *
- * Layout (desktop, 1.55fr / 1fr split):
- *   ┌──────────────────────────┐  ┌───────────────┐
- *   │ introduction             │  │ Quick install  │
- *   │                          │  └────────────────┘
- *   │                          │  ┌────────────────┐
- *   │ ask anything             │  │ GitHub + facts │
- *   │ <DocsBot variant=hero/>  │  │                │
- *   └──────────────────────────┘  └────────────────┘
- *
- * On mobile the DOM puts the installer between the lede and the bot.
- *
- * The DocsBot is mounted in a Suspense-boundary-safe wrapper at the page
- * level; HeroV2 renders the kicker and ask-h heading then leaves a
- * `<slot />`-shaped div for the page to drop the bot into. This keeps the
- * heading lockup as a server component (faster paint) and only pays for
- * the bot's client bundle below the heading.
+ * The artwork, lede and setup guide render on the server. The docs
+ * assistant mounts separately so the visitor can start with either
+ * the live demo or a local installation before hydration.
  */
 
 import { ReactNode } from 'react';
 import Image from 'next/image';
+import { HeroIllustration } from '@/components/design/Illustrations';
 import { RightRail } from './RightRail';
 import { QuickInstall } from './QuickInstall';
 /* Both figures are baked at build time by the prebuild step - the
@@ -39,12 +25,7 @@ interface HeroV2Props {
    */
   docsBot: ReactNode;
   /**
-   * Live count of CLI adapters Bernstein ships (server-fetched at the
-   * page level so it's shared across the rail and the meta line). The
-   * page is responsible for resolving this - HeroV2 just renders.
-   * Optional with a hardcoded default (matches the historic copy)
-   * until the page-level fetch lands. The default keeps existing
-   * callers from breaking while the new wiring is staged.
+   * Supplied by the page for the evidence rail, with a build-time fallback.
    */
   adapterCount?: number;
   /** Total closed PRs (live from GitHub search API). null on outage. */
@@ -141,62 +122,41 @@ export async function HeroV2({
     <section className="v2-hero" aria-labelledby="hero-heading">
       {/* The visual and keyboard order match on narrow screens. */}
       <div className="v2-hero-lede">
-        <div className="spines-hero-intro">
-          <Image
-            className="spines-hero-panel"
-            src="/brand/spines/hero-panel.svg"
-            alt="Bernstein: four lines converging to one"
-            width={240}
-            height={240}
-            preload
-          />
-          <div>
-            <div className="v2-hero-pre" role="note" aria-label="release status">
-              <span className="v2-stamp">
-                <span className="pulse" aria-hidden="true" />
-                {versionTag} shipping
-              </span>
-              <span className="v2-meta">
-                cli coding-agent adapters · apache 2.0 · on-prem
-              </span>
-            </div>
-
-            {/* H1 lockup. Each visual line is its own <span className="v2-h1-line">
-                so word boundaries survive naive tag-strip tokenizers (older
-                crawlers, embedding pipelines, AI scrapers) that don't insert
-                whitespace where a tag boundary sat. Italic accent words are
-                wrapped as whole-word <em>...</em> with explicit surrounding
-                whitespace inside the parent text node, never around fragments
-                of a word. CSS turns each .v2-h1-line into a block to replace
-                the old <br/>. The leading/trailing space between lines below
-                keeps the rendered text node a tokenizer-safe single string. */}
-            <h1 id="hero-heading">
-              <span className="v2-h1-line">
-                <em>several</em> ai agents.
-              </span>
-              {' '}
-              <span className="v2-h1-line">
-                one governance layer. <em>every run</em> provable.
-              </span>
-            </h1>
-
-            <Image className="spines-hero-rule" src="/brand/spines/rule.svg" alt="" width={640} height={24} />
-            <p className="v2-sub">
-              bernstein is an open-source governance layer for ai agents:
-              a deterministic python scheduler runs them in parallel, with
-              no model in the coordination loop, so a plan replays to the
-              same task graph. it runs on policy as code: you write the
-              policy, bernstein enforces it, and produces the verifiable
-              record.
-            </p>
-            <p className="v2-hero-demo">
-              <a href="https://demo.bernstein.run/" target="_blank" rel="noopener noreferrer">
-                open the live demo
-              </a>
-              {' '}
-              - the web dashboard, read-only, no sign-in.
-            </p>
+        <div className="v2-hero-heading">
+          <div className="v2-hero-pre" role="note" aria-label="release status">
+            <span className="v2-stamp">
+              <span className="pulse" aria-hidden="true" />
+              {versionTag} shipping
+            </span>
+            <span className="v2-meta">apache 2.0 · on-prem</span>
           </div>
+          {/* The spaces keep the headline readable when tags are stripped. */}
+          <h1 id="hero-heading">
+            <span className="v2-h1-line">several ai agents.</span>{' '}
+            <span className="v2-h1-line">one governance layer.</span>{' '}
+            <span className="v2-h1-line">every run provable.</span>
+          </h1>
+          <Image className="spines-hero-rule" src="/brand/spines/rule.svg" alt="" width={640} height={24} />
+        </div>
+        <HeroIllustration
+          className="v2-hero-art"
+          src="/illustrations/lion-unicorn.svg"
+          width={1448}
+          height={1086}
+          alt="A lion and a unicorn reach for the same locked computer mouse."
+        />
+        <div>
+          <p className="v2-sub">
+            bernstein is an open-source governance layer for ai agents.
+            it runs coding agents in parallel, each in its own git worktree.
+            you set the merge rules. bernstein checks the changes and records each decision.
+          </p>
+          <p className="v2-hero-demo">
+            <a href="https://demo.bernstein.run/" target="_blank" rel="noopener noreferrer">
+              open the live demo <span aria-hidden="true">↗</span>
+            </a>
+            <span>read-only · no sign-in</span>
+          </p>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "sipyourdrink-ltd/design",
-  "ref": "84dd395963db4d4b3991f0a05e0951b54e96e7ac",
+  "ref": "2ada0501d64d89862822fe046404fade586e1503",
   "hygienePaths": [
     "app",
     "components",
@@ -36,6 +36,14 @@
     "public/quick-install.js": {
       "upstream": "v1/targets/js/quick-install.js",
       "sha256": "7338c747518390278a24517e5aa07eb9eeb546a33fc85bf07c09bbcc4166bee0"
+    },
+    "styles/illustrations.css": {
+      "upstream": "v1/targets/css/illustrations.css",
+      "sha256": "0289654a9cbd2eb9ec86c7b3a3fb82805554433ff71acb075c2ea610a4845d26"
+    },
+    "components/design/Illustrations.tsx": {
+      "upstream": "v1/targets/react/Illustrations.tsx",
+      "sha256": "a131cf5fec7f3bd69c25311317e763b2866e702466573e8af619d7af81881946"
     }
   }
 }
