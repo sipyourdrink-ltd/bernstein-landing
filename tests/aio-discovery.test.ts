@@ -293,6 +293,7 @@ test('/llms-full.txt, /agents.txt, and /robots.txt stay complete and free of Cra
   );
 
   const agentsBody = fs.readFileSync(path.join(REPO, 'app/agents.txt/route.ts'), 'utf8');
+  assert.match(agentsBody, /^API: https:\/\/docs\.bernstein\.run\/en\/latest\/reference\/openapi-reference\/$/m);
   for (const required of [
     'https://bernstein.run/llms-ctx.txt',
     'https://bernstein.run/.well-known/mcp.json',
