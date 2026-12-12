@@ -1,4 +1,4 @@
-/* The shared layout normally spans the page. Fit its controls to the rail. */
+/* Keep the manual guide in the same space as the enhanced controls. */
 .bernstein-install {
   container-type: inline-size;
   margin: 0;
@@ -132,4 +132,26 @@
   .bernstein-install .quick-copy { min-width: 0; }
   .bernstein-install .install-title a { font-size: var(--text-xs); }
   .bernstein-install [data-quick-install] .quick-row { column-gap: var(--space-1); }
+}
+
+/* A compact horizontal band beneath the illustration. Leave the mobile
+   installer stacked and allow every label and prompt to reflow. */
+@media (min-width: 901px) {
+  .bernstein-install {
+    display: grid;
+    grid-template-columns: minmax(10rem, 18%) minmax(0, 1fr);
+  }
+  .bernstein-install .install-title {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-block: var(--space-4);
+    border-inline-end: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+  .bernstein-install [data-quick-install] .quick-options {
+    justify-content: flex-start;
+    column-gap: var(--space-5);
+  }
+  .bernstein-install [data-quick-install] .quick-row p { flex: 1 1 20rem; }
 }

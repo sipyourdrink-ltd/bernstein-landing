@@ -1,22 +1,9 @@
 /**
- * PipelineRailMini - compressed 4-stage band below the hero.
- *
- * Sits in the cream-2 surface (band) so it reads as a continuation of the
- * hero rather than a new section start. Variant-2 design § "BAND BELOW
- * HERO" calls this out as a tighter rail than v1 (which gives each stage
- * its own card row) - here all four stages share a single horizontal band
- * with dashed dividers, anchored on the left by the section title.
- *
- * The id `how` is preserved so the existing Nav scroll-spy keeps lighting
- * up "how it works" as the visitor scrolls past this band.
- *
- * This band is the page's only presentation of the four stages. A prose
- * explainer used to restate the same decompose/spawn/verify/merge
- * sequence in the slot directly above it; the one fact it carried that
- * this rail did not - the optional cross-model review in the verify
- * gate - is folded into stage 03 below. The long-form answer still
- * ships to extraction surfaces via /llms-full.txt and the /ask corpus.
+ * The site's four-stage overview. Preserve #how for existing incoming
+ * links and the optional cross-model review in the verification stage.
  */
+
+import { SectionIllustration } from '@/components/design/Illustrations';
 
 interface Stage {
   n: string;
@@ -43,9 +30,24 @@ export function PipelineRailMini() {
       aria-labelledby="pipeline-rail-mini-heading"
     >
       <div className="v2-rail-inner">
-        <h3 id="pipeline-rail-mini-heading">
-          one run, <em>four stages</em>.
-        </h3>
+        <div className="v2-rail-intro">
+          <div>
+            <h2 id="pipeline-rail-mini-heading">
+              one run, <em>four stages</em>.
+            </h2>
+            <p>see how a task moves from the initial plan to the merge.</p>
+            <a href="https://docs.bernstein.run/en/latest/getting-started/first-run/">
+              follow your first run <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <SectionIllustration
+            className="v2-rail-art"
+            src="/illustrations/red-queen.svg"
+            width={1448}
+            height={1086}
+            alt="The Red Queen and Alice run on a chessboard treadmill attached to a laptop."
+          />
+        </div>
         <div className="v2-rail-pipe" role="list">
           {STAGES.map((s) => (
             <div className="v2-rail-ph" role="listitem" key={s.n}>

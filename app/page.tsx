@@ -1,8 +1,8 @@
 /**
- * Landing page · ask-first layout.
+ * Landing page.
  *
  * Sections, in render order:
- *   1. Hero · two-column ask-first split (DocsBot left, evidence rail right)
+ *   1. Hero · introduction, Quick install, then DocsBot and the evidence rail
  *   1b. WebUiScreens · web UI screenshots from the read-only demo
  *   2. PipelineRailMini · compressed 4-stage band (owns the `#how` anchor)
  *   3. FeaturedPosts · "from the blog" strip
@@ -10,9 +10,8 @@
  *   5. FaqV2 · 4 questions, 2×2 grid
  *   6. EmailStrip · "one engineering post a month."
  *
- * Primary actions above the fold: the install snippet and the GitHub row
- * in RightRail, and the DocsBot ask box in the left column. The email
- * form and the blog links sit below the fold.
+ * Visitors can open the demo from the introduction or install locally
+ * directly below it. The question box retains the #ask deep link.
  *
  * Not rendered here (each one previously had its own section; the facts
  * they carried now live in RightRail, PipelineRailMini and
@@ -71,6 +70,7 @@ import { getFeaturedPosts, getPostCount } from '@/lib/mdx';
    pinned. */
 import { DocsBotClient as DocsBot } from '@/components/docs-bot/DocsBotClient';
 import '@/styles/ux-shots.css';
+import '@/styles/illustrations.css';
 
 /* Page-level ISR window. The render path awaits several third-party
    fetches (adapter registry, pypi, github, sponsors graphql, peer-project
@@ -204,9 +204,9 @@ export default async function LandingPage() {
        from content/blog/ rather than stated, so publishing a post
        updates the claim on the next build. */
     getPostCount(),
-    /* Powers the in-fold sponsor strip. The fetcher returns an empty
+    /* Powers the sponsor strip. The fetcher returns an empty
        array when no token is configured; SponsorStrip renders nothing in
-       that case so the fold band degrades cleanly to social proof
+       that case so the band degrades cleanly to social proof
        alone. */
     fetchPublicSponsors(),
   ]);
@@ -228,12 +228,7 @@ export default async function LandingPage() {
             an inline script inside the component hides it pre-paint for
             visitors who already dismissed it. */}
         <BetaNotice />
-        {/* In-fold sponsor + social-proof strips. The sponsor strip
-            degrades to null when zero sponsors are resolved; the
-            social-proof row always renders. Mounted immediately after
-            the hero so they sit in the fold band, above PipelineRailMini.
-            Both rows are well under 100px tall combined; `<img>` tags
-            use explicit width/height so LCP is unaffected. */}
+        {/* The social-proof row remains visible even without sponsors. */}
         <SponsorStrip sponsors={sponsors} />
         <SocialProofStrip stars={pkgStats.stars ?? null} />
         {/* Screens of the web UI from the read-only demo: the Tasks
