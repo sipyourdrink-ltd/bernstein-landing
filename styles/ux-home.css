@@ -1,0 +1,99 @@
+/* Seven links need the full row on small phones. Keep the original
+   horizontal scroll fallback for text zoom and large system fonts. */
+@media (max-width: 640px) {
+  body:has(> main > .v2-hero) > header {
+    padding-inline-start: calc(8px + env(safe-area-inset-left, 0px));
+    padding-inline-end: calc(8px + env(safe-area-inset-right, 0px));
+  }
+  body:has(> main > .v2-hero) .nav-logo { margin-inline-start: 12px; }
+  body:has(> main > .v2-hero) .nav-mobile-strip {
+    gap: 0;
+    padding-inline: 0;
+  }
+  body:has(> main > .v2-hero) .nav-mobile-strip a {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-width: 32px;
+    padding-inline: 2px;
+  }
+  body:has(> main > .v2-hero) .nav-mobile-strip a::after { content: none; }
+}
+/* Homepage only. Keep the same reading order and controls. */
+.v2-hero {
+  padding-top: calc(var(--header-h) + clamp(16px, 2.25vw, 32px));
+  row-gap: clamp(20px, 2vw, 28px);
+}
+@media (max-width: 720px) {
+  .v2-hero-lede { row-gap: var(--space-3); }
+  .v2-hero-lede .v2-hero-art { --syd-illustration-width: min(56%, 13rem); }
+  .v2-hero .v2-sub { margin-bottom: var(--space-4); }
+}
+
+/* Keep the illustration beside the introduction even on phones. */
+.v2-rail-intro {
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.v2-rail-intro .v2-rail-art { --syd-illustration-width: 14rem; }
+.v2-rail h2 { text-wrap: balance; }
+.v2-rail-intro p { margin-block: var(--space-2); }
+@media (min-width: 1080px) {
+  .v2-rail-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24%;
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
+  }
+  .v2-rail-intro { display: contents; }
+  .v2-rail-intro .v2-rail-art { grid-area: 1 / 2 / 3 / 3; --syd-illustration-width: 18rem; }
+}
+
+.v2-section:is(.v2-blog-strip, .v2-evidence, .v2-faq),
+.v2-faq + .v2-email { padding-block: clamp(24px, 3vw, 40px); }
+.v2-evidence p { max-width: 60ch; }
+.v2-evidence p:last-child { margin-bottom: 0; }
+.v2-faq h2 { line-height: 1.15; margin-bottom: var(--space-4); }
+.v2-faq .v2-qa { padding-block: var(--space-3); }
+@media (min-width: 901px) {
+  .v2-faq .v2-grid { row-gap: var(--space-2); }
+}
+@media (max-width: 560px) {
+  .v2-blog-pick { grid-template-columns: minmax(0, 1fr); }
+  .v2-blog-pick-cover { display: none; }
+}
+@media (min-width: 561px) and (max-width: 900px) {
+  .v2-blog-pick { grid-template-columns: min(28%, 13rem) minmax(0, 1fr); }
+  .v2-blog-pick-cover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    align-self: center;
+    border: 0;
+  }
+}
+@media (max-width: 900px) {
+  .v2-evidence { row-gap: var(--space-4); }
+}
+
+main:has(> .v2-hero) + footer { padding-block: var(--space-6); }
+main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom: var(--space-5); }
+/* Let the footer columns respond to text size as well as viewport width. */
+main:has(> .v2-hero) + footer .footer-inner {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+main:has(> .v2-hero) + footer .footer-links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-4);
+}
+@container (min-width: 17rem) and (max-width: 25.99rem) {
+  main:has(> .v2-hero) + footer .footer-col:nth-last-child(2) { grid-row: span 2; }
+}
+@media (min-width: 769px) {
+  body:has(> main > .v2-hero) .nav-links {
+    overflow-x: auto;
+    padding-block: 5px;
+  }
+  body:has(> main > .v2-hero) .nav-links a { flex-shrink: 0; }
+}

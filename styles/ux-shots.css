@@ -1,27 +1,17 @@
-/* ---------------------------------------------------------------------------
-   Web UI screenshots under the hero band (components/landing/WebUiScreens).
-   One large framed shot, a 2x2 grid of further screens, and a modal
-   <dialog> viewer. Tokens only; light and dark follow the site tokens and
-   the images switch through <picture> on prefers-color-scheme.
-   --------------------------------------------------------------------------- */
-
+/* One preview at a time. The same native controls work without scripts. */
 .v2-section.v2-shots {
-  padding-top: var(--space-9);
-  padding-bottom: var(--space-9);
+  padding-block: var(--space-6);
   border-bottom: 1px solid var(--rule);
 }
-
-.v2-shots-head {
-  max-width: 720px;
-  margin-bottom: var(--space-7);
+.v2-shots-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(54%, 680px);
+  grid-template-rows: 1fr repeat(5, auto) 1fr;
+  column-gap: clamp(32px, 5vw, 80px);
 }
-.v2-shots .v2-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin-bottom: 14px;
+.v2-shots-head {
+  align-self: end;
+  margin-bottom: var(--space-4);
 }
 .v2-shots h2 {
   font-family: var(--font-display);
@@ -30,7 +20,7 @@
   letter-spacing: -0.018em;
   line-height: 1.08;
   color: var(--ink);
-  margin-bottom: 16px;
+  margin-bottom: var(--space-2);
 }
 .v2-shots h2 em {
   font-style: italic;
@@ -38,7 +28,7 @@
 }
 .v2-shots-head p {
   color: var(--ink-soft);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 .v2-shots-head a {
@@ -47,10 +37,52 @@
   text-underline-offset: 3px;
 }
 
-/* Frame: a thin address strip over the screenshot. */
+/* Keep the inputs focusable and use the whole row as the hit target. */
+.v2-shot-choice {
+  grid-column: 1;
+  position: relative;
+  cursor: pointer;
+}
+.v2-shot-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.v2-shot-choice span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+.v2-shot-choice:hover span,
+.v2-shot-choice input:checked + span {
+  color: var(--accent);
+  background: var(--bg-paper-2);
+}
+.v2-shot-choice input:checked + span {
+  font-weight: 600;
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.v2-shot-choice input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .v2-shot {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
   margin: 0;
   min-width: 0;
+}
+.v2-shot-choice:not(:has(:checked)) + .v2-shot {
+  display: none;
 }
 .v2-shot-frame {
   display: block;
@@ -73,16 +105,20 @@
   outline-offset: 3px;
 }
 .v2-shot-bar {
-  display: block;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
   padding: 8px 14px;
   border-bottom: 1px solid var(--rule);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
   color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.v2-shot-bar span:last-child {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .v2-shot-frame picture,
 .v2-shot-frame img {
@@ -91,36 +127,12 @@
   height: auto;
 }
 .v2-shot figcaption {
-  margin-top: 12px;
+  margin-top: var(--space-2);
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-soft);
   max-width: 72ch;
 }
-.v2-shot figcaption strong {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: var(--text-base);
-  color: var(--ink);
-  margin-right: 4px;
-}
-.v2-shot-meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--ink-faint);
-}
-
-.v2-shot-hero {
-  margin-bottom: var(--space-8);
-}
-
-.v2-shot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-7) var(--space-6);
-}
-
 /* --- viewer ------------------------------------------------------------- */
 
 .v2-shots-dialog {
@@ -254,16 +266,43 @@ html:has(.v2-shots-dialog[open]) {
   color: var(--ink-soft);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .v2-section.v2-shots {
-    padding: var(--space-8) 20px;
+    padding: var(--space-4) 20px;
   }
-  .v2-shot-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .v2-shots h2 {
+    font-size: var(--text-xl);
   }
-  .v2-shot-hero {
-    margin-bottom: var(--space-7);
+  .v2-shots-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-1);
   }
+  .v2-shots-head {
+    width: 100%;
+    margin-bottom: var(--space-2);
+  }
+  .v2-shot-choice {
+    flex: auto;
+  }
+  .v2-shot-choice span {
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+  .v2-shot-choice input:checked + span {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  .v2-shot {
+    order: 1;
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+  .v2-shot-bar {
+    padding: var(--space-1) var(--space-2);
+    letter-spacing: normal;
+  }
+}
+@media (max-width: 900px) {
   .v2-shots-dialog {
     width: 100vw;
     height: 100dvh;
@@ -282,4 +321,11 @@ html:has(.v2-shots-dialog[open]) {
   .v2-shot-frame {
     transition: none;
   }
+}
+
+/* Browsers without :has still get the five links in reading order. */
+@supports not selector(:has(*)) {
+  .v2-shots-gallery { display: block; }
+  .v2-shot-choice { display: none; }
+  .v2-shot { max-width: 648px; margin: var(--space-5) auto; }
 }
