@@ -63,21 +63,21 @@ for (const vp of VIEWPORTS) {
         await expect(section.getByRole('link', { name: 'demo.bernstein.run' }))
           .toHaveAttribute('href', 'https://demo.bernstein.run/');
 
-        const links = section.locator('a.v2-shot-frame');
-        await expect(links).toHaveCount(5);
-        const count = await links.count();
+        const choices = section.getByRole('radio');
+        const link = section.locator('a.v2-shot-frame:visible');
+        await expect(choices).toHaveCount(5);
+        const count = await choices.count();
+        await expect(choices.first()).toBeChecked();
+        await expect(link).toHaveCount(1);
 
-        /* Each shot decodes, carries alt text, and follows the theme. */
-        for (const img of await section.locator('a.v2-shot-frame img').all()) {
-          await img.scrollIntoViewIfNeeded();
-          await expect(img).toHaveAttribute('alt', /^.{40,}$/);
-          const { ok, src } = await img.evaluate(async (el: HTMLImageElement) => {
-            await el.decode();
-            return { ok: el.naturalWidth > 0, src: el.currentSrc };
-          });
-          expect(ok).toBe(true);
-          expect(src).toContain(`-${theme}-`);
-        }
+        /* Native keyboard selection changes the preview without opening the viewer. */
+        await choices.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(choices.nth(1)).toBeChecked();
+        await expect(link).toHaveAttribute('href', /approvals-light-2880/);
+        await page.keyboard.press('ArrowLeft');
+        await expect(choices.first()).toBeChecked();
+        await expect(link).toHaveAttribute('href', /tasks-light-2880/);
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
@@ -97,8 +97,22 @@ for (const vp of VIEWPORTS) {
         /* Every shot opens its own screen, and close returns focus. */
         const titles: string[] = [];
         for (let i = 0; i < count; i += 1) {
-          const link = links.nth(i);
-          await expect(link).toHaveAttribute('href', /^\/screens\/webui\/.+-light-2880\.webp$/);
+          const choice = choices.nth(i);
+          if (vp.touch) await choice.tap();
+          else await choice.click();
+          await expect(choice).toBeChecked();
+          await expect(link).toHaveCount(1);
+          const slug = await choice.inputValue();
+          await expect(link).toHaveAttribute('href', `/screens/webui/${slug}-light-2880.webp`);
+          const img = link.locator('img');
+          await img.scrollIntoViewIfNeeded();
+          await expect(img).toHaveAttribute('alt', /^.{40,}$/);
+          const { ok, src } = await img.evaluate(async (el: HTMLImageElement) => {
+            await el.decode();
+            return { ok: el.naturalWidth > 0, src: el.currentSrc };
+          });
+          expect(ok).toBe(true);
+          expect(src).toContain(`${slug}-${theme}-`);
           await link.scrollIntoViewIfNeeded();
           if (vp.touch) await link.tap();
           else await link.click();
@@ -116,7 +130,8 @@ for (const vp of VIEWPORTS) {
         expect(new Set(titles).size).toBe(count);
 
         /* Keyboard: Enter opens, arrows step and wrap, Escape closes. */
-        await links.first().focus();
+        await choices.first().check();
+        await link.focus();
         await page.keyboard.press('Enter');
         await expect(dialog).toBeVisible();
         const first = await title.innerText();
@@ -157,7 +172,7 @@ for (const vp of VIEWPORTS) {
 
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
-        await expect(links.first()).toBeFocused();
+        await expect(link).toBeFocused();
         expect(errors).toEqual([]);
       });
     });

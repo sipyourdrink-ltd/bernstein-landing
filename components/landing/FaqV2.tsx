@@ -9,63 +9,22 @@
  * land here.
  */
 
-interface Qa {
-  q: string;
-  a: React.ReactNode;
-}
-
-const QAS: Qa[] = [
+const QAS = [
   {
     q: 'is the scheduler an llm?',
-    a: (
-      <>
-        no. the useful half of the answer is where models do sit: model
-        selection is llm-assisted (capability router + recommender), and
-        best-of-n picks a winner via llm judge. both are opt-in and
-        pluggable, so you can wire your own planner in through the
-        routing layer. the one place a model never goes is the tick that
-        decides who runs, who&apos;s blocked and what merges. put one
-        there and the run stops replaying.
-      </>
-    ),
+    a: 'no. the scheduler uses rules to decide which tasks can run and which changes can merge. you can opt into model recommendations or use an llm to compare candidate outputs.',
   },
   {
     q: 'does it phone home?',
-    a: (
-      <>
-        nothing leaves your machine without your config. opt-in
-        telemetry is full and audit-grade: hmac-chained
-        run trail, per-task tool calls, model usage, token cost, latency
-        percentiles. ship it to your own otel collector, datadog, splunk,
-        s3 bucket. defaults to local-only because on-prem installs need
-        that, but the enterprise hooks are there.
-      </>
-    ),
+    a: 'telemetry stays local by default. you can export run logs, tool calls and costs to your own collector. the agents you choose may contact their model providers.',
   },
   {
     q: 'where does it run?',
-    a: (
-      <>
-        wherever you point it. your laptop, on-prem behind a firewall,
-        cloudflare workers as the cloud runtime, kubernetes as a
-        multi-node cluster, or a hybrid of those. sandbox-execution mode
-        is supported (cloudflare sandbox, local docker). your repo is the
-        input, your tests are the gate; bernstein adapts to the host.
-        nothing forces a saas hop.
-      </>
-    ),
+    a: 'start on your laptop. you can also run on your own servers, on cloudflare workers or across a kubernetes cluster.',
   },
   {
     q: 'how is this different from claude code?',
-    a: (
-      <>
-        claude code can spawn sub-agents on its own; bernstein does the same
-        thing across multiple cli agents at once and verifies their
-        output against your tests instead of trusting it. claude code is the
-        most common primary backend inside bernstein - using one does not
-        exclude the other.
-      </>
-    ),
+    a: 'claude code can run its own subagents. bernstein coordinates different coding tools on the same project and checks their changes against your tests. claude code can be one of those tools.',
   },
 ];
 
@@ -78,7 +37,7 @@ export function FaqV2() {
     >
       <p className="v2-kicker">frequently asked</p>
       <h2 id="faq-heading">
-        the four questions <em>that block install</em>.
+        before you <em>install</em>.
       </h2>
       <div className="v2-grid">
         {QAS.map((qa) => (

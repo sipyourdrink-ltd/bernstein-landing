@@ -10,10 +10,8 @@
  *   2. Mini-stats grid (2×2) - adapters / closed PRs / contributors / $0.
  *      PR and contributor counts are server-fetched at the page level
  *      and threaded through as props.
- *   3. Fact list - verb→object table answering "what is bernstein".
+ *   3. Expandable project facts and the radio player.
  *
- * The column carries equal vertical weight to the ask box (its own bg +
- * border + 24 px padding) so it reads as a peer column, not a sidebar.
  * Below 1280 px css gives the ask box a bit more dominance; below 900 px
  * the evidence follows the ask block.
  */
@@ -187,20 +185,14 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
           deepwiki / docs) still render once, in the footer - see
           Footer.tsx. */}
 
-      {/* MINI STATS - opacity dampens the 4-tile grid + sponsor + /cost
-          row so they read as supporting evidence rather than competing
-          for the same attention as the install block. Hover restores
-          full contrast on interactive tiles. */}
-      <div className="opacity-70 hover:opacity-100 transition-opacity">
-        <p className="v2-rc-label">today</p>
-        <div className="v2-mini-stats" role="list">
-          <div className="v2-ms" role="listitem">
+      <div>
+        <div className="v2-mini-stats" role="group" aria-label="project stats">
+          <div className="v2-ms">
             <div className="v2-ms-n">55</div>
             <div className="v2-ms-l">selectable CLI agent adapter names</div>
           </div>
           <a
             className="v2-ms v2-ms-link"
-            role="listitem"
             href={withUtm(
               'https://github.com/sipyourdrink-ltd/bernstein/pulls?q=is%3Apr+is%3Aclosed',
               {
@@ -226,7 +218,6 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
           </a>
           <a
             className="v2-ms v2-ms-link"
-            role="listitem"
             href={withUtm(
               'https://github.com/sipyourdrink-ltd/bernstein/graphs/contributors',
               {
@@ -246,20 +237,14 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
             <div className="v2-ms-n">{resolvedContributors ?? '-'}</div>
             <div className="v2-ms-l">contributors</div>
           </a>
-          <div className="v2-ms" role="listitem">
+          <div className="v2-ms">
             <div className="v2-ms-n">~$0</div>
             <div className="v2-ms-l">to install</div>
           </div>
-          {/* Cost-calculator companion tile. Sits as a full-width row under
-              the 2×2 grid (gridColumn: 1 / -1) so it visually pairs with the
-              sponsor tile above without reshuffling the grid rhythm.
-              /cost was previously three internal hops from the front
-              page, which is why it is surfaced here. */}
+          {/* The calculator spans both columns below the four stats. */}
           <a
             href="/cost"
-            className="v2-ms v2-ms-link"
-            role="listitem"
-            style={{ gridColumn: '1 / -1' }}
+            className="v2-ms v2-ms-link v2-ms-cost"
             aria-label="/cost · what does it cost to run?"
           >
             <div className="v2-ms-n">/cost</div>
@@ -268,10 +253,8 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
         </div>
       </div>
 
-      {/* FACT LIST - verb → object. Opacity dampens the list so the
-          install block above stays the primary action in the column. */}
-      <div className="opacity-70">
-        <p className="v2-rc-label">what bernstein is</p>
+      <details className="v2-project-details">
+        <summary>what bernstein is</summary>
         <dl className="v2-fact">
           <div className="v2-row">
             <dt className="v2-k">runs</dt>
@@ -340,9 +323,11 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
             <dd className="v2-v">your laptop, on-prem, air-gapped</dd>
           </div>
         </dl>
-      </div>
-
-      <MaestroRadioCard />
+      </details>
+      <details className="v2-project-details v2-radio-details">
+        <summary>why “bernstein”? · radio</summary>
+        <MaestroRadioCard />
+      </details>
     </aside>
   );
 }
