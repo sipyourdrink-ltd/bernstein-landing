@@ -1,0 +1,71 @@
+/* The lazy static SVG owns the dimensions and the accessible name, even
+   during playback. The moving copy shares the illustration's paper. */
+.v2-rail-art {
+  container: run-plate / inline-size;
+  position: relative;
+  inline-size: min(100%, var(--syd-illustration-width));
+}
+.v2-rail-run { position: relative; }
+.v2-rail-scene {
+  --run-paper: var(--bg-paper-2);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.v2-rail-scene > svg { width: 100%; height: 100%; display: block; }
+.v2-rail-run[data-frame] img { opacity: 0; }
+.v2-rail-run[data-frame] .v2-rail-scene { visibility: visible; }
+
+:is([data-theme="dark"], [data-md-color-scheme="slate"]) .v2-rail-scene {
+  padding: 3%;
+  --run-paper: var(--syd-illustration-paper, #e9e4d9);
+  background: var(--run-paper);
+  border-radius: .25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not(:has([data-md-color-scheme])) .v2-rail-scene {
+    padding: 3%;
+    --run-paper: var(--syd-illustration-paper, #e9e4d9);
+    background: var(--run-paper);
+    border-radius: .25rem;
+  }
+}
+
+/* A small printed control with a full-size touch target. On wider plates
+   the margin above Alice has room for it without adding a row. */
+.v2-rail-loop {
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  min-block-size: 44px;
+  min-inline-size: min(100%, 66px);
+  max-inline-size: 100%;
+  color: var(--ink-soft);
+  font: 500 var(--text-sm)/1.2 var(--font-body);
+  cursor: pointer;
+}
+.v2-rail-loop:disabled { visibility: hidden; }
+.v2-rail-loop span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  inline-size: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--bg-paper-2);
+}
+.v2-rail-loop:is(:hover, :focus-visible, [aria-pressed="true"]) span {
+  color: var(--accent);
+  border-color: currentColor;
+}
+@container run-plate (min-width: 13rem) {
+  .v2-rail-loop {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 6px;
+  }
+}
