@@ -334,9 +334,9 @@ export function buildPageResponseHeaders(params: {
   const origin = resolvePublicOrigin(publicOrigin);
   const headers: Record<string, string> = {};
 
-  headers['X-Robots-Tag'] = isDiscoveryPath(pathname)
-    ? 'noindex, follow'
-    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+  if (isDiscoveryPath(pathname)) {
+    headers['X-Robots-Tag'] = 'noindex, follow';
+  }
 
   if (markdownTargetFor(pathname) !== null) {
     headers['Vary'] = 'Accept';

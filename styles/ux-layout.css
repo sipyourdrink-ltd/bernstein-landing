@@ -152,13 +152,7 @@ body > header.nav-scrolled {
   color: var(--ink-soft);
 }
 
-/* ---- Mobile quick-links strip ----
-   Always-visible thin row (≤768 px) sitting AS ITS OWN ROW above the logo
-   line so it owns the full viewport width and never collides with the
-   logo. Surfaces Blog / Docs / GitHub at 0 taps from the very top of the
-   page. Replaces the hamburger entirely — there's no drawer; these three
-   are the mobile primary nav. Hidden on desktop. No JS — server-rendered,
-   works with JS off. */
+/* Mobile quick links sit above the logo and work without JavaScript. */
 .nav-mobile-strip { display: none; }
 .nav-mobile-strip a {
   font-family: var(--font-body);
@@ -257,14 +251,7 @@ body > header.nav-scrolled {
   .nav-mobile-strip {
     display: flex;
     align-items: center;
-    /* flex-start, not center: a centered flex container clips content
-       before its start edge when the row overflows, so scrolling left
-       could never reach it. overflow-x:auto is a safety net under the
-       tightened spacing below - content that still does not fit at a
-       given width scrolls instead of clipping against the viewport
-       edge (measured at 375px against the six-link row before LinkedIn
-       was dropped from the nav: "Install" and the last link lost ~5px
-       each - axe/Lighthouse audit 2026-09-23). */
+    /* Retain a scroll fallback for enlarged text and device insets. */
     justify-content: flex-start;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -280,13 +267,46 @@ body > header.nav-scrolled {
   .nav-mobile-strip::-webkit-scrollbar { display: none; }
 }
 
-/* Tighten further on narrow phones (≤480 px, covers the common 375-
-   390px widths) so Install · Verify · Docs · Ask · GitHub
-   fit on one line without relying on the overflow-x scroll above. */
+/* Four links span three tracks each, then three links span four each.
+   Intrinsic link sizes keep enlarged labels in their own hit areas.
+   The strip scrolls horizontally if the two rows exceed its width. */
+@media (max-width: 608px) {
+  :root { --header-h: 148px; }
+  .nav-mobile-strip {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(min-content, 1fr));
+    grid-template-rows: repeat(2, 44px);
+    align-items: stretch;
+    overflow-y: hidden;
+    height: 88px;
+    padding: 0;
+    gap: 0;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px var(--rule);
+  }
+  .nav-mobile-strip a {
+    grid-column: span 4;
+    min-inline-size: max-content;
+    white-space: nowrap;
+    justify-content: center;
+    position: relative;
+    padding: 0 var(--space-1);
+  }
+  .nav-mobile-strip a:nth-child(-n+4) { grid-column: span 3; }
+  .nav-mobile-strip a:not(:last-child)::after {
+    position: absolute;
+    inset-inline-end: 0;
+    margin: 0;
+  }
+  .nav-mobile-strip a:nth-child(4)::after { content: none; }
+  .nav-mobile-strip a:focus-visible {
+    color: var(--ink);
+    outline-offset: -2px;
+  }
+}
+
 @media (max-width: 480px) {
-  .nav-mobile-strip { gap: var(--space-1); padding: 0 var(--space-1); }
-  .nav-mobile-strip a { font-size: var(--text-xs); padding: 0 var(--space-1); }
-  .nav-mobile-strip a:not(:last-child)::after { margin-left: var(--space-1); }
+  .nav-mobile-strip a { font-size: var(--text-xs); }
 }
 
 /* Safe-area insets */
