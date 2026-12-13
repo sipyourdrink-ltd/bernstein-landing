@@ -124,10 +124,14 @@ test('next.config headers compile via Next loadCustomRoutes and enforce noindex 
     assert.match(h.get('cache-control') ?? '', /s-maxage=3600/, `${staticMd} must retain discovery s-maxage`)
   }
 
-  /* Canonical HTML pages remain indexable and edge-cached for browsers */
+  /* Preview hints and caching are preserved without a pre-routing index directive. */
   for (const htmlPage of ['/', '/cost', '/blog/getting-started']) {
     const h = effectiveHeaders(htmlPage)
-    assert.match(h.get('x-robots-tag') ?? '', /^index, follow/, `${htmlPage} must remain index, follow`)
+    assert.equal(
+      h.get('x-robots-tag'),
+      'follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      `${htmlPage} must retain crawler preview hints`,
+    )
     assert.match(h.get('cache-control') ?? '', /s-maxage=600/, `${htmlPage} must retain browser s-maxage=600`)
   }
 

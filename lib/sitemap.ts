@@ -25,6 +25,10 @@ export const SITEMAP_SITE_URL = 'https://bernstein.run';
 /* Synced against app/about/page.tsx (LAST_UPDATED) and
    app/spec/agent-failure-taxonomy/v0.1/page.tsx (SPEC_DATE); verified
    by tests/sitemap-lastmod.test.ts so authored dates cannot drift. */
+/* Dates displayed by app/privacy/page.tsx and data/shared-legal.json.
+   The sitemap tests compare these to the rendered sources. */
+const PRIVACY_LAST_MOD = '2026-12-02';
+const TERMS_LAST_MOD = '2026-11-30';
 export const ABOUT_LAST_MOD = '2026-05-21';
 export const FAILURE_TAXONOMY_V01_LAST_MOD = '2026-05-19';
 
@@ -236,6 +240,18 @@ export async function buildSitemapUrls(
       lastmod: builtWithLastMod,
       changefreq: 'monthly',
       priority: 0.6,
+    },
+    {
+      loc: `${SITEMAP_SITE_URL}/privacy`,
+      lastmod: PRIVACY_LAST_MOD,
+      changefreq: 'monthly',
+      priority: 0.3,
+    },
+    {
+      loc: `${SITEMAP_SITE_URL}/terms`,
+      lastmod: TERMS_LAST_MOD,
+      changefreq: 'monthly',
+      priority: 0.3,
     },
     {
       loc: `${SITEMAP_SITE_URL}/cli-quickstart`,

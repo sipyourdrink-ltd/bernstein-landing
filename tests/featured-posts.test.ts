@@ -8,10 +8,10 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import matter from 'gray-matter';
 import ts from 'typescript';
-
-const require = createRequire(import.meta.url);
+import { SYD_ICON_BODIES } from '../components/icons/syd-icons.ts';
 
 function loadComponent(file: string) {
+  const require = createRequire(path.resolve(file));
   const exports: Record<string, any> = {};
   const code = ts.transpileModule(readFileSync(file, 'utf8'), {
     compilerOptions: {
@@ -29,6 +29,9 @@ function loadComponent(file: string) {
       console,
       process,
       require: (name: string) => {
+        if (name === '@/components/icons/SydIcon') {
+          return loadComponent('components/icons/SydIcon.tsx');
+        }
         if (name === 'next/image') {
           return function TestImage({
             unoptimized: _unoptimized,
@@ -92,6 +95,7 @@ test('FeaturedPosts renders an architectural plate when a featured post has no c
     }),
   );
   assert.ok(html.includes('v2-blog-pick-plate'));
+  assert.ok(html.includes(SYD_ICON_BODIES['arrow-right']));
   assert.ok(!html.includes('<img'));
 });
 

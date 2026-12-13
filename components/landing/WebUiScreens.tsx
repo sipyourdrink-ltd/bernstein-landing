@@ -66,6 +66,9 @@ export function WebUiScreens() {
     if (!dialog || typeof dialog.showModal !== 'function') return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
+    // Touch activation may not focus the link. Give the native dialog the
+    // right return target before it snapshots document.activeElement.
+    event.currentTarget.focus({ preventScroll: true });
     openerRef.current = event.currentTarget;
     setIndex(i);
     setZoomed(false);
@@ -79,8 +82,12 @@ export function WebUiScreens() {
     const dialog = dialogRef.current;
     if (!dialog) return;
     const onClose = () => {
+      // close fires later. Keep any focus move made since dismissal.
+      if (dialog.open) return;
       setZoomed(false);
-      openerRef.current?.focus();
+      if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+        openerRef.current?.focus();
+      }
     };
     dialog.addEventListener('close', onClose);
     return () => dialog.removeEventListener('close', onClose);

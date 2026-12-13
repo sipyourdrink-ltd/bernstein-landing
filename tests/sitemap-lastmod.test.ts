@@ -444,3 +444,26 @@ test('seedUpdated overrides filesystem mtime for /q and /q/<slug> so container b
   assert.equal(qIndex!.lastmod, '2026-08-01');
   assert.equal(qLeaf!.lastmod, '2026-08-01');
 });
+
+test('canonical legal pages appear once with their displayed revision dates', async () => {
+  const urls = await buildSitemapUrls({
+    posts: [],
+    seedItems: [],
+    readyAdapters: [],
+    compareEntries: [],
+    lastModFromSource: fixtureLastModResolver(),
+    buildAt: FIXTURE_BUILD_AT,
+  });
+  const legal = JSON.parse(await readFile(path.join(repoRoot, 'data', 'shared-legal.json'), 'utf8'));
+  for (const route of ['terms', 'privacy']) {
+    const page = await readFile(path.join(repoRoot, 'app', route, 'page.tsx'), 'utf8');
+    const date = route === 'terms' ? legal.terms.updatedAt :
+      page.match(/const\s+LAST_UPDATED\s*=\s*'(\d{4}-\d{2}-\d{2})'/)?.[1];
+    assert.ok(date);
+    const matches = urls.filter(item => item.loc === 'https://bernstein.run/' + route);
+    assert.equal(matches.length, 1, route);
+    assert.equal(matches[0].lastmod, date);
+    assert.equal(matches[0].priority, 0.3);
+    assert.equal(matches[0].changefreq, 'monthly');
+  }
+});

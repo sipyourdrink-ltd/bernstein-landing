@@ -185,7 +185,9 @@ const nextConfig = {
       },
       {
         key: 'X-Robots-Tag',
-        value: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+        /* These headers also match missing routes. Leave indexing to the
+           rendered page so this header cannot contradict Next's 404 noindex. */
+        value: 'follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
     ];
     /* Crawler-discovery surfaces (llms.txt, ai.txt, agent-card, etc.)

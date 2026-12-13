@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import sharedLegal from '@/data/shared-legal.json';
+
+export const metadata: Metadata = {
+  alternates: { canonical: null },
+};
 
 const copy = sharedLegal.notFound.locales.en;
 const { art } = sharedLegal.notFound;
