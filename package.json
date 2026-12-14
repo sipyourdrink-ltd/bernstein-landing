@@ -9,7 +9,7 @@
     "build:counts": "node scripts/sync-adapter-count.mjs",
     "build:version": "node scripts/sync-version.mjs",
     "build:prices": "node scripts/fetch-model-prices.mjs",
-    "prebuild": "node scripts/prebuild.mjs",
+    "prebuild": "node scripts/sync-seo.mjs --check && node scripts/prebuild.mjs",
     "build": "next build",
     "postbuild": "node scripts/submit-indexnow.mjs || true",
     "postbuild:indexnow": "node scripts/submit-indexnow.mjs",
@@ -18,7 +18,8 @@
     "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "test:vs-live": "VS_LIVE_CHECK=1 node --test --experimental-strip-types tests/vs-pages-live.test.ts",
-    "check:published-urls": "node scripts/check-published-urls.mjs"
+    "check:published-urls": "node scripts/check-published-urls.mjs",
+    "pretest": "node scripts/sync-seo.mjs --check && node --test scripts/test-seo-snapshot.mjs"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
