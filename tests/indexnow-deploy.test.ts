@@ -221,6 +221,58 @@ test('off-origin, credentialed, query, private, and encoded traversal URLs are r
   assert.equal(publicUrl(`${ORIGIN}/cli-quickstart`), `${ORIGIN}/cli-quickstart`);
 });
 
+test('only the exact bare canonical origin is normalized; other path and origin guards stay strict', () => {
+  assert.equal(publicUrl(ORIGIN), `${ORIGIN}/`);
+  assert.equal(publicUrl(`${ORIGIN}/`), `${ORIGIN}/`);
+  for (const suffix of ['/Guide', '/Guide/', '/guide']) {
+    assert.equal(publicUrl(`${ORIGIN}${suffix}`), `${ORIGIN}${suffix}`);
+  }
+  for (const url of ['https://BERNSTEIN.run', 'https://bernstein.run:443', `${ORIGIN}?`, `${ORIGIN}#`]) {
+    assert.throws(() => publicUrl(url), /INVALID_PUBLIC_URL/);
+  }
+});
+
+test('real bare-root sitemap works with either legacy root form and only notifies the explicit page once', async () => {
+  const bareLive = { [ORIGIN]: live[`${ORIGIN}/`], [`${ORIGIN}/cli-quickstart`]: live[`${ORIGIN}/cli-quickstart`] };
+  for (const root of [ORIGIN, `${ORIGIN}/`]) {
+    const f = await fixture({ sitemap: xml(bareLive) });
+    await fs.writeFile(f.options.legacySnapshot, JSON.stringify({ version: 2, entries: {
+      [root]: previous[`${ORIGIN}/`], [`${ORIGIN}/cli-quickstart`]: previous[`${ORIGIN}/cli-quickstart`],
+    } }));
+    assert.equal((await runIndexNow(f.options, f.dependencies)).status, 'received');
+    assert.deepEqual((await f.state()).entries, live);
+    assert.deepEqual(JSON.parse(f.posts()[0].body!).urlList, [`${ORIGIN}/cli-quickstart`]);
+    const calls = f.calls.length;
+    assert.equal((await runIndexNow(f.options, f.dependencies)).status, 'already_received');
+    assert.equal(f.calls.length, calls);
+    assert.equal(f.posts().length, 1);
+  }
+  assert.deepEqual(snapshotEntries({ urls: [ORIGIN, `${ORIGIN}/cli-quickstart`] }), {
+    [`${ORIGIN}/`]: null, [`${ORIGIN}/cli-quickstart`]: null,
+  });
+});
+
+test('duplicate canonical root aliases fail instead of silently collapsing sitemap or stored history', async () => {
+  for (const date of ['2026-12-11', '2026-12-12']) {
+    const entries = { [ORIGIN]: '2026-12-11', [`${ORIGIN}/`]: date };
+    assert.throws(() => parseSitemap(xml(entries)), /DUPLICATE_SITEMAP_URL/);
+    assert.throws(() => snapshotEntries({ version: 2, entries }), /INVALID_SNAPSHOT/);
+    const f = await fixture();
+    await f.writeState({ version: 3, origin: ORIGIN, entries, receipts: [] });
+    await assert.rejects(runIndexNow(f.options, f.dependencies), /INVALID_SNAPSHOT/);
+    assert.equal(f.calls.length, 0);
+  }
+  assert.throws(() => snapshotEntries({ urls: [ORIGIN, `${ORIGIN}/`] }), /INVALID_SNAPSHOT/);
+});
+
+test('receipt cannot authorize the canonical root twice through slash aliases', async () => {
+  const f = await fixture({ changes: [
+    { url: ORIGIN, kind: 'updated' }, { url: `${ORIGIN}/`, kind: 'updated' },
+  ] });
+  await assert.rejects(runIndexNow(f.options, f.dependencies), /DUPLICATE_DEPLOYMENT_URL/);
+  assert.equal(f.calls.length, 0);
+});
+
 test('empty, partial, malformed, duplicate, and unsafe sitemaps cannot advance state', async () => {
   for (const sitemap of ['', '<urlset></urlset>', '<html>try again</html>', xml(previous).replace('</urlset>', ''),
     '<!DOCTYPE x><urlset><url><loc>https://bernstein.run/</loc></url></urlset>',
