@@ -6,6 +6,7 @@
  * One federated endpoint; 200 = received, 202 = key validation pending, not indexed.
  */
 import fs from 'node:fs/promises';
+import { constants } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -124,11 +125,28 @@ async function privateStateDirectory(directory, publicDir) {
   return real;
 }
 
+async function readBoundedFile(file, maximum, code) {
+  // Inspect and read the same descriptor. O_NOFOLLOW rejects a symlink at open,
+  // avoiding a check/read race; reads stay bounded even if the inode grows.
+  const handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile() || stat.size > maximum) fail(code);
+    const buffer = Buffer.alloc(maximum + 1);
+    let length = 0;
+    while (length <= maximum) {
+      const { bytesRead } = await handle.read(buffer, length, maximum + 1 - length, length);
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+    if (length > maximum) fail(code);
+    return buffer.subarray(0, length).toString('utf8');
+  } finally { await handle.close(); }
+}
+
 async function readJson(file, optional = false) {
   try {
-    const stat = await fs.lstat(file);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_BYTES) fail('INVALID_JSON_FILE');
-    const text = await fs.readFile(file, 'utf8');
+    const text = await readBoundedFile(file, MAX_BYTES, 'INVALID_JSON_FILE');
     try { return JSON.parse(text); } catch { fail('INVALID_JSON_FILE'); }
   } catch (error) {
     if (optional && error.code === 'ENOENT') return null;
@@ -195,11 +213,31 @@ async function pickKey(publicDir) {
   if (!names.length) fail('OWNERSHIP_PROOF_MISSING');
   const name = names[0];
   const proof = path.join(publicDir, name);
-  const stat = await fs.lstat(proof);
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 256) fail('OWNERSHIP_PROOF_INVALID');
   const key = name.slice(0, -4);
-  if ((await fs.readFile(proof, 'utf8')).trim() !== key) fail('OWNERSHIP_PROOF_INVALID');
+  if ((await readBoundedFile(proof, 256, 'OWNERSHIP_PROOF_INVALID')).trim() !== key) fail('OWNERSHIP_PROOF_INVALID');
   return { key, keyLocation: `${ORIGIN}/${name}` };
+}
+
+async function publiclyVerifiedUrls(previous, live, changes, fetchImpl, timeoutMs) {
+  verifiedDelta(previous, live, changes);
+  // The private manifest authorizes selection; submitted strings come from
+  // public responses, never from a private file. This also proves removals.
+  const urls = Object.keys(live).filter((url) => changes.some((change) => change.kind !== 'removed' && change.url === url));
+  for (const change of changes.filter((item) => item.kind === 'removed')) {
+    const response = await fetchImpl(change.url, {
+      method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(timeoutMs),
+      headers: { 'User-Agent': 'bernstein-landing-indexnow/2.0' },
+    });
+    await response.body?.cancel().catch(() => {});
+    if (![301, 308, 404, 410].includes(response.status) || response.redirected
+      || response.url !== change.url) fail('REMOVAL_NOT_PUBLICLY_VERIFIED');
+    if ([301, 308].includes(response.status)) {
+      const target = publicUrl(new URL(response.headers.get('location') ?? '', response.url).href);
+      if (!Object.hasOwn(live, target)) fail('REMOVAL_REDIRECT_NOT_PUBLIC');
+    }
+    urls.push(publicUrl(response.url));
+  }
+  return urls.sort();
 }
 
 /** Dependency injection is for offline behavior tests, never an alternate endpoint. */
@@ -245,14 +283,16 @@ export async function runIndexNow(options = {}, dependencies = {}) {
       await writeState(stateFile, state);
       return { status, submitted: 0 };
     }
-    const urls = verifiedDelta(state.entries, live, changes);
+    const urls = await publiclyVerifiedUrls(state.entries, live, changes, fetchImpl, timeoutMs);
     const day = at.slice(0, 10);
     const attemptedToday = state.receipts.filter((r) => r.at.slice(0, 10) === day).reduce((total, r) => total + r.count, 0);
     if (attemptedToday + urls.length > DAILY_QUOTA) fail('DAILY_QUOTA_REACHED');
     const lastAttempt = Math.max(0, ...state.receipts.filter((r) => r.count > 0).map((r) => Date.parse(r.at)));
     if (lastAttempt && now - lastAttempt < MIN_INTERVAL_MS) fail('RATE_LIMITED');
-    const { key, keyLocation } = await pickKey(publicDir);
-    if ((await getPublic(keyLocation, 256, fetchImpl, timeoutMs)).trim() !== key) fail('LIVE_OWNERSHIP_PROOF_MISMATCH');
+    const proof = await pickKey(publicDir);
+    const key = (await getPublic(proof.keyLocation, 256, fetchImpl, timeoutMs)).trim();
+    if (key !== proof.key) fail('LIVE_OWNERSHIP_PROOF_MISMATCH');
+    const keyLocation = `${ORIGIN}/${key}.txt`;
     const attempt = { id, revision: options.revision, at, count: urls.length, status: 'in_flight' };
     state.receipts.push(attempt);
     await writeState(stateFile, state); // Crash/timeout after this point cannot silently replay.

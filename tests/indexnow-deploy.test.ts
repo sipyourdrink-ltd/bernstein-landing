@@ -41,11 +41,16 @@ async function fixture(settings: {
   const fetchImpl: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     calls.push({ url, method: init?.method ?? 'GET', body: typeof init?.body === 'string' ? init.body : null });
-    assert.equal(init?.redirect, 'error');
+    assert.equal(init?.redirect, init?.method === 'HEAD' ? 'manual' : 'error');
     assert.ok(init?.signal, 'all HTTP requests have a deadline');
     if (init?.method === 'POST') {
       if (settings.throwPost) throw new Error('private-upstream-detail-must-not-escape');
       return new Response('provider-body-must-not-be-read', { status: settings.status ?? 200 });
+    }
+    if (init?.method === 'HEAD') {
+      const response = new Response(null, { status: 404 });
+      Object.defineProperty(response, 'url', { value: url });
+      return response;
     }
     if (url.endsWith('/sitemap.xml')) return new Response(settings.sitemap ?? xml(settings.live ?? live));
     if (url.endsWith(`/${KEY}.txt`)) return new Response(settings.proofBody ?? KEY);
@@ -256,6 +261,38 @@ test('mismatching deployment/sitemap evidence and wrong live ownership proof sto
   const badProof = await fixture({ proofBody: 'wrong-proof' });
   await assert.rejects(runIndexNow(badProof.options, badProof.dependencies), /LIVE_OWNERSHIP_PROOF_MISMATCH/);
   assert.equal(badProof.posts().length, 0);
+});
+
+test('removal must be a public 404/410 or equivalent same-origin redirect, never a hidden or still-live page', async () => {
+  for (const status of [200, 401, 403, 500]) {
+    const f = await fixture({ live: { [`${ORIGIN}/`]: '2026-12-14' }, changes: [{ url: `${ORIGIN}/cli-quickstart`, kind: 'removed' }] });
+    const original = f.dependencies.fetchImpl;
+    f.dependencies.fetchImpl = async (input, init) => {
+      if (init?.method !== 'HEAD') return original(input, init);
+      const response = new Response(null, { status });
+      Object.defineProperty(response, 'url', { value: String(input) });
+      return response;
+    };
+    await assert.rejects(runIndexNow(f.options, f.dependencies), /REMOVAL_NOT_PUBLICLY_VERIFIED/);
+    assert.equal(f.posts().length, 0);
+  }
+});
+
+test('symlinked private state or ownership proof fails closed without reading its target', async () => {
+  for (const target of ['state', 'proof']) {
+    const f = await fixture();
+    if (target === 'state') {
+      await fs.mkdir(f.options.stateDir);
+      await fs.symlink(f.options.legacySnapshot, path.join(f.options.stateDir, 'state.json'));
+    } else {
+      const proof = path.join(f.options.publicDir, `${KEY}.txt`);
+      const replacement = path.join(f.directory, 'proof-copy');
+      await fs.rename(proof, replacement);
+      await fs.symlink(replacement, proof);
+    }
+    await assert.rejects(runIndexNow(f.options, f.dependencies));
+    assert.equal(f.posts().length, 0);
+  }
 });
 
 test('sitemap body and HTTP timeout are bounded; no provider submission after either failure', async () => {

@@ -46,8 +46,8 @@ from a build timestamp change or an unfiltered sitemap export.
 
 Kinds are `added`, `updated`, and `removed`. Added and updated URLs must be in the
 live sitemap; removed URLs must have existed in the prior snapshot and be absent
-from the live sitemap. Before listing a removal, the deployer verifies its actual
-404/410 or intentional equivalent redirect. Private/API, credentialed, off-origin,
+from the live sitemap. The script additionally verifies each removal's public
+404/410 or 301/308 redirect to a current same-origin sitemap URL. Private/API, credentialed, off-origin,
 query-string, fragment, and ambiguous encoded URLs are rejected. A malformed,
 empty, oversized, or unavailable sitemap is an error rather than a mass removal.
 
@@ -78,6 +78,11 @@ never read or logged because they may echo ownership proof material.
 | `baseline_only` | No prior history: baseline stored, zero URLs submitted. |
 | `no_changes` / `skipped_build` | No notification attempted. |
 | `already_*` | Same revision and delta already recorded: zero further network requests. |
+
+The provider payload takes URL and ownership-proof strings from public HTTP
+responses. The private manifest only selects the authorized public delta. Private
+files are opened with `O_NOFOLLOW`, then checked/read through the same descriptor,
+with a fixed byte limit even if a file grows during the read.
 
 The private `state.json` is written atomically and synced, with an exclusive
 `submit.lock`. An `in_flight` receipt is durably stored **before** the POST so a
