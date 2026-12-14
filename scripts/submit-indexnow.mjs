@@ -28,6 +28,9 @@ function fail(code) {
 
 export function publicUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) fail('INVALID_PUBLIC_URL');
+  // The existing sitemap uses the bare origin for its root. Normalize only
+  // this exact spelling; every other URL still passes the strict checks below.
+  if (value === ORIGIN) value = `${ORIGIN}/`;
   let u, decoded;
   try { u = new URL(value); decoded = decodeURIComponent(u.pathname); }
   catch { fail('INVALID_PUBLIC_URL'); }
@@ -52,7 +55,9 @@ function entriesObject(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_SNAPSHOT');
   const pairs = Object.entries(value);
   if (!pairs.length || pairs.length > 10000) fail('INVALID_SNAPSHOT');
-  return Object.fromEntries(pairs.map(([url, date]) => [publicUrl(url), lastmod(date)]).sort(([a], [b]) => a.localeCompare(b)));
+  const normalized = pairs.map(([url, date]) => [publicUrl(url), lastmod(date)]);
+  if (new Set(normalized.map(([url]) => url)).size !== normalized.length) fail('INVALID_SNAPSHOT');
+  return Object.fromEntries(normalized.sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** Keep v2 and legacy URL-only snapshots; unknown lastmod never means changed. */
