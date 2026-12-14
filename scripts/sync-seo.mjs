@@ -21,9 +21,13 @@ function verify() {
   if (process.env.SEO_REF) assert.equal(lock.ref, process.env.SEO_REF);
   assert.deepEqual(Object.keys(lock.files), [artifact]);
   const target = path.join(root, artifact);
-  assert(fs.lstatSync(target).isFile(), 'Snapshot must be a regular file');
-  assert(fs.realpathSync(target).startsWith(fs.realpathSync(root) + path.sep));
-  const bytes = fs.readFileSync(target);
+  const fd = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+  let bytes;
+  try {
+    assert(fs.fstatSync(fd).isFile(), 'Snapshot must be a regular file');
+    assert(fs.realpathSync(target).startsWith(fs.realpathSync(root) + path.sep));
+    bytes = fs.readFileSync(fd);
+  } finally { fs.closeSync(fd); }
   assert.equal(digest(bytes), lock.files[artifact], 'Snapshot drift; review and refresh');
   const snapshot = JSON.parse(bytes);
   assert.deepEqual(Object.keys(snapshot).sort(), ['jsonLd', 'ref', 'site', 'source']);
