@@ -113,3 +113,9 @@ system itself lives in the
 [orchestrator repository](https://github.com/sipyourdrink-ltd/bernstein).
 
 © Alex Chernysh · [MIT](LICENSE)
+
+## Shared metadata snapshot
+
+Canonical identity is pinned in `data/shared-seo.json` and `seo.lock.json`. Normal tests and builds verify the committed bytes offline; they require no source-repository access or CI credentials. Rich page metadata, localized content, crawl restrictions and the complete sitemap remain owned by this application.
+
+To refresh a reviewed source revision, run `SYNC_SEO=1 SEO_REF=<full-40-character-commit> SEO_LOCAL_DIR=<local-source-checkout> node scripts/sync-seo.mjs`. The refresh reads only public inputs and generators at that committed revision, never private operational data or working-tree edits. Commit the snapshot and lock together.

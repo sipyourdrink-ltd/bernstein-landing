@@ -1,3 +1,4 @@
+import sharedSeo from '../data/shared-seo.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -7,7 +8,7 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { toHtml } from 'hast-util-to-html';
 import type { PostIndex, FrontmatterT } from '@/lib/mdx';
 
-export const SITE_URL = 'https://bernstein.run';
+export const SITE_URL = sharedSeo.site.origin;
 export const SITE_NAME = 'Bernstein';
 export const AUTHOR = 'Alex Chernysh';
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
