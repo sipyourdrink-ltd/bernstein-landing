@@ -44,7 +44,7 @@ test('nav links include DeepWiki, never a standalone /ask page', () => {
   }
   // Both layouts now render the same list. Playwright checks each visible menu.
   assert.ok(
-    hrefs.includes('https://deepwiki.com/sipyourdrink-ltd/bernstein'),
+    hrefs.some((href) => href === 'https://deepwiki.com/sipyourdrink-ltd/bernstein'),
     'The shared Ask link must still open DeepWiki',
   );
 });
