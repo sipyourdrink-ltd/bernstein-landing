@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { HeroIllustration } from '@/components/design/Illustrations';
@@ -6,13 +7,13 @@ import { SydIcon } from '@/components/icons/SydIcon';
 import { Footer } from '@/components/landing/Footer';
 import { Nav } from '@/components/landing/Nav';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
-import { AUTHOR, SITE_NAME, SITE_URL } from '@/lib/seo';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import '@/styles/illustrations.css';
 import styles from './built-with.module.css';
 
-const title = 'Built with Bernstein';
+const title = 'Ecosystem';
 const description =
-  'Four projects from Sip Your Drink. See how Bernstein helped refactor itself, where it helped build Hireex and RightLayout, and how to try a Patefona broadcast.';
+  'See how Bernstein helped refactor its own code and build early versions of Hireex. Try Patefona’s scheduling example or browse the add-on catalog.';
 const url = `${SITE_URL}/built-with`;
 const image = `/api/og?title=${encodeURIComponent(title)}`;
 
@@ -28,67 +29,58 @@ export const metadata: Metadata = {
     url,
     images: [{ url: image, width: 1200, height: 630, alt: title }],
   },
-  twitter: { card: 'summary_large_image', title, description, images: [image] },
+  twitter: { card: 'summary_large_image', title, description, images: [{ url: image, alt: title }] },
 };
 
 export const dynamic = 'force-static';
 
-const projects = [
-  {
-    id: 'hireex',
-    name: 'Hireex',
-    href: 'https://hireex.ai/',
-    icon: '/built-with/hireex.svg',
-    body: 'Bernstein helped build early versions of this local job search workspace. You can run Hireex on its own.',
-    source: 'https://github.com/sipyourdrink-ltd/hireex#built-with',
-    label: 'Development note',
-  },
-  {
-    id: 'rightlayout',
-    name: 'GlyphShift',
-    href: 'https://glyphshift.app/',
-    icon: '/built-with/glyphshift.svg',
-    body: 'Typed a word in the wrong keyboard layout? GlyphShift corrects it on your Mac. Its open-source predecessor, RightLayout, was built with Bernstein.',
-    source: 'https://github.com/chernistry/RightLayout#readme',
-    label: 'RightLayout source',
-  },
-  {
-    id: 'patefona',
-    name: 'Patefona',
-    href: 'https://patefona.com/',
-    icon: '/built-with/patefona.svg',
-    body: (
-      <>
-        This literary radio station shares a five-track example you can schedule and verify
-        with <code>bernstein-broadcast</code>. The live station uses its own scheduler.
-      </>
-    ),
-    source: 'https://github.com/sipyourdrink-ltd/patefona#companion-manifests-for-bernstein-broadcast',
-    label: 'Try the example',
-  },
-];
+type EntryProps = {
+  id: string;
+  number: string;
+  name: string;
+  href: string;
+  icon?: string;
+  source: string;
+  label: string;
+  children: ReactNode;
+};
 
-export default function BuiltWithPage() {
+function Entry({ id, number, name, href, icon, source, label, children }: EntryProps) {
   return (
-    <>
-      <Nav />
-      <main id="main" className={styles.page}>
-        <header className={styles.intro}>
-          <p className={styles.label}>From the studio</p>
-          <h1>built with <em>Bernstein.</em></h1>
-          <p className={styles.lede}>
-            Four projects from one developer at <a href="https://sipyourdrink.ltd/">Sip Your Drink</a>.
-            The first one might look familiar.
-          </p>
-        </header>
+    <article id={id} className={styles.entry} aria-labelledby={`${id}-title`}>
+      <span aria-hidden="true" className={styles.label}>{number}</span>
+      <h3 id={`${id}-title`}>
+        <a href={href}>
+          {icon
+            ? <Image src={icon} unoptimized width={32} height={32} alt="" />
+            : <SydIcon name="github-logo" size={32} />}
+          {name}
+        </a>
+      </h3>
+      <p>{children}</p>
+      <a className={styles.source} href={source} aria-describedby={`${id}-title`}>
+        {label} <SydIcon name="arrow-up-right" size={16} />
+      </a>
+    </article>
+  );
+}
 
+const addons = 'https://github.com/sipyourdrink-ltd/bernstein-addons';
+const addonsSource = `${addons}/blob/ef64926c70498092e9911cbaa079976c16c4e35d`;
+
+const categories = [
+  {
+    id: 'built-with',
+    name: 'Built with',
+    entries: (
+      <>
         <article id="bernstein" tabIndex={-1} className={styles.feature} aria-labelledby="self-title">
           <div>
             <p className={styles.label}>01 &nbsp; / &nbsp; Orchestration</p>
-            <h2 id="self-title">Bernstein itself.</h2>
+            <h3 id="self-title">Bernstein itself.</h3>
             <p>At 4,198 lines, Bernstein’s own <code>orchestrator.py</code> needed an orchestrator.</p>
             <p>
-              Under {AUTHOR}’s direction, Bernstein coordinated 11 coding agents.
+              Bernstein coordinated 11 coding agents.
               On their first pass, they split the file into 15 subpackages.
             </p>
             <div className={styles.actions}>
@@ -115,24 +107,92 @@ export default function BuiltWithPage() {
           />
         </article>
 
-        {projects.map((project, index) => (
-          <article key={project.id} id={project.id} className={styles.entry} aria-labelledby={`${project.id}-title`}>
-            <span aria-hidden="true" className={styles.label}>{String(index + 2).padStart(2, '0')}</span>
-            <h2 id={`${project.id}-title`}>
-              <a href={project.href}>
-                <Image src={project.icon} unoptimized width={32} height={32} alt="" />
-                {project.name}
+        <Entry
+          id="hireex"
+          number="02"
+          name="Hireex"
+          href="https://hireex.ai/"
+          icon="/built-with/hireex.svg"
+          source="https://github.com/sipyourdrink-ltd/hireex/blob/11ac1bc2a065ca1f4bdda6f4d5bddd4c7760b712/README.md#built-with"
+          label="Development note"
+        >
+          The Hireex team used Bernstein to build early versions of its local job search workspace.
+          Bernstein is optional for development. You can run Hireex on its own.
+        </Entry>
+      </>
+    ),
+  },
+  {
+    id: 'works-with',
+    name: 'Works with',
+    entries: (
+      <Entry
+        id="patefona"
+        number="03"
+        name="Patefona"
+        href="https://patefona.com/"
+        icon="/built-with/patefona.svg"
+        source="https://github.com/sipyourdrink-ltd/patefona/blob/bc2c7da9ffa477c307508209b9b9596e00a14178/README.md#companion-manifests-for-bernstein-broadcast"
+        label="Try the example"
+      >
+        Use Patefona’s companion manifests with <code>bernstein-broadcast</code> to compile and
+        verify a deterministic radio schedule. The separate{' '}
+        <a href={`${addonsSource}/plugins/broadcast/README.md#command-line`}>
+          <code>attest</code> and <code>verify-receipt</code> commands
+        </a>{' '}
+        sign and check a day’s receipt. The live station uses its own scheduler.
+      </Entry>
+    ),
+  },
+  {
+    id: 'plugins',
+    name: 'Plugins & add-ons',
+    entries: (
+      <Entry
+        id="bernstein-addons"
+        number="04"
+        name="bernstein-addons"
+        href={addons}
+        source={`${addonsSource}/README.md#bernstein-addons`}
+        label="Browse the packages"
+      >
+        Find Python packages for reviewer roles, team workflows, run evidence, domain checks,
+        merge queue monitoring and broadcast schedules. Each package has its own version and
+        installation requirements.
+      </Entry>
+    ),
+  },
+];
+
+export default function EcosystemPage() {
+  return (
+    <>
+      <Nav />
+      <main id="main" className={styles.page}>
+        <header className={styles.intro}>
+          <p className={styles.label}>From the studio</p>
+          <h1>{title}</h1>
+          <p className={styles.lede}>
+            See how <a href="https://sipyourdrink.ltd/">Sip Your Drink</a> built software with
+            Bernstein. Try a radio scheduling example or browse the add-ons.
+          </p>
+          <nav className={styles.jumps} aria-label="Ecosystem sections">
+            {categories.map(({ id, name }) => (
+              <a key={id} href={`#${id}`} className={styles.source}>
+                {name} <SydIcon name="arrow-down" size={16} />
               </a>
-            </h2>
-            <p>{project.body}</p>
-            <a className={styles.source} href={project.source}>
-              {project.label} <SydIcon name="arrow-up-right" size={16} />
-            </a>
-          </article>
+            ))}
+          </nav>
+        </header>
+
+        {categories.map(({ id, name, entries }) => (
+          <section key={id} className={styles.category} aria-labelledby={id}>
+            <h2 id={id} tabIndex={-1}>{name}</h2>
+            {entries}
+          </section>
         ))}
 
         <div className={styles.trail}>
-          <p>All four projects share a maintainer, <a href="https://alexchernysh.com/">{AUTHOR}</a>.</p>
           <Link href="/#quick-install" className={styles.source}>
             Install Bernstein <SydIcon name="arrow-right" size={16} />
           </Link>
