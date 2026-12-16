@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const canonical = 'https://bernstein.run/built-with';
-const sections = ['Built with', 'Works with', 'Plugins & add-ons'];
+const sections = ['Built with', 'Works with', 'Plugins & add-ons', 'From the Bernstein Org Kit'];
 
 for (const width of [609, 769, 929]) {
   test(`keyboard focus keeps enlarged menu labels visible at ${width}px`, async ({ browser, baseURL }) => {
@@ -72,11 +72,19 @@ test('the footer leads to development credits, companion examples and add-ons', 
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(['Ecosystem']);
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(sections);
-  await expect(main.getByRole('article')).toHaveCount(4);
+  await expect(main.getByRole('article')).toHaveCount(5);
   const cards = (name: string) => main.getByRole('region', { name, exact: true }).getByRole('heading', { level: 3 });
   await expect(cards('Built with')).toHaveText(['Bernstein itself.', 'Hireex']);
   await expect(cards('Works with')).toHaveText(['Patefona']);
   await expect(cards('Plugins & add-ons')).toHaveText(['bernstein-addons']);
+  await expect(cards('From the Bernstein Org Kit')).toHaveText(['Yople']);
+  const yople = main.getByRole('article', { name: 'Yople', exact: true });
+  await expect(yople.locator('p')).toHaveText(
+    'Yople is an open library of workflows for people and AI agents. ' +
+    'It adapts the Bernstein Org Kit workflow collection for independent use.',
+  );
+  await expect(yople.getByRole('link', { name: 'Yople', exact: true })).toHaveAttribute('href', 'https://yople.org');
+  await expect(yople.getByRole('link', { name: 'License and credits' })).toHaveAttribute('href', 'https://yople.org/attribution');
 
   const github = 'https://github.com/sipyourdrink-ltd';
   const addons = `${github}/bernstein-addons/blob/ef64926c70498092e9911cbaa079976c16c4e35d`;

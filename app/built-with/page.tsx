@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { HeroIllustration } from '@/components/design/Illustrations';
@@ -39,7 +39,7 @@ type EntryProps = {
   number: string;
   name: string;
   href: string;
-  icon?: string;
+  icon?: string | ReactElement;
   source: string;
   label: string;
   children: ReactNode;
@@ -51,9 +51,9 @@ function Entry({ id, number, name, href, icon, source, label, children }: EntryP
       <span aria-hidden="true" className={styles.label}>{number}</span>
       <h3 id={`${id}-title`}>
         <a href={href}>
-          {icon
+          {typeof icon === 'string'
             ? <Image src={icon} unoptimized width={32} height={32} alt="" />
-            : <SydIcon name="github-logo" size={32} />}
+            : icon ?? <SydIcon name="github-logo" size={32} />}
           {name}
         </a>
       </h3>
@@ -159,6 +159,24 @@ const categories = [
         Find Python packages for reviewer roles, team workflows, run evidence, domain checks,
         merge queue monitoring and broadcast schedules. Each package has its own version and
         installation requirements.
+      </Entry>
+    ),
+  },
+  {
+    id: 'org-kit',
+    name: 'From the Bernstein Org Kit',
+    entries: (
+      <Entry
+        id="yople"
+        number="05"
+        name="Yople"
+        href="https://yople.org"
+        icon={<SydIcon name="books" size={32} />}
+        source="https://yople.org/attribution"
+        label="License and credits"
+      >
+        Yople is an open library of workflows for people and AI agents.
+        It adapts the Bernstein Org Kit workflow collection for independent use.
       </Entry>
     ),
   },
