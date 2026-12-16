@@ -162,7 +162,7 @@ jobs:
           docker run --detach --name "$name" --publish 127.0.0.1::3000 "$image"
           address=$(docker port "$name" 3000/tcp)
           [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
-          status=$(curl -fsS --retry 20 --retry-connrefused --retry-delay 1 \
+          status=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 \
             --retry-max-time 40 --max-time 3 -o "$tmp/health.json" -w '%{http_code}' \
             "http://$address/api/health")
           [[ "$status" == 200 ]]
