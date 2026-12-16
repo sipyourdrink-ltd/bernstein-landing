@@ -5,11 +5,12 @@ name: ci
 # build time, so a page that throws only fails at `next build` - never in
 # `tsc`, and never in a unit test.
 #
-# Two jobs, because they answer different questions. The test suite is
-# TypeScript executed directly, which needs the type stripping added in
+# The tests run TypeScript directly, which needs the type stripping added in
 # Node 22.6, so it runs on the `.nvmrc` major. The build runs on the major
 # the production image ships (`node:22-alpine`) - proving it on any other
 # major would let a syntax or API change pass here and fail in the image.
+# The container smoke test also exercises Alpine's native modules and the
+# non-root file permissions in the final Dockerfile stage.
 
 on:
   push:
@@ -125,3 +126,64 @@ jobs:
           if [ -f "$RUNNER_TEMP/llms-server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/llms-server.pid")"
           fi
+
+  container-smoke:
+    name: Alpine container smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and probe the production image
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          image="bernstein-landing:ci-$sha"
+          name="landing-smoke-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          tmp=$(mktemp -d)
+          cleanup() {
+            rc=$?
+            if (( rc != 0 )); then
+              docker logs --tail 60 "$name" 2>&1 | tail -c 8192 | sed 's/^/container | /' || true
+            fi
+            docker rm --force "$name" >/dev/null 2>&1 || true
+            docker image rm "$image" >/dev/null 2>&1 || true
+            rm -rf "$tmp"
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT TERM
+
+          docker build --build-arg "GIT_SHA=$sha" --tag "$image" .
+          docker run --detach --name "$name" --publish 127.0.0.1::3000 "$image"
+          address=$(docker port "$name" 3000/tcp)
+          [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
+          status=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 \
+            --retry-max-time 40 --max-time 3 -o "$tmp/health.json" -w '%{http_code}' \
+            "http://$address/api/health")
+          [[ "$status" == 200 ]]
+          jq -e --arg sha "$sha" '.status == "ok" and .sha == $sha' "$tmp/health.json"
+          curl -fsS --max-time 10 "http://$address/og/news-publisher-1000.png" -o "$tmp/source.png"
+          cmp public/og/news-publisher-1000.png "$tmp/source.png"
+
+          # Use the image's default user and its bundled musl build of sharp.
+          docker exec -i "$name" node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { accessSync, constants, statSync } from 'node:fs';
+          import sharp from 'sharp';
+          assert.equal(process.getuid(), 1001);
+          assert.equal(statSync('/app/server.js').uid, 1001);
+          accessSync('/app/.next', constants.W_OK);
+          const response = await fetch(
+            'http://127.0.0.1:3000/_next/image?url=%2Fog%2Fnews-publisher-1000.png&w=640&q=75',
+            { headers: { Accept: 'image/webp' }, signal: AbortSignal.timeout(15000) },
+          );
+          assert.equal(response.status, 200);
+          assert.equal(response.headers.get('content-type'), 'image/webp');
+          const { format, width, height } = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+          assert.deepEqual([format, width, height], ['webp', 640, 640]);
+          NODE
