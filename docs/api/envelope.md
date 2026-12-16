@@ -1,12 +1,11 @@
 # API response envelope
 
-This document is the canonical reference for response shapes returned by
-the JSON routes under `app/api/`. Code-level helpers live at
-`lib/api/errors.ts`.
+The [JSON response helpers](../../lib/api/errors.ts) use a shared envelope.
+Some [GET handlers](#top-level-json-responses) return their fields directly.
 
 ## Success and error envelope
 
-All non-streaming JSON routes return one of two shapes.
+The envelope has two shapes.
 
 ```ts
 type ApiSuccess<T> = { ok: true; data?: T };
@@ -16,8 +15,7 @@ type ApiError = {
 };
 ```
 
-- `ok` is always present and is the only field a generic client needs to
-  branch on.
+- In an envelope, `ok` distinguishes success from error.
 - `error.code` is `SCREAMING_SNAKE` and stable.
 - `error.message` is short, human-readable, and safe to log. It is not a
   UI-facing string; the client picks copy off `error.code`.
@@ -42,6 +40,25 @@ new code.
 | `SERVICE_UNAVAILABLE`  | 503  | Dependency is reachable but reporting unhealthy.       |
 | `NOT_CONFIGURED`       | 503  | An env var the route requires is unset.                |
 | `TEMPORARILY_UNAVAILABLE` | 503 | Best-effort retry will likely succeed.                |
+
+## Top-level JSON responses
+
+These GET requests require no parameters. The handlers return HTTP 200
+with a JSON object that omits the `ok` and `data` fields.
+
+- [`/api/health`](../../app/api/health/route.ts) returns `status: "ok"`,
+  `sha` (the build SHA or an empty string when unset) and `ts` (an ISO 8601
+  timestamp).
+- [`/api/radio-status`](../../app/api/radio-status/route.ts) returns
+  `live: true` with the normalized `title` when a source supplies a nonempty
+  string. Normalization can produce the fallback title. If neither source
+  supplies a nonempty title, the handler returns the fallback title with
+  `live: false`.
+- [`/api/stats`](../../app/api/stats/route.ts) returns `stars` (a number)
+  and `fetched_at` (an ISO 8601 timestamp). If the upstream request fails
+  or returns no usable star count, the handler returns cached values when
+  available. With no cached values, it returns `stars: 0`, the Unix epoch
+  for `fetched_at` and `fallback: true`.
 
 ## Pagination envelope (list responses)
 
@@ -84,9 +101,9 @@ event: error
 data: { "type": "error", "code": "INVALID_PARAMS", "message": "query is required" }
 ```
 
-The `type`, `code`, and `message` fields match the JSON envelope's
-`error` block so a client that consumes both surfaces can share a single
-mapper.
+The `type` field identifies the SSE error event. The `code` and `message`
+fields match those in the JSON envelope's `error` block, so clients can
+use the same error mapper for both formats.
 
 ## Worked examples
 
@@ -117,15 +134,12 @@ mapper.
 }
 ```
 
-### Single object
+### GET /api/stats
 
 ```json
 {
-  "ok": true,
-  "data": {
-    "stars": 42,
-    "fetched_at": "2026-05-20T09:00:00Z"
-  }
+  "stars": 42,
+  "fetched_at": "2026-05-20T09:00:00.000Z"
 }
 ```
 
