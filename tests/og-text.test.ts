@@ -15,6 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import fc from 'fast-check';
 import { OG_FONT_RANGES, renderableOgText } from '../lib/og-text.ts';
 import { PROJECT_TAGLINE, PROJECT_ONE_LINER } from '../lib/project-description.ts';
 
@@ -63,6 +64,28 @@ test('renderableOgText drops emoji, Cyrillic, CJK and symbols the font lacks', (
 test('renderableOgText collapses whitespace left by removals', () => {
   assert.equal(renderableOgText('a \u{1F680}\u{1F680}   \n\t b'), 'a b');
   assert.equal(renderableOgText(''), '');
+});
+
+test('mixed-script card titles keep supported words in order with single spaces', () => {
+  // Choose the expected words independently of the production font ranges.
+  const word = fc.constantFrom('CLI', 'R&D', 'v2.1', 'café', 'Ångström', 'it’s', '→', '“Plan”');
+  const separator = fc.constantFrom(' ', '\t', '\n', '\u00a0', '\u2003', 'Привет', '世界', 'שלום', '\u{1F680}');
+  const gap = fc.array(separator, { minLength: 1, maxLength: 3 }).map(parts => parts.join(''));
+
+  // Stay within the route's 200 UTF-16 units even for the longest title.
+  // One leading gap plus seven word/gap pairs takes at most 18 + 7 * (8 + 18).
+  const pairs = fc.array(fc.tuple(word, gap), { maxLength: 7 });
+  fc.assert(
+    fc.property(gap, pairs, (leading, parts) => {
+      const title = leading + parts.map(([text, after]) => text + after).join('');
+      const expected = parts.map(([text]) => text).join(' ');
+      const actual = renderableOgText(title);
+      assert.equal(actual, expected);
+      assert.equal(renderableOgText(actual), actual);
+    }),
+    // For a focused replay, add the failure's reported path alongside the seed.
+    { seed: 20261216, numRuns: 200 },
+  );
 });
 
 test('every code point the filter allows renders without a network fetch', async () => {
