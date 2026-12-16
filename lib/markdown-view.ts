@@ -64,7 +64,7 @@ export function enrichLlmsTxt(raw: string): string {
     },
     {
       url: `${CANONICAL_PUBLIC_ORIGIN}/cli-quickstart.md`,
-      line: `- [CLI quickstart (Markdown twin)](${CANONICAL_PUBLIC_ORIGIN}/cli-quickstart.md): Five-minute install, config, run, and offline receipt verification walkthrough in plain Markdown`,
+      line: `- [CLI quickstart (Markdown twin)](${CANONICAL_PUBLIC_ORIGIN}/cli-quickstart.md): Install, config, run, and offline receipt verification walkthrough in plain Markdown`,
     },
     {
       url: `${CANONICAL_PUBLIC_ORIGIN}/cost.md`,
@@ -265,7 +265,13 @@ the bernstein router picks the cheapest model that still passes your tests on ea
 
 Canonical URL: https://bernstein.run/cli-quickstart
 
-Five minutes from a clean checkout to a verified run (Python 3.12+, Apache 2.0).
+From installation to a first multi-agent run (Python 3.12+, Apache 2.0).
+
+## before you run
+
+Have Python 3.12+, Git, and at least one supported CLI agent installed and signed in. Installing Bernstein does not install or authenticate that agent. Bernstein is Apache 2.0 software; your chosen agent or model provider has its own access terms and possible usage charges.
+
+Follow the [installation guide](https://docs.bernstein.run/en/latest/getting-started/install/) for prerequisites, then start in a repository you can safely change. Use the preview commands in step 4 before executing a goal.
 
 ## 1. install Bernstein
 
