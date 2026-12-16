@@ -245,7 +245,6 @@ async function main() {
   } catch {
     const existing = await fs.access(OUT_FILE).then(() => true).catch(() => false);
     if (existing) {
-      // eslint-disable-next-line no-console
       console.warn(
         `[adapters] bernstein repo missing at ${BERNSTEIN_REPO}; using committed data/adapters.json`,
       );
@@ -313,14 +312,12 @@ async function main() {
   await fs.writeFile(OUT_FILE, JSON.stringify(out, null, 2), 'utf8');
 
   const readyCount = adapters.filter((a) => a.ready).length;
-  // eslint-disable-next-line no-console
   console.log(
     `[adapters] wrote ${adapters.length} adapters (${readyCount} ready) to ${path.relative(ROOT, OUT_FILE)}`,
   );
 }
 
 main().catch((err) => {
-  // eslint-disable-next-line no-console
   console.error('[adapters] extract failed:', err);
   process.exit(1);
 });
