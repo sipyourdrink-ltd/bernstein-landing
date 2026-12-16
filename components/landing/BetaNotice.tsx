@@ -99,7 +99,7 @@ export function BetaNotice() {
           innerHTML on client-side navigation do not execute; the
           useEffect above covers that path. */}
       <script
-        // from beta-notice-data.ts; not user input.
+        // Hardcoded constant from beta-notice-data.ts; not user input.
         dangerouslySetInnerHTML={{ __html: BETA_NOTICE_HIDE_SCRIPT }}
       />
     </>
