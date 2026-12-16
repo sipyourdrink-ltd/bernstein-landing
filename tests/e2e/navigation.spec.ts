@@ -37,6 +37,8 @@ for (const [width, menu] of [[320, 'Quick links'], [609, 'Quick links'], [1280, 
       await expect(current).toHaveAttribute('href', path);
       await expect(current).toHaveAccessibleName(name);
       await expect(nav.getByRole('link', { name: 'Docs', exact: true })).toHaveAttribute('href', docs);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await nav.evaluate(node => node.scrollWidth - node.clientWidth), path).toBeLessThanOrEqual(1);
     }
   });
 }

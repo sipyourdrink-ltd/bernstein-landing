@@ -174,7 +174,7 @@ body > header.nav-scrolled {
   height: 2px;
   border-radius: 50%;
   background: var(--rule-strong);
-  margin-left: var(--space-3);
+  margin-left: var(--space-2);
 }
 
 /* ---- Buttons ---- */
