@@ -396,6 +396,7 @@ footer {
 .footer-inner {
   max-width: var(--container-w);
   margin: 0 auto;
+  overflow-wrap: anywhere;
 }
 .footer-brand { margin-bottom: var(--space-7); }
 .footer-logo {
@@ -414,11 +415,11 @@ footer {
 
 .footer-links {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-4);
   margin-bottom: var(--space-7);
 }
-.footer-col h4 {
+.footer-col h2 {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -436,6 +437,21 @@ footer {
   transition: color var(--dur-2) ease-out;
 }
 .footer-col a:hover { color: var(--ink); }
+
+.footer-files {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.footer-files a {
+  color: var(--ink-soft);
+  padding-block: var(--space-1);
+}
+.footer-files a:hover { color: var(--ink); }
 
 .footer-featured {
   margin-top: var(--space-3);
@@ -479,9 +495,15 @@ footer {
   align-items: center;
 }
 .footer-bottom p {
+  /* Leave room at the edge for the fixed Back to top button. */
+  padding-inline: var(--space-7);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--ink-faint);
+}
+.footer-bottom a[rel~="me"] {
+  display: inline-block;
+  max-inline-size: 100%;
 }
 .footer-bottom a { color: var(--ink-faint); }
 .footer-bottom a:hover { color: var(--ink); }
@@ -508,10 +530,6 @@ footer {
   transition: color var(--dur-2) ease-out;
 }
 .ai-crawler-link:hover { color: var(--ink); text-decoration: underline; }
-
-@media (max-width: 768px) {
-  .footer-links { grid-template-columns: repeat(2, 1fr); gap: var(--space-5); }
-}
 
 /* ---- 404 page ---- */
 .not-found {

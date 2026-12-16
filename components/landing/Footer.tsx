@@ -2,12 +2,14 @@
 
 import { withUtm } from '@/lib/utm';
 import { SydIcon } from '@/components/icons/SydIcon';
-import { ReadTheCode } from './ReadTheCode';
 import { PageSeal } from './PageSeal';
 import sharedLegal from '@/data/shared-legal.json';
 
-const footerCredit = sharedLegal.footer.credit.locales.en;
-const quietLinks = sharedLegal.footer.links.bySite['bernstein.run'] ?? sharedLegal.footer.links.default;
+const { credit, links } = sharedLegal.footer;
+const footerCredit = credit.locales.en;
+// Render the site's shared links once, alongside the other legal destinations.
+const quietLinks = links.bySite['bernstein.run'] ?? links.default;
+const { privacy, terms, ...otherLinks } = Object.fromEntries(quietLinks.map(item => [item.key, item]));
 
 export function Footer() {
   return (
@@ -18,8 +20,27 @@ export function Footer() {
           <p className="footer-tagline">An open-source governance layer for AI agents, verifiable offline</p>
         </div>
         <div className="footer-links">
-          <div className="footer-col">
-            <h4>Product</h4>
+          <nav className="footer-col" aria-labelledby="footer-start">
+            <h2 id="footer-start">Start</h2>
+            <a href="https://demo.bernstein.run/" target="_blank" rel="noopener noreferrer">Demo</a>
+            <a href="/cli-quickstart">Install</a>
+            <a href="/#how">How it works</a>
+            <a href="/built-with">Ecosystem</a>
+            <a href="https://pypi.org/project/bernstein/">PyPI</a>
+          </nav>
+          <nav className="footer-col" aria-labelledby="footer-use">
+            <h2 id="footer-use">Use &amp; verify</h2>
+            <a href="https://docs.bernstein.run/">Docs</a>
+            <a href="/#ask">Ask the docs</a>
+            <a href="https://mcp.bernstein.run/verify" target="_blank" rel="noopener noreferrer">Verify a run receipt</a>
+            <a href="https://github.com/sipyourdrink-ltd/bernstein-addons">Plugins &amp; add-ons</a>
+            <a href="/compare">Compare adapters</a>
+            <a href="/benchmarks">Benchmarks</a>
+            <a href="/cost">Cost calculator</a>
+            <a href="https://deepwiki.com/sipyourdrink-ltd/bernstein" target="_blank" rel="noopener noreferrer">DeepWiki</a>
+          </nav>
+          <nav className="footer-col" aria-labelledby="footer-community">
+            <h2 id="footer-community">Community</h2>
             <a
               href={withUtm('https://github.com/sipyourdrink-ltd/bernstein', {
                 source: 'bernstein.run',
@@ -30,61 +51,6 @@ export function Footer() {
               GitHub
             </a>
             <a
-              href="https://www.linkedin.com/company/bernstein-run/"
-              aria-label="LinkedIn"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://pypi.org/project/bernstein/"
-            >
-              PyPI
-            </a>
-            <a href="https://docs.bernstein.run/">Docs</a>
-            <a href="https://github.com/sipyourdrink-ltd/bernstein-addons">Plugins</a>
-            {/* /#how used to have its own Nav entry; it moved here when
-                the primary nav was trimmed to Install / Verify / Docs /
-                Ask (plus GitHub) - the section itself still lives on the
-                home page, unchanged. */}
-            <a href="/#how">How it works</a>
-            <a href="/built-with">Ecosystem</a>
-            <a href="/blog">Blog</a>
-            {/* RSS subscribe - surfaced as a primary subscribe option
-                (conv-003, 2026-05-17). The <link rel="alternate"> in
-                <head> handles auto-discovery; this link gives the
-                non-feed-reader audience a visible button. */}
-            <a
-              href="/rss.xml"
-              className="rss-subscribe-link"
-            >
-              <span className="rss-subscribe-link__icon" aria-hidden="true">
-                <SydIcon name="rss" size={12} style={{ verticalAlign: 0 }} />
-              </span>
-              RSS
-            </a>
-          </div>
-          <div className="footer-col">
-            <h4>Resources</h4>
-            <a href="/#ask">Ask the docs</a>
-            <a href="https://mcp.bernstein.run/verify" target="_blank" rel="noopener noreferrer">Verify a run receipt</a>
-            {/* Was a top-level Nav entry before the nav was trimmed to
-                Install / Verify / Docs / Ask; kept reachable here since
-                it is a real per-adapter comparison surface, not a link
-                to prune. */}
-            <a href="/compare">compare adapters</a>
-            <a href="/benchmarks">benchmarks</a>
-            <a href="/cost">cost calculator</a>
-            <a href="/llms-full.txt">llms-full.txt</a>
-            <a href="/ai.txt">ai.txt</a>
-            <a href="/sitemap.xml">Sitemap</a>
-            {/* Browsable views of the source - github / deepwiki. See
-                read-the-code-data.ts; this is the strip's only mount
-                point now (RightRail's hero copy was removed). */}
-            <ReadTheCode surface="footer" />
-          </div>
-          <div className="footer-col">
-            <h4>Community</h4>
-            <a
               href={withUtm('https://github.com/sipyourdrink-ltd/bernstein/discussions', {
                 source: 'bernstein.run',
                 medium: 'outbound-link',
@@ -93,87 +59,49 @@ export function Footer() {
             >
               GitHub Discussions
             </a>
-            <a
-              href="/sponsors"
-            >
-              Sponsors
+            <a href="/blog">Blog</a>
+            <a href="/rss.xml" className="rss-subscribe-link">
+              <span className="rss-subscribe-link__icon" aria-hidden="true">
+                <SydIcon name="rss" size={12} style={{ verticalAlign: 0 }} />
+              </span>
+              RSS
             </a>
+            <a href="https://www.linkedin.com/company/bernstein-run/">LinkedIn</a>
+            <a href="/sponsors">Sponsors</a>
             <a href="https://star-history.com/#sipyourdrink-ltd/bernstein">Star history</a>
-            <a href="/llms.txt" className="footer-llms-link">/llms.txt</a>
-          </div>
-          <div className="footer-col">
-            <h4>Legal &amp; meta</h4>
+          </nav>
+          <nav className="footer-col" aria-labelledby="footer-legal">
+            <h2 id="footer-legal">Legal &amp; contact</h2>
             <a href="/about">About</a>
-            <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>
-            <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/third-party-notices">Third-party notices</a>
             <a href="/.well-known/security.txt">Security</a>
-            <a href="/humans.txt">Humans</a>
-          </div>
-          <div className="footer-col">
-            <h4>Identity</h4>
-            <a
-              href="https://alexchernysh.com"
-              target="_blank"
-              rel="noopener me author"
-            >
-              alexchernysh.com
-            </a>
-            <a
-              href="https://github.com/chernistry"
-              target="_blank"
-              rel="noopener me author"
-            >
-              GitHub @chernistry
-            </a>
-            <a
-              href="https://x.com/alex_chernysh"
-              target="_blank"
-              rel="noopener me author"
-            >
-              X @alex_chernysh
-            </a>
-          </div>
+            <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+            <a href={privacy.href}>{privacy.label}</a>
+            <a href={terms.href}>{terms.label}</a>
+            <a href="/third-party-notices">Third-party notices</a>
+            <a href="mailto:forte@bernstein.run">forte@<wbr />bernstein.run</a>
+            {Object.values(otherLinks).map(item => (
+              <a key={item.key} href={item.href}>{item.label}</a>
+            ))}
+          </nav>
         </div>
+        <nav className="footer-files" aria-label="Machine-readable files">
+          <a href="/llms.txt" className="footer-llms-link">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/ai.txt">ai.txt</a>
+          <a href="/sitemap.xml">Sitemap</a>
+          <a href="/humans.txt">Humans</a>
+        </nav>
         <div className="footer-bottom">
           <PageSeal />
           <p>
-            Built by{' '}
-            <a
-              href="https://alexchernysh.com"
-              rel="author"
-            >
-              Alex Chernysh
-            </a>
+            {footerCredit.prefix}, Alex Chernysh (<a href={credit.href} rel="me author">{credit.label}</a>).
+            {' '}{footerCredit.suffix}
             {' · '}
-            <a
-              href="https://github.com/chernistry"
-              rel="me"
-            >
-              github.com/chernistry
-            </a>
+            <a href="https://github.com/chernistry" rel="me author">GitHub @chernistry</a>
             {' · '}
-            <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>
+            <a href="https://x.com/alex_chernysh" target="_blank" rel="noopener me author">X @alex_chernysh</a>
           </p>
-          <p>
-            Named for Leonard Bernstein. Apache 2.0.
-          </p>
-          <p style={{ fontSize: '0.75rem', marginTop: '0.35rem' }}>
-            {footerCredit.prefix}{' '}
-            <a href={sharedLegal.footer.credit.href} rel="author">
-              {sharedLegal.footer.credit.label}
-            </a>
-            . {footerCredit.suffix}
-            {' · '}
-            {quietLinks.map((item, idx) => (
-              <span key={item.key}>
-                {idx > 0 ? ' · ' : ''}
-                <a href={item.href}>{item.label}</a>
-              </span>
-            ))}
-          </p>
+          <p>Named for Leonard Bernstein. Apache 2.0.</p>
         </div>
       </div>
     </footer>

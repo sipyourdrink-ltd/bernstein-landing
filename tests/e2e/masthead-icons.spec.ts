@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { SYD_ICON_BODIES } from '../../components/icons/syd-icons';
 
+const labels = ['Demo', 'Install', 'Verify', 'Ecosystem', 'Docs', 'Ask', 'GitHub'];
+
 test.beforeEach(async ({ page }) => {
   await page.route('https://**/*', (route) => route.abort());
 });
@@ -12,10 +14,10 @@ test('all mobile quick links fit, including the focused GitHub link', async ({ p
   for (const width of [320, 375, 390, 480, 481, 608, 609, 768]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate(() => document.fonts.ready);
-    await expect(links).toHaveText(['Install', 'Demo', 'Verify', 'Plugins', 'Docs', 'Ask', 'GitHub']);
+    await expect(links).toHaveText(labels);
     expect(await nav.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await links.first().focus();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < labels.length; i++) {
       if (i) await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
       const link = links.nth(i);
       await expect(link).toBeFocused();
@@ -38,7 +40,6 @@ test('enlarged quick links keep their text hit targets and tab order', async ({ 
   await page.goto('/');
   await page.addStyleTag({ content: '.nav-mobile-strip a { font-size: 24px !important; }' });
   const links = page.getByRole('navigation', { name: 'Quick links' }).getByRole('link');
-  const labels = ['Install', 'Demo', 'Verify', 'Plugins', 'Docs', 'Ask', 'GitHub'];
 
   for (const width of [320, 390, 608, 609]) {
     await page.setViewportSize({ width, height: 844 });

@@ -7,19 +7,74 @@ import Image from 'next/image';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
 
-/* Primary nav is one entry point per job: Install, Demo, Verify, Plugins,
-   Docs, Ask, plus GitHub. Demo opens the read-only web UI at
-   demo.bernstein.run. Everything else (how it works, cost, blog, the code-map
-   shortcuts, the LinkedIn profile) lives in the footer or inline in page
-   copy instead - see Footer.tsx. There is no on-page scroll-spy anymore:
-   none of the five entries point at a same-page anchor, so the previous
-   IntersectionObserver wiring for `#how` was removed along with the nav
-   link that used it. */
+/* Both layouts expose the same links and order, even before hydration. */
+function NavigationLinks({ surface, stars }: {
+  surface: 'mobile' | 'desktop';
+  stars?: number | null;
+}) {
+  const pathname = usePathname();
+  const desktop = surface === 'desktop';
+  const currentPage = (href: string) => pathname === href
+    ? { className: 'nav-active', 'aria-current': 'page' as const }
+    : {};
+
+  return (
+    <>
+      <a
+        href="https://demo.bernstein.run/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open the live web UI demo"
+      >
+        Demo
+      </a>
+      <a href="/cli-quickstart" {...currentPage('/cli-quickstart')}>Install</a>
+      <a
+        href="https://mcp.bernstein.run/verify"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Verify a run receipt"
+      >
+        Verify
+      </a>
+      <a href="/built-with" {...currentPage('/built-with')}>Ecosystem</a>
+      <a href="https://docs.bernstein.run/" target="_blank" rel="noopener noreferrer">
+        Docs
+      </a>
+      <a
+        href="https://deepwiki.com/sipyourdrink-ltd/bernstein"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Ask the docs"
+      >
+        Ask
+      </a>
+      <a
+        href={withUtm('https://github.com/sipyourdrink-ltd/bernstein', {
+          source: 'bernstein.run',
+          medium: 'outbound-link',
+          campaign: `nav-${surface}`,
+        })}
+        className={desktop ? 'nav-github' : undefined}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {desktop && <SydIcon name="github-logo" size={15} style={{ verticalAlign: 0 }} />}
+        <span>GitHub</span>
+        {stars != null && stars > 0 && (
+          <>
+            <span className="nav-gh-divider" aria-hidden="true" />
+            <span className="nav-gh-stars">{formatStars(stars)}</span>
+          </>
+        )}
+      </a>
+    </>
+  );
+}
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [stars, setStars] = useState<number | null>(null);
-  const pathname = usePathname();
 
   /* Nav background transition on scroll */
   useEffect(() => {
@@ -53,69 +108,8 @@ export function Nav() {
       </a>
 
       <header className={scrolled ? 'nav-scrolled' : 'nav-top'}>
-        {/* Mobile-only quick-links strip - its own row above the logo line so
-            it gets full viewport width and never collides with the logo or
-            anything else. Hidden ≥769 px via CSS. No hamburger: the five
-            links here ARE the mobile nav, mirroring the desktop list below. */}
         <nav className="nav-mobile-strip" aria-label="Quick links">
-          <a
-            href="/cli-quickstart"
-            className={pathname?.startsWith('/cli-quickstart') ? 'nav-active' : undefined}
-          >
-            Install
-          </a>
-          <a
-            href="https://demo.bernstein.run/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the live web UI demo"
-          >
-            Demo
-          </a>
-          <a
-            href="https://mcp.bernstein.run/verify"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Verify a run receipt"
-          >
-            Verify
-          </a>
-          <a
-            href={withUtm('https://github.com/sipyourdrink-ltd/bernstein-addons', {
-              source: 'bernstein.run',
-              medium: 'outbound-link',
-              campaign: 'nav-mobile-plugins',
-            })}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Plugins
-          </a>
-          <a
-            href="https://docs.bernstein.run/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Docs
-          </a>
-          <a
-            href="https://deepwiki.com/sipyourdrink-ltd/bernstein"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ask
-          </a>
-          <a
-            href={withUtm('https://github.com/sipyourdrink-ltd/bernstein', {
-              source: 'bernstein.run',
-              medium: 'outbound-link',
-              campaign: 'nav-mobile',
-            })}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
+          <NavigationLinks surface="mobile" />
         </nav>
         <div className="nav-inner">
           <a href="/" className="nav-logo" aria-label="bernstein.run home">
@@ -123,72 +117,7 @@ export function Nav() {
             bernstein<span className="run">.run</span>
           </a>
           <nav className="nav-links" aria-label="Primary">
-            <a
-              href="/cli-quickstart"
-              className={pathname?.startsWith('/cli-quickstart') ? 'nav-active' : undefined}
-            >
-              Install
-            </a>
-            <a
-              href="https://demo.bernstein.run/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open the live web UI demo"
-            >
-              Demo
-            </a>
-            <a
-              href="https://mcp.bernstein.run/verify"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Verify a run receipt"
-            >
-              Verify
-            </a>
-            <a
-              href={withUtm('https://github.com/sipyourdrink-ltd/bernstein-addons', {
-                source: 'bernstein.run',
-                medium: 'outbound-link',
-                campaign: 'nav-desktop-plugins',
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Plugins
-            </a>
-            <a
-              href="https://docs.bernstein.run/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Docs
-            </a>
-            <a
-              href="https://deepwiki.com/sipyourdrink-ltd/bernstein"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ask
-            </a>
-            <a
-              href={withUtm('https://github.com/sipyourdrink-ltd/bernstein', {
-                source: 'bernstein.run',
-                medium: 'outbound-link',
-                campaign: 'nav-desktop',
-              })}
-              className="nav-github"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <SydIcon name="github-logo" size={15} style={{ verticalAlign: 0 }} />
-              <span>GitHub</span>
-              {stars !== null && stars > 0 ? (
-                <>
-                  <span className="nav-gh-divider" aria-hidden="true" />
-                  <span className="nav-gh-stars">{formatStars(stars)}</span>
-                </>
-              ) : null}
-            </a>
+            <NavigationLinks surface="desktop" stars={stars} />
           </nav>
         </div>
       </header>

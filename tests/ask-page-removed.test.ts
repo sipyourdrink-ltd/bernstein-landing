@@ -42,9 +42,9 @@ test('nav links include DeepWiki, never a standalone /ask page', () => {
       'Nav.tsx must not link to a standalone /ask page',
     );
   }
-  assert.equal(
-    hrefs.filter((href) => href === 'https://deepwiki.com/sipyourdrink-ltd/bernstein').length,
-    2,
-    'Nav.tsx must link to DeepWiki in both mobile and desktop navigation',
+  // Both layouts now render the same list. Playwright checks each visible menu.
+  assert.ok(
+    hrefs.some((href) => href === 'https://deepwiki.com/sipyourdrink-ltd/bernstein'),
+    'The shared Ask link must still open DeepWiki',
   );
 });

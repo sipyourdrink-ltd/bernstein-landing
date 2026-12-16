@@ -94,6 +94,11 @@ body > header.nav-scrolled {
 .nav-logo:hover { color: var(--ink); }
 .nav-logo:hover .run { color: var(--accent); }
 
+/* Keep the whole focused label in view when enlarged text makes the menu scroll. */
+.nav-links,
+.nav-mobile-strip {
+  scroll-padding-inline: 40%;
+}
 .nav-links {
   display: flex;
   gap: var(--space-5);
@@ -168,9 +173,13 @@ body > header.nav-scrolled {
 .nav-mobile-strip a:hover { color: var(--ink); }
 .nav-mobile-strip a.nav-active { color: var(--ink); }
 .nav-mobile-strip a:not(:last-child)::after {
-  content: '·';
-  margin-left: var(--space-3);
-  color: var(--rule-strong);
+  /* A text separator becomes part of the link's accessible name. */
+  content: '';
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+  margin-left: var(--space-2);
 }
 
 /* ---- Buttons ---- */
