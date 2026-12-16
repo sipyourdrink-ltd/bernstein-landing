@@ -94,6 +94,11 @@ body > header.nav-scrolled {
 .nav-logo:hover { color: var(--ink); }
 .nav-logo:hover .run { color: var(--accent); }
 
+/* Keep the whole focused label in view when enlarged text makes the menu scroll. */
+.nav-links,
+.nav-mobile-strip {
+  scroll-padding-inline: 40%;
+}
 .nav-links {
   display: flex;
   gap: var(--space-5);

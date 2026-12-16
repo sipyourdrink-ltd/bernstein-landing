@@ -19,6 +19,39 @@ function destinations(links: Locator) {
 
 test.use({ javaScriptEnabled: false });
 
+for (const width of [320, 609, 768, 769, 929]) {
+  test(`homepage keeps focused labels visible at 200% text and ${width}px without scripts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: width <= 768 ? 'Quick links' : 'Primary', exact: true });
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      // The smallest mobile breakpoint uses a fixed 12px caption token.
+      if (innerWidth <= 480) {
+        document.documentElement.style.setProperty('--syd-size-caption', '24px');
+      }
+      await document.fonts.ready;
+    });
+    const links = nav.getByRole('link');
+    await expect(links).toHaveCount(7);
+    await expect(links.first()).toHaveCSS('font-size', width <= 480 ? '24px' : '28px');
+    await links.first().focus();
+    // Measure where the browser actually moves focus, with no manual scrolling.
+    for (const [step, index] of [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0].entries()) {
+      if (step) await page.keyboard.press(step <= 6 ? 'Tab' : 'Shift+Tab');
+      const link = links.nth(index);
+      await expect(link).toBeFocused();
+      await expect.poll(() => link.evaluate(node => {
+        const menu = node.closest('nav')!.getBoundingClientRect();
+        const label = document.createRange();
+        label.selectNodeContents(node);
+        const text = label.getBoundingClientRect();
+        return Math.max(menu.left - text.left, text.right - menu.right);
+      })).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 for (const [width, menu] of [[320, 'Quick links'], [609, 'Quick links'], [1280, 'Primary']] as const) {
   test(`the ${menu} menu at ${width}px preserves destinations and current page without scripts`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
