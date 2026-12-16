@@ -102,17 +102,15 @@ export function useSseStream(
 
       void runStream(req, controller.signal, onEventRef.current, onErrorRef.current)
         .finally(() => {
+          /* A follow-up can start before the previous reader reaches EOF.
+             Only the current request owns the timer and streaming state. */
+          if (controllerRef.current !== controller) return;
           if (wallClockRef.current) {
             clearTimeout(wallClockRef.current);
             wallClockRef.current = null;
           }
-          /* Don't reset isStreaming if a newer ask has replaced this
-             controller. Otherwise the spinner would briefly disappear
-             between two back-to-back asks. */
-          if (controllerRef.current === controller) {
-            controllerRef.current = null;
-            setStreaming(false);
-          }
+          controllerRef.current = null;
+          setStreaming(false);
         });
     },
     [cleanup],

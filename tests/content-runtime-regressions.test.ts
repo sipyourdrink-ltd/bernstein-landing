@@ -46,6 +46,58 @@ test('SSE completion preserves follow-up questions and filters malformed values'
   assert.equal(normalizeEvent('done', {}).followUps, undefined);
 });
 
+test('SSE follow-up retains its 30-second timeout when the previous reader settles', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const signals: AbortSignal[] = [];
+  const errors: string[] = [];
+  let followUp: string | undefined;
+  let streaming = false;
+  let stopped = 0;
+  const { useSseStream } = loadModule('components/docs-bot/useSseStream.ts', {
+    useRef: (current: unknown) => ({ current }),
+    useCallback: (fn: unknown) => fn,
+    useEffect: (effect: () => void) => effect(),
+    useState: (value: boolean) => [value, (next: boolean) => { streaming = next; }],
+  }, '', {
+    setTimeout, clearTimeout, TextDecoder,
+    fetch: async (_url: string, { signal }: { signal: AbortSignal }) => {
+      signals.push(signal);
+      return new Response(new ReadableStream({
+        start(controller) {
+          signal.addEventListener('abort', () => controller.error(new Error('aborted')), { once: true });
+          // The UI can offer a follow-up before the transport reaches EOF.
+          if (signals.length === 1) {
+            controller.enqueue(new TextEncoder().encode('event: done\ndata: {"follow_ups":["What next?"]}\n\n'));
+          }
+        },
+      }));
+    },
+  });
+  const { ask } = useSseStream(
+    (event: { followUps?: string[] }) => { followUp = event.followUps?.[0]; },
+    () => { stopped++; },
+    (code: string) => { errors.push(code); },
+  );
+  ask({ query: 'How do I start?' });
+  await new Promise(setImmediate);
+  assert.equal(followUp, 'What next?');
+  t.mock.timers.tick(1_000);
+  ask({ query: followUp });
+  await new Promise(setImmediate); // Let the cancelled reader finish.
+  assert.equal(signals[0].aborted, true);
+
+  t.mock.timers.tick(29_999);
+  assert.equal(signals[1].aborted, false);
+  assert.equal(streaming, true);
+  assert.equal(stopped, 0);
+  t.mock.timers.tick(1);
+  await new Promise(setImmediate);
+  assert.equal(signals[1].aborted, true);
+  assert.equal(stopped, 1);
+  assert.equal(streaming, false);
+  assert.deepEqual(errors, []);
+});
+
 function summaryHarness() {
   const states: any[] = [];
   let timeout: (() => void) | undefined;
