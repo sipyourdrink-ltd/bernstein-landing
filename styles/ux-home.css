@@ -78,18 +78,6 @@
 
 main:has(> .v2-hero) + footer { padding-block: var(--space-6); }
 main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom: var(--space-5); }
-/* Let the footer columns respond to text size as well as viewport width. */
-main:has(> .v2-hero) + footer .footer-inner {
-  container-type: inline-size;
-  overflow-wrap: anywhere;
-}
-main:has(> .v2-hero) + footer .footer-links {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: var(--space-4);
-}
-@container (min-width: 17rem) and (max-width: 25.99rem) {
-  main:has(> .v2-hero) + footer .footer-col:nth-last-child(2) { grid-row: span 2; }
-}
 @media (min-width: 769px) {
   body:has(> main > .v2-hero) .nav-links {
     overflow-x: auto;

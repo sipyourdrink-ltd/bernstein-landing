@@ -1,0 +1,69 @@
+import { expect, test, type Locator } from '@playwright/test';
+
+const github = 'https://github.com/sipyourdrink-ltd/bernstein';
+const deepWiki = 'https://deepwiki.com/sipyourdrink-ltd/bernstein';
+const demo = 'https://demo.bernstein.run/';
+const verify = 'https://mcp.bernstein.run/verify';
+const docs = 'https://docs.bernstein.run/';
+
+// Attribution varies by surface. Preserve fragments so /#ask and /#how stay distinct.
+function destinations(links: Locator) {
+  return links.evaluateAll(nodes => nodes.map(node => {
+    const url = new URL((node as HTMLAnchorElement).href);
+    for (const key of [...url.searchParams.keys()]) {
+      if (key.startsWith('utm_')) url.searchParams.delete(key);
+    }
+    return url.origin === location.origin ? url.pathname + url.search + url.hash : url.href;
+  }));
+}
+
+test.use({ javaScriptEnabled: false });
+
+for (const [width, menu] of [[320, 'Quick links'], [1280, 'Primary']] as const) {
+  test(`${menu} uses the same destinations and marks the current page without scripts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: menu, exact: true });
+    const links = nav.getByRole('link');
+    await expect(links).toHaveText(['Demo', 'Install', 'Verify', 'Ecosystem', 'Docs', 'Ask', 'GitHub']);
+    expect(await destinations(links)).toEqual([demo, '/cli-quickstart', verify, '/built-with', docs, deepWiki, github]);
+    await expect(nav.getByRole('link', { name: 'Ask the docs', exact: true })).toHaveText('Ask');
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveCount(0);
+    for (const [name, path] of [['Ecosystem', '/built-with'], ['Install', '/cli-quickstart']]) {
+      await nav.getByRole('link', { name, exact: true }).press('Enter');
+      await expect(page).toHaveURL(path);
+      await expect(current).toHaveText([name]);
+      await expect(current).toHaveAttribute('href', path);
+    }
+  });
+}
+
+test('footer destinations appear once, including legal, project and maintainer links', async ({ page }) => {
+  await page.goto('/built-with');
+  const footer = page.getByRole('contentinfo');
+  const groups = {
+    Start: [demo, '/cli-quickstart', '/#how', '/built-with', 'https://pypi.org/project/bernstein/'],
+    'Use & verify': [docs, '/#ask', verify, github + '-addons', '/compare', '/benchmarks', '/cost', deepWiki],
+    Community: [
+      github, github + '/discussions', '/blog', '/rss.xml', 'https://www.linkedin.com/company/bernstein-run/',
+      '/sponsors', 'https://star-history.com/#sipyourdrink-ltd/bernstein',
+    ],
+    'Legal & contact': [
+      '/about', '/.well-known/security.txt', 'https://www.apache.org/licenses/LICENSE-2.0', '/privacy',
+      '/terms', '/third-party-notices', 'mailto:forte@bernstein.run', '/404',
+    ],
+    'Machine-readable files': ['/llms.txt', '/llms-full.txt', '/ai.txt', '/sitemap.xml', '/humans.txt'],
+  };
+  for (const [name, expected] of Object.entries(groups)) {
+    const group = footer.getByRole('navigation', { name, exact: true });
+    expect(await destinations(group.getByRole('link')), name).toEqual(expected);
+  }
+  const all = await destinations(footer.locator('a[href]'));
+  expect(new Set(all).size).toBe(all.length);
+  const profiles = ['https://alexchernysh.com/', 'https://github.com/chernistry', 'https://x.com/alex_chernysh'];
+  expect(all.sort()).toEqual([...Object.values(groups).flat(), ...profiles].sort());
+  await expect(footer.getByRole('link', { name: 'Plugins & add-ons' })).toHaveAttribute('href', github + '-addons');
+  await expect(footer.getByRole('link', { name: 'Ask the docs' })).toHaveAttribute('href', '/#ask');
+  await expect(footer.getByText(/Made by one person/)).toHaveCount(1);
+});
