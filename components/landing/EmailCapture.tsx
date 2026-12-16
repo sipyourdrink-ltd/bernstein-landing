@@ -1,10 +1,15 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { ScrollReveal } from '@/components/ScrollReveal';
 
+// No updates after hydration. The server snapshot keeps the JS-only form inert
+// until React can intercept submission and send the expected JSON request.
+const subscribe = () => () => undefined;
+
 export function EmailCapture() {
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,18 +54,19 @@ export function EmailCapture() {
             One engineering <em className="italic-accent">post a month</em>.
           </h2>
           <p>Deep dives on what broke this month. No product announcements, no roundups, no calls to action. Unsubscribe link on every email.</p>
-          <form className="email-form" onSubmit={handleSubmit}>
+          <form className="email-form" method="post" onSubmit={handleSubmit}>
             <input
               type="email"
               name="email_address"
               placeholder="you@company.com"
+              disabled={!ready}
               required
               aria-label="Email address"
               aria-invalid={status === 'error' ? true : undefined}
             />
             <button
               type="submit"
-              disabled={status === 'submitting' || status === 'success'}
+              disabled={!ready || status === 'submitting' || status === 'success'}
               className={status === 'success' ? 'email-btn-success' : undefined}
             >
               {status === 'submitting' ? (
@@ -79,7 +85,7 @@ export function EmailCapture() {
               ? 'Check your inbox to confirm.'
               : status === 'error'
                 ? 'Something went wrong. Try again.'
-                : 'No spam. Unsubscribe anytime.'}
+                : ready ? 'No spam. Unsubscribe anytime.' : 'JavaScript is required to subscribe.'}
           </p>
         </div>
       </div>
