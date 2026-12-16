@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useEffect, useState, type ReactNode } from 'react';
+import { useRef, useEffect, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -28,28 +28,33 @@ export function ScrollReveal({
   staggerChildren = false,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true);
-      return;
-    }
+    // Only animate content still below the fold when hydration completes.
+    if (
+      !el ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      el.matches(':focus-within') ||
+      el.getBoundingClientRect().top < window.innerHeight
+    ) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          el.removeAttribute('data-reveal-pending');
           observer.disconnect();
         }
       },
       { threshold },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    el.setAttribute('data-reveal-pending', '');
+    return () => {
+      observer.disconnect();
+      el.removeAttribute('data-reveal-pending');
+    };
   }, [threshold]);
 
   const cappedDelay = Math.min(Math.max(delay, 0), MAX_DELAY_MS);
@@ -57,7 +62,7 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
-      className={`scroll-reveal ${visible ? 'revealed' : ''} ${staggerChildren ? 'scroll-reveal-stagger' : ''} ${className ?? ''}`}
+      className={`scroll-reveal ${staggerChildren ? 'scroll-reveal-stagger' : ''} ${className ?? ''}`}
       style={cappedDelay ? { transitionDelay: `${cappedDelay}ms` } : undefined}
     >
       {children}
