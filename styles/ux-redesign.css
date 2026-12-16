@@ -1008,6 +1008,7 @@
 .v2-email-form {
   display: grid;
   grid-template-columns: 1fr auto;
+  container-type: inline-size;
   gap: 8px;
   background: var(--bg-paper);
   border: 1px solid var(--rule);
@@ -1015,6 +1016,7 @@
   padding: 6px;
 }
 .v2-email-form input {
+  min-width: 0;
   border: 0;
   background: transparent;
   padding: 12px 14px;
@@ -1037,6 +1039,14 @@
 }
 .v2-email-form button:hover { transform: translateY(-1px); }
 .v2-email-form button.v2-btn-success { background: var(--ok); }
+
+/* Enlarged text can also crowd the two-column layout above 900px.
+   Stack by available form width and keep the form's own side padding. */
+@container (max-width: 17rem) {
+  .v2-email-form input,
+  .v2-email-form button { grid-column: 1 / -1; }
+  .v2-email-form input { padding-inline: 0; }
+}
 
 /* ---------------------------------------------------------------------------
    9. MOBILE — order matters more than column split. Stack everything.
@@ -1121,8 +1131,6 @@
 
   .v2-email { padding: 36px 20px; }
   .v2-email-inner { grid-template-columns: 1fr; gap: 18px; }
-  /* The native email input otherwise widens the entire page at 320px. */
-  .v2-email-form input { min-width: 0; }
 }
 
 /* Tablet / small desktop tweak — column split holds but compresses.

@@ -11,12 +11,15 @@ export function normalizeMermaidSvg(svgMarkup: string): string {
     return svgMarkup;
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(svgMarkup, 'image/svg+xml');
-  const svg = doc.querySelector('svg');
+  // Mermaid serializes line breaks in foreignObject labels as HTML. XML
+  // requires a closing slash or the diagram stops at the first such label.
+  const xml = svgMarkup.replace(/<br\s*>/gi, '<br/>');
+  const doc = new DOMParser().parseFromString(xml, 'image/svg+xml');
+  const svg = doc.documentElement;
 
-  if (!svg) {
-    return svgMarkup;
+  // A parser error can leave a partial SVG. Use the existing chart fallback.
+  if (svg.localName !== 'svg' || doc.querySelector('parsererror')) {
+    throw new Error('Invalid Mermaid SVG');
   }
 
   const currentStyle = svg.getAttribute('style') ?? '';
@@ -72,6 +75,14 @@ export function Mermaid({ chart }: MermaidProps) {
           // re-globalising the relaxation.
           securityLevel: 'strict',
           fontFamily: 'inherit',
+          // Keep article paragraph colors out of dark diagram labels. Even
+          // very short transitions skew Mermaid's reduced-motion measurements.
+          themeCSS: `
+            foreignObject p { color: inherit; }
+            @media (prefers-reduced-motion: reduce) {
+              * { transition-property: none; }
+            }
+          `,
           themeVariables: {
             darkMode: true,
             background: 'transparent',
