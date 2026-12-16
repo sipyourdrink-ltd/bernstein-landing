@@ -105,3 +105,37 @@ test('footer destinations appear once, including legal, project and maintainer l
   await expect(footer.getByRole('link', { name: 'forte@bernstein.run', exact: true })).toHaveAttribute('href', 'mailto:forte@bernstein.run');
   await expect(footer.getByText(/Made by one person/)).toHaveCount(1);
 });
+
+test.describe('footer keyboard reflow', () => {
+  test.use({ javaScriptEnabled: true, viewport: { width: 720, height: 450 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+
+  test('the floating button leaves each focused profile link clickable', async ({ page }) => {
+    await page.route('https://**/*', route => route.abort());
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const profiles = page.locator('body > footer a[rel~="me"]');
+    await expect(profiles).toHaveCount(3);
+    // Let Tab determine the scroll position. Focusing the footer directly can
+    // move the credit away from the fixed button and mask the overlap.
+    for (let step = 0; step < 240; step++) {
+      await page.keyboard.press('Tab');
+      if (await profiles.first().evaluate(link => link === document.activeElement)) break;
+    }
+    await expect(page.getByRole('button', { name: 'Back to top' })).toBeVisible();
+    for (const [index, link] of (await profiles.all()).entries()) {
+      if (index) await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+      await expect.poll(() => link.evaluate(node => {
+        const text = document.createRange();
+        text.selectNodeContents(node);
+        const lines = [...text.getClientRects()].filter(rect => rect.width > 1);
+        return lines.length > 0 && lines.every(rect => {
+          const y = rect.top + rect.height / 2;
+          return [rect.left + 1, rect.left + rect.width / 2, rect.right - 1].every(x =>
+            document.elementFromPoint(x, y)?.closest('a') === node,
+          );
+        });
+      })).toBe(true);
+    }
+  });
+});

@@ -495,9 +495,15 @@ footer {
   align-items: center;
 }
 .footer-bottom p {
+  /* Leave room at the edge for the fixed Back to top button. */
+  padding-inline: var(--space-7);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--ink-faint);
+}
+.footer-bottom a[rel~="me"] {
+  display: inline-block;
+  max-inline-size: 100%;
 }
 .footer-bottom a { color: var(--ink-faint); }
 .footer-bottom a:hover { color: var(--ink); }
