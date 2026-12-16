@@ -78,7 +78,7 @@ export function Footer() {
             <a href={privacy.href}>{privacy.label}</a>
             <a href={terms.href}>{terms.label}</a>
             <a href="/third-party-notices">Third-party notices</a>
-            <a href="mailto:forte@bernstein.run">forte@bernstein.run</a>
+            <a href="mailto:forte@bernstein.run">forte@<wbr />bernstein.run</a>
             {Object.values(otherLinks).map(item => (
               <a key={item.key} href={item.href}>{item.label}</a>
             ))}

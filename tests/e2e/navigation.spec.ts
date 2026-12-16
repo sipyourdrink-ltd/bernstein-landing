@@ -19,8 +19,8 @@ function destinations(links: Locator) {
 
 test.use({ javaScriptEnabled: false });
 
-for (const [width, menu] of [[320, 'Quick links'], [1280, 'Primary']] as const) {
-  test(`${menu} uses the same destinations and marks the current page without scripts`, async ({ page }) => {
+for (const [width, menu] of [[320, 'Quick links'], [609, 'Quick links'], [1280, 'Primary']] as const) {
+  test(`the ${menu} menu at ${width}px preserves destinations and current page without scripts`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: menu, exact: true });
@@ -35,6 +35,8 @@ for (const [width, menu] of [[320, 'Quick links'], [1280, 'Primary']] as const) 
       await expect(page).toHaveURL(path);
       await expect(current).toHaveText([name]);
       await expect(current).toHaveAttribute('href', path);
+      await expect(current).toHaveAccessibleName(name);
+      await expect(nav.getByRole('link', { name: 'Docs', exact: true })).toHaveAttribute('href', docs);
     }
   });
 }
@@ -65,5 +67,6 @@ test('footer destinations appear once, including legal, project and maintainer l
   expect(all.sort()).toEqual([...Object.values(groups).flat(), ...profiles].sort());
   await expect(footer.getByRole('link', { name: 'Plugins & add-ons' })).toHaveAttribute('href', github + '-addons');
   await expect(footer.getByRole('link', { name: 'Ask the docs' })).toHaveAttribute('href', '/#ask');
+  await expect(footer.getByRole('link', { name: 'forte@bernstein.run', exact: true })).toHaveAttribute('href', 'mailto:forte@bernstein.run');
   await expect(footer.getByText(/Made by one person/)).toHaveCount(1);
 });
