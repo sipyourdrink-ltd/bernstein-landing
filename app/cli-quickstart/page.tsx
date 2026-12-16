@@ -32,9 +32,9 @@ import { SITE_URL, AUTHOR, SITE_NAME } from '@/lib/seo';
 const PAGE_TITLE = 'cli quickstart';
 const SOCIAL_TITLE = 'bernstein cli quickstart';
 const PAGE_PUBLISHED = '2026-05-14';
-const PAGE_MODIFIED = '2026-09-18';
+const PAGE_MODIFIED = '2026-12-14';
 const PAGE_DESC =
-  'Five-minute walkthrough of the Bernstein CLI: install, init, configure agents in bernstein.yaml, run a goal, and inspect the run status.';
+  'Walkthrough of the Bernstein CLI: install, init, configure agents in bernstein.yaml, run a goal, and inspect the run status.';
 const PAGE_URL = `${SITE_URL}/cli-quickstart`;
 
 /* The walkthrough is hand-written prose plus six numbered headings.
@@ -157,8 +157,8 @@ export default function CliQuickstartPage() {
             </p>
             <h1>cli quickstart</h1>
             <p className="cost-page-lede">
-              Bernstein (Python 3.12+, Apache 2.0) goes from a clean checkout to
-              a verified multi-agent run in five minutes: install from PyPI,
+              Bernstein (Python 3.12+, Apache 2.0) takes a project from installation to
+              a first multi-agent run: install from PyPI,
               initialise <code>.sdd/</code> state and <code>bernstein.yaml</code>{' '}
               across 55 selectable CLI agent adapters, and execute goals behind
               quality gates. Every command and flag on this page maps to a real
@@ -167,6 +167,18 @@ export default function CliQuickstartPage() {
           </header>
 
           <section className="cliqs-body">
+            <h2 id="before-you-run">before you run</h2>
+            <p>
+              Have Python 3.12+, Git, and at least one supported CLI agent installed
+              and signed in. Installing Bernstein does not install or authenticate
+              that agent. Bernstein is Apache 2.0 software; your chosen agent or
+              model provider has its own access terms and possible usage charges.
+            </p>
+            <p>
+              Follow the <a href="https://docs.bernstein.run/en/latest/getting-started/install/">installation guide</a>{' '}
+              for prerequisites, then start in a repository you can safely change.
+              Use the preview commands in step 4 before executing a goal.
+            </p>
             <StepHeading id="step-1-install" n={1} label="install Bernstein" />
             <p>
               The fastest install is <code>pipx</code>. It pins Bernstein in

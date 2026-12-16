@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "source": "sipyourdrink-ltd/seo",
+  "ref": "ddb26c548b9df1307c7a11caebe5a9f904a7e8a6",
+  "site": "bernstein.run",
+  "files": {
+    "data/shared-seo.json": "8f8d3d592ea6b3df9a9a2fb953c30cb726d5cef1a50d8f3a1f6213eb91d45658"
+  }
+}

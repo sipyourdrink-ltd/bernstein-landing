@@ -1,0 +1,15 @@
+# Credentials and workstation state are not container build inputs.
+.git
+node_modules
+.next
+.env
+.env.*
+**/.env
+**/.env.*
+secrets.env
+**/secrets.env
+.claude
+.codex
+.sdd
+preserved
+.archive

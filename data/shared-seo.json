@@ -1,0 +1,175 @@
+{
+  "source": "sipyourdrink-ltd/seo",
+  "ref": "ddb26c548b9df1307c7a11caebe5a9f904a7e8a6",
+  "site": {
+    "schemaVersion": 1,
+    "site": "bernstein.run",
+    "origin": "https://bernstein.run",
+    "stack": "nextjs",
+    "entityKind": "product",
+    "entityKey": "bernstein",
+    "defaultLocale": "en",
+    "locales": [
+      "en"
+    ],
+    "aiPolicy": "allow-all",
+    "disallowPaths": [
+      "/api/"
+    ],
+    "noindexPaths": [
+      "/llms.txt",
+      "/llms-ctx.txt",
+      "/llms-full.txt",
+      "/ai.txt",
+      "/.well-known/*"
+    ],
+    "title": "Bernstein — Open-Source Governance Layer for AI Agents",
+    "description": "Deterministic policy gates, tamper-evident journals, and Ed25519 run-receipts for autonomous AI agent workflows. Apache-2.0 open source.",
+    "ogImage": {
+      "url": "https://bernstein.run/api/og",
+      "width": 1200,
+      "height": 630,
+      "alt": "Bernstein — Open-source governance and cryptographic run-receipts for AI agents"
+    },
+    "routes": [
+      {
+        "path": "/",
+        "priority": "1.0",
+        "changefreq": "daily"
+      },
+      {
+        "path": "/privacy",
+        "priority": "0.3",
+        "changefreq": "monthly"
+      },
+      {
+        "path": "/terms",
+        "priority": "0.3",
+        "changefreq": "monthly"
+      }
+    ],
+    "llms": {
+      "contactEmail": "forte@bernstein.run",
+      "tagline": "The open-source governance layer for AI agents.",
+      "summary": "Bernstein enforces deterministic pre-execution policy gates, records Merkle-chained event journals and LineageSpine artifact hashes, and issues Ed25519 DSSE run-receipts independently verifiable via CLI or remote MCP at https://mcp.bernstein.run.",
+      "highlights": [
+        "Apache-2.0 Python SDK & CLI on PyPI (`pip install bernstein`)",
+        "Stateless remote MCP receipt & page-seal verifier at https://mcp.bernstein.run/mcp",
+        "Tamper-evident EventJournal, LineageSpine v2, and policy-as-code gates"
+      ],
+      "links": [
+        {
+          "label": "Bernstein Home",
+          "url": "https://bernstein.run/"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://docs.bernstein.run/"
+        },
+        {
+          "label": "GitHub Repository",
+          "url": "https://github.com/sipyourdrink-ltd/bernstein"
+        },
+        {
+          "label": "Remote MCP Verifier",
+          "url": "https://mcp.bernstein.run/"
+        }
+      ]
+    },
+    "sitemap": {
+      "owner": "consumer",
+      "coverage": "core-routes",
+      "note": "The application adds its complete published content routes; this registry is not a replacement for that sitemap."
+    }
+  },
+  "jsonLd": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@id": "https://sipyourdrink.ltd/#organization",
+        "@type": "Organization",
+        "name": "Sip Your Drink",
+        "url": "https://sipyourdrink.ltd",
+        "logo": "https://sipyourdrink.ltd/brand/sip-lockup.svg",
+        "email": "hey@sipyourdrink.ltd",
+        "founder": {
+          "@id": "https://alexchernysh.com/#person"
+        },
+        "sameAs": [
+          "https://github.com/sipyourdrink-ltd",
+          "https://bernstein.run",
+          "https://regularcv.com",
+          "https://hireex.ai",
+          "https://patefona.com",
+          "https://getandantino.com",
+          "https://glyphshift.app",
+          "https://yople.org"
+        ]
+      },
+      {
+        "@id": "https://alexchernysh.com/#person",
+        "@type": "Person",
+        "name": "Alex Chernysh",
+        "alternateName": [
+          "Alexander Chernysh",
+          "Sasha Chernysh",
+          "Александр Черныш",
+          "Саша Черныш",
+          "אלכס צ׳רניש"
+        ],
+        "url": "https://alexchernysh.com",
+        "sameAs": [
+          "https://github.com/chernistry",
+          "https://www.linkedin.com/in/alexchernysh/",
+          "https://x.com/alex_chernysh",
+          "https://sipyourdrink.ltd",
+          "https://bernstein.run",
+          "https://pypi.org/user/chernistry/"
+        ]
+      },
+      {
+        "@id": "https://bernstein.run/#website",
+        "@type": "WebSite",
+        "url": "https://bernstein.run",
+        "name": "Bernstein",
+        "description": "Deterministic policy gates, tamper-evident journals, and Ed25519 run-receipts for autonomous AI agent workflows. Apache-2.0 open source.",
+        "inLanguage": [
+          "en"
+        ],
+        "publisher": {
+          "@id": "https://sipyourdrink.ltd/#organization"
+        }
+      },
+      {
+        "@id": "https://bernstein.run/#software",
+        "@type": "SoftwareApplication",
+        "name": "Bernstein",
+        "url": "https://bernstein.run",
+        "description": "Deterministic policy gates, tamper-evident journals, and Ed25519 run-receipts for autonomous AI agent workflows. Apache-2.0 open source.",
+        "author": {
+          "@id": "https://alexchernysh.com/#person"
+        },
+        "publisher": {
+          "@id": "https://sipyourdrink.ltd/#organization"
+        },
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "codeRepository": "https://github.com/sipyourdrink-ltd/bernstein",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "sameAs": [
+          "https://github.com/sipyourdrink-ltd/bernstein",
+          "https://pypi.org/project/bernstein/",
+          "https://bernstein.readthedocs.io/",
+          "https://docs.bernstein.run/",
+          "https://mcp.bernstein.run/"
+        ],
+        "image": "https://bernstein.run/api/og"
+      }
+    ]
+  }
+}

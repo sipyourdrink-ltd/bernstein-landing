@@ -9,7 +9,7 @@
     "build:counts": "node scripts/sync-adapter-count.mjs",
     "build:version": "node scripts/sync-version.mjs",
     "build:prices": "node scripts/fetch-model-prices.mjs",
-    "prebuild": "node scripts/prebuild.mjs",
+    "prebuild": "node scripts/sync-seo.mjs --check && node scripts/prebuild.mjs",
     "build": "next build",
     "postbuild": "node scripts/submit-indexnow.mjs || true",
     "postbuild:indexnow": "node scripts/submit-indexnow.mjs",
@@ -18,7 +18,8 @@
     "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "test:vs-live": "VS_LIVE_CHECK=1 node --test --experimental-strip-types tests/vs-pages-live.test.ts",
-    "check:published-urls": "node scripts/check-published-urls.mjs"
+    "check:published-urls": "node scripts/check-published-urls.mjs",
+    "pretest": "node scripts/sync-seo.mjs --check && node --test scripts/test-seo-snapshot.mjs"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
@@ -27,7 +28,7 @@
     "gray-matter": "^4.0.3",
     "mermaid": "^12.4.1",
     "minisearch": "^7.2.0",
-    "next": "16.4.6",
+    "next": "16.5.2",
     "next-mdx-remote": "^6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -46,7 +47,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.2",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.5.2",
@@ -55,7 +56,7 @@
   "overrides": {
     "uuid": "^11.1.1",
     "postcss": "$postcss",
-    "sharp": "^0.35.0",
+    "sharp": "^0.35.6",
     "fflate": ">=0.7.5",
     "lodash-es": "^4.18.1",
     "@react-email/components": {
