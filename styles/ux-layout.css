@@ -238,12 +238,18 @@ body > header.nav-scrolled {
 .back-to-top-visible { opacity: 1; pointer-events: auto; }
 
 /* ---- ScrollReveal ---- */
-.scroll-reveal {
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--dur-4) ease-out, transform var(--dur-4) ease-out;
+/* Visible by default. Never wait for a scroll notification to show focus. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scroll-reveal {
+    transition: opacity var(--dur-4) ease-out, transform var(--dur-4) ease-out;
+  }
+  .scroll-reveal[data-reveal-pending]:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: none;
+  }
+  .scroll-reveal:focus-within { transition: none; }
 }
-.scroll-reveal.revealed { opacity: 1; transform: translateY(0); }
 
 /* ---- Responsive ---- */
 @media (max-width: 768px) {
