@@ -37,6 +37,28 @@ for (const width of [320, 390, 561, 768, 1024, 1440]) {
   });
 }
 
+test('newsletter controls fit and remain reachable at 200% text size', async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const form = page.locator('#subscribe form');
+  const email = form.getByRole('textbox', { name: 'email address' });
+  const subscribe = form.getByRole('button', { name: 'subscribe', exact: true });
+
+  for (const width of [929, 901, 900, 320, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await form.scrollIntoViewIfNeeded();
+    await expect(email).toBeInViewport({ ratio: 1 });
+    await expect(subscribe).toBeInViewport({ ratio: 1 });
+    await email.fill('me@example.org');
+    expect(await email.evaluate(field => field.scrollWidth - field.clientWidth)).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Tab');
+    await expect(subscribe).toBeFocused();
+  }
+});
+
 test('the dashboard selector still opens originals without scripts', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
