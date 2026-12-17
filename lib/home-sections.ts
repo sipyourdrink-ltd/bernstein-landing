@@ -4,6 +4,7 @@ import { introLanguages, type TranslatedIntro } from './intro-locales.ts';
 import { WEBUI_SCREENS, WEBUI_SCREEN_SIZE, webUiScreenSrc, webUiScreenSrcSet } from '../components/landing/webui-screens-data.ts';
 import ecosystem from '../data/ecosystem.json' with { type: 'json' };
 import capture from '../data/webui-screens.json' with { type: 'json' };
+import { cuts, alice, queen, swings, lifts, tilts } from '../components/landing/run-scene-data.ts';
 
 /** getFeaturedPosts supplies all metadata; small unit fixtures need only a title. */
 export type FeaturedPost = {
@@ -16,6 +17,7 @@ const sectionCopy = {
   ru: {
     captured: 'снимок', enlarge: 'увеличить', zoom: 'Масштаб', fit: 'Вписать',
     zoomLabel: 'Увеличить скриншот', fitLabel: 'Вписать скриншот в экран',
+    runPlay: 'Повтор анимации', runStop: 'Стоп · остановить анимацию', runPlayText: 'повтор', runStopText: 'стоп',
     blogTitle: 'статьи,', blogEmphasis: 'отобранные вручную.', minutes: 'мин чтения',
     auditKicker: 'проверяемые записи', terminal: 'Пример вывода команды bernstein audit verify',
     footerTagline: 'Открытый слой управления ИИ-агентами с проверкой без сети.',
@@ -25,6 +27,7 @@ const sectionCopy = {
   'zh-hans': {
     captured: '截图日期', enlarge: '放大', zoom: '放大', fit: '适应屏幕',
     zoomLabel: '放大截图', fitLabel: '将截图缩放至屏幕大小',
+    runPlay: '循环播放动画', runStop: '停止动画', runPlayText: '循环', runStopText: '停止',
     blogTitle: '人工精选的', blogEmphasis: '文章。', minutes: '分钟阅读',
     auditKicker: '可核验的记录', terminal: 'bernstein audit verify 命令的输出示例',
     footerTagline: '面向 AI 智能体的开源治理层，可离线核验。',
@@ -34,6 +37,7 @@ const sectionCopy = {
   hi: {
     captured: 'स्क्रीनशॉट की तारीख', enlarge: 'बड़ा करें', zoom: 'बड़ा करें', fit: 'स्क्रीन में समाएँ',
     zoomLabel: 'स्क्रीनशॉट बड़ा करें', fitLabel: 'स्क्रीनशॉट को स्क्रीन के आकार में दिखाएँ',
+    runPlay: 'एनीमेशन दोहराएँ', runStop: 'एनीमेशन रोकें', runPlayText: 'दोहराएँ', runStopText: 'रोकें',
     blogTitle: 'चुने हुए', blogEmphasis: 'लेख।', minutes: 'मिनट पढ़ने में',
     auditKicker: 'जाँचे जा सकने वाले रिकॉर्ड', terminal: 'bernstein audit verify कमांड के आउटपुट का उदाहरण',
     footerTagline: 'AI एजेंटों के लिए ओपन-सोर्स संचालन व्यवस्था, जिसकी जाँच ऑफ़लाइन की जा सकती है।',
@@ -69,6 +73,21 @@ function cover(post: FeaturedPost): string {
     return `<img class="v2-blog-pick-cover" src="${escape(post.fm.cover)}" alt="" width="1200" height="630" loading="lazy" decoding="async">`;
   }
   return `<div class="v2-blog-pick-cover v2-blog-pick-plate" aria-hidden="true"><svg viewBox="0 0 1200 630" width="1200" height="630" preserveAspectRatio="xMidYMid slice" class="v2-blog-pick-plate-svg"><path d="M120 150 H360 L600 315 H1080"></path><path d="M120 260 H360 L600 315 H1080"></path><path d="M120 370 H360 L600 315 H1080"></path><path d="M120 480 H360 L600 315 H1080"></path><circle cx="600" cy="315" r="14"></circle></svg></div>`;
+}
+
+// Registered to the original plate exactly as components/landing/RunScene.tsx.
+// The script changes only transforms and the moving belt, leaving the source
+// engraving and its accessible static image intact whenever playback stops.
+function runningScene(id: TranslatedIntro['id']): string {
+  const motion = { alice, queen, swings, lifts, tilts };
+  const prefix = `home-run-${id}`;
+  const plate = (cut: keyof typeof cuts) => `<use href="#${prefix}-print" clip-path="url(#${prefix}-${cut})"></use>`;
+  const leg = (name: string, pose: readonly number[], royal: boolean, far: boolean) => {
+    const [x, y, shin, shoe] = pose;
+    return `<g data-run-leg="${name}" transform="translate(${x} ${y}) scale(${royal ? 1.15 : 1})" stroke="#191815" stroke-width="5" stroke-linejoin="round"><g data-run-shin transform="rotate(${shin})"><path fill="${royal ? '#a05a41' : '#fffdf8'}" d="M-18 6Q-17-31-27-69C-41-132-36-158 0-162Q43-162 26-86L17 5Z"></path><path fill="none" stroke-width="${far ? 6 : 3}" d="M-33-131l30-25m-30 38l32-26m-31 39l28-25m-26 36l22-19m-20 31l17-16m-15 27l15-14m-12 26l15-13m-13 24l11-10m-10 21l10-10m-9 21l12-10"></path></g><g data-run-shoe transform="rotate(${shoe})"><path fill="#191815" d="M-21-13Q-3 4 19-13L32 2C57 12 69-6 81 3Q87 12 72 23Q53 35 28 28L3 24V33H-21L-21 23Q-30 15-21-13Z"></path><path fill="none" stroke="#fffdf8" stroke-width="3" d="M-18 21Q-4 17 28 24Q64 32 79 10M-17-5L-20 6M41 8Q60 10 70 5"></path><path fill="${royal ? '#a05a41' : '#191815'}" stroke="#fffdf8" stroke-width="3" d="M9 0L22-9L31 2L17 12Z"></path></g></g>`;
+  };
+  return `<div class="v2-rail-scene" data-run-poses="${escape(JSON.stringify(motion))}" aria-hidden="true" hidden><svg viewBox="0 0 1448 1086" aria-hidden="true" data-run-frame="0" focusable="false"><defs><image id="${prefix}-print" data-run-print data-run-href="/illustrations/red-queen.svg" width="1448" height="1086"></image>${Object.entries(cuts).map(([name, d]) => `<clipPath id="${prefix}-${name}"><path d="${d}"></path></clipPath>`).join('')}<pattern id="${prefix}-checks" data-run-belt width="180" height="48" patternUnits="userSpaceOnUse" patternTransform="translate(180 835) rotate(1.45) skewX(-55)"><path fill="#191815" d="M0 0H90V24H0ZM90 24H180V48H90Z"></path></pattern></defs>
+${plate('base')}<path d="${cuts.belt}" fill="var(--run-paper, #f5f7f9)"></path><path d="${cuts.belt}" stroke="#191815" stroke-width="4" fill="url(#${prefix}-checks)"></path><g data-run-body transform="translate(0 0)"><g data-run-alice transform="rotate(0 743 451)"><g clip-path="url(#${prefix}-aliceLegs)"><g data-run-alice-legs transform="rotate(0 743 451) translate(0 0)">${leg('alice-far', motion.alice[5], false, true)}${leg('alice-near', motion.alice[0], false, false)}</g></g><g data-run-sleeve transform="rotate(0 432 428)">${plate('sleeve')}</g><path fill="var(--run-paper, #f5f7f9)" d="M231 615L397 542L447 516L453 466L509 513L579 665L357 706Z"></path>${plate('alice')}</g><g data-run-queen transform="rotate(0 743 451)"><g clip-path="url(#${prefix}-queenLegs)"><g data-run-queen-legs transform="rotate(0 743 451) translate(0 0)">${leg('queen-far', motion.queen[5], true, true)}${leg('queen-near', motion.queen[0], true, false)}</g></g><g data-run-fist transform="rotate(0 1148 402)">${plate('fist')}</g>${plate('queen')}</g></g></svg></div>`;
 }
 
 /** Lower homepage only: the caller owns the document, hero, assets and scripts. */
@@ -122,7 +141,8 @@ export function homeSections(id: TranslatedIntro['id'], posts: FeaturedPost[]): 
 <p id="webui-shot-desc" class="v2-shots-dialog-desc" data-dialog-caption></p></div></dialog></section>
 
 <section class="v2-rail" id="how" aria-labelledby="how-heading"><div class="v2-rail-inner"><div class="v2-rail-intro"><div><h2 id="how-heading">${escape(copy.pipelineHeading)}</h2><p>${escape(copy.pipelineLead)}</p>${link('https://docs.bernstein.run/en/latest/getting-started/first-run/', copy.pipelineGuide)}</div>
-<div class="v2-rail-art"><div class="v2-rail-run"><figure class="syd-illustration syd-illustration--section"><img src="/illustrations/red-queen.svg" width="1448" height="1086" loading="lazy" decoding="async" alt="${escape(copy.pipelineAlt)}"></figure></div></div></div>
+<div class="v2-rail-art"><div class="v2-rail-run" data-run-ready="false" data-run-running="false"><figure class="syd-illustration syd-illustration--section"><img src="/illustrations/red-queen.svg" width="1448" height="1086" loading="lazy" decoding="async" alt="${escape(copy.pipelineAlt)}"></figure>${runningScene(id)}</div>
+<button type="button" class="v2-rail-loop" data-run-toggle hidden disabled aria-pressed="false" aria-label="${extra.runPlay}" title="${extra.runPlay}" data-run-play-label="${extra.runPlay}" data-run-stop-label="${extra.runStop}" data-run-play-text="${extra.runPlayText}" data-run-stop-text="${extra.runStopText}"><span><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path data-run-icon d="M2 1l9 5-9 5z"></path></svg><b data-run-label>${extra.runPlayText}</b></span></button></div></div>
 <ol class="v2-rail-pipe">${copy.stages.map(([name, detail], index) => `<li class="v2-rail-ph"><div class="v2-n">0${index + 1}</div><div class="v2-label"><em>${escape(name)}</em></div><div class="v2-det">${escape(detail)}</div></li>`).join('')}</ol></div></section>
 
 <section class="v2-section v2-blog-strip" id="from-the-blog" aria-labelledby="from-the-blog-heading"><div class="v2-blog-head"><div class="v2-blog-head-copy"><p class="v2-kicker">${escape(copy.blog)}</p><h2 id="from-the-blog-heading">${extra.blogTitle} <em>${extra.blogEmphasis}</em></h2><p class="v2-blog-sub">${escape(copy.blogLink)}</p></div>${link('/blog', copy.blogLink, 'v2-blog-all')}</div>${cards ? `<div class="v2-blog-grid">${cards}</div>` : ''}</section>

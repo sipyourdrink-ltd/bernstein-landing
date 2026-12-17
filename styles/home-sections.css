@@ -14,6 +14,8 @@ body[data-home-locale] .home-visually-hidden {
 }
 body[data-home-locale] .v2-rail-pipe { list-style: none; padding: 0; margin: 0; }
 body[data-home-locale] .v2-rail-run .syd-illustration img { display: block; width: 100%; height: auto; }
+body[data-home-locale] .v2-rail-loop [data-run-label] { font: inherit; }
+body[data-home-locale] .v2-rail-loop:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 body[data-home-locale] .v2-shots-gallery > *,
 body[data-home-locale] .v2-rail-inner > *,
 body[data-home-locale] .v2-rail-ph { min-width: 0; }

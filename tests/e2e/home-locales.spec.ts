@@ -108,6 +108,11 @@ for (const width of [375, 768, 1024, 1719]) {
       await expect(page.locator('.v2-shots-gallery input[type="radio"]')).toHaveCount(5);
       await expect(page.locator('.v2-blog-pick')).toHaveCount(3);
       await expect(page.locator('.v2-term')).toBeVisible();
+      await expect(page.locator('.v2-project-details .v2-fact .v2-row')).toHaveCount(7);
+      await expect(page.locator('.v2-fact a[href*="/plugins/org-kit"]')).toHaveCount(1);
+      await expect(page.locator('.v2-rail-loop')).toHaveCount(1);
+      await expect(page.locator('.v2-radio-details audio')).toHaveAttribute('preload', 'none');
+      await expect(page.locator('.v2-radio-details button[aria-pressed]')).toHaveCount(2);
       await expect(page.locator('.v2-email-form')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const layout = await page.evaluate(() => {
@@ -139,5 +144,61 @@ for (const width of [375, 768, 1024, 1719]) {
         expect(Math.abs(reference![i] - value), `${locale.id} block ${i}${JSON.stringify(layout.widths)}`).toBeLessThanOrEqual(2);
       });
     }
+  });
+}
+
+for (const locale of translated) {
+  test(`${locale.lang} retains the radio and opt-in running illustration`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const requests: string[] = [];
+    await page.route('https://**/*', route => {
+      if (route.request().url().startsWith('https://patefona.com/')) requests.push(route.request().url());
+      return route.abort();
+    });
+    await page.route('**/api/radio-status', route => route.fulfill({ json: { title: 'Studio recording' } }));
+    await page.addInitScript(() => {
+      // Test source selection, metadata and cleanup without playing a stream.
+      HTMLMediaElement.prototype.play = async function () {
+        if (this.hasAttribute('src')) sessionStorage.setItem('radio-test', this.src);
+      };
+      HTMLMediaElement.prototype.pause = function () {
+        if (this.hasAttribute('src')) sessionStorage.setItem('radio-test', 'stopped');
+      };
+    });
+    await page.goto(locale.path);
+    const radio = page.locator('.v2-radio-details');
+    await radio.locator('summary').click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+    await radio.getByRole('button', { name: 'Clean' }).click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+    expect(requests).toEqual([]);
+    await radio.locator('[data-play]').click();
+    await expect(radio.locator('audio')).toHaveAttribute('src', /^https:\/\/patefona\.com\/radio-world\.mp3\?/);
+    await expect(radio.locator('output')).toHaveText('Studio recording');
+    await radio.getByRole('button', { name: 'Valve' }).click();
+    await expect(radio.locator('audio')).toHaveAttribute('src', /radio-world-warm\.mp3\?/);
+    await radio.locator('[data-play]').click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+
+    const loop = page.locator('.v2-rail-loop');
+    await page.locator('#how').scrollIntoViewIfNeeded();
+    await expect(loop).toBeVisible();
+    await expect(loop).toBeEnabled();
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await loop.click();
+    await expect(loop).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.v2-rail-run[data-frame]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.v2-rail-run[data-frame]')).toHaveCount(0);
+
+    await loop.press('Enter');
+    await expect(loop).toHaveAttribute('aria-pressed', 'true');
+    await loop.press('Space');
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await radio.locator('[data-play]').click();
+    await page.locator('.home-language-links [hreflang="en"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(await page.evaluate(() => sessionStorage.getItem('radio-test'))).toBe('stopped');
   });
 }

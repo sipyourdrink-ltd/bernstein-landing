@@ -111,3 +111,72 @@
     });
   }
 })();
+
+// Like the English radio card, the visitor chooses when to contact Patefona.
+(() => {
+  const card = document.querySelector('[data-radio]');
+  if (!card) return;
+  const audio = card.querySelector('audio');
+  const toggle = card.querySelector('[data-play]');
+  const mounts = [...card.querySelectorAll('[data-stream]')];
+  const track = card.querySelector('[data-track]');
+  const fallback = track.textContent;
+  let selected = mounts[0];
+  let generation = 0;
+  let timer;
+
+  function update(active, caption = fallback) {
+    toggle.children[0].hidden = active;
+    toggle.children[1].hidden = !active;
+    track.textContent = caption;
+  }
+
+  function stop(failed = false) {
+    generation++;
+    clearInterval(timer);
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    update(false, failed ? track.dataset.error : fallback);
+  }
+
+  async function start() {
+    const session = ++generation;
+    clearInterval(timer);
+    audio.src = selected.dataset.stream + '?t=' + Date.now();
+    update(true);
+    async function refresh() {
+      try {
+        const response = await fetch('/api/radio-status', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (session === generation && typeof data.title === 'string' && data.title) track.textContent = data.title;
+      } catch { /* Keep the accessible fallback during a network outage. */ }
+    }
+    try {
+      await audio.play();
+      if (session !== generation) return;
+      void refresh();
+      timer = setInterval(refresh, 20000);
+    } catch {
+      if (session === generation) stop(true);
+    }
+  }
+
+  toggle.addEventListener('click', () => audio.hasAttribute('src') ? stop() : start());
+  for (const mount of mounts) {
+    mount.addEventListener('click', () => {
+      if (selected === mount) return;
+      selected = mount;
+      mounts.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+      if (audio.hasAttribute('src')) void start();
+    });
+  }
+  audio.addEventListener('error', () => { if (audio.error) stop(true); });
+  audio.addEventListener('ended', () => stop());
+  audio.addEventListener('pause', () => {
+    if (audio.paused && audio.hasAttribute('src')) stop();
+  });
+  window.addEventListener('pagehide', () => { if (audio.hasAttribute('src')) stop(); });
+  card.hidden = false;
+})();

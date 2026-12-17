@@ -8,3 +8,8 @@ export type HomeStats = {
   contributors: number | null;
   postCount: number;
 };
+
+export const RADIO_STREAMS = {
+  valve: 'https://patefona.com/radio-world-warm.mp3',
+  clean: 'https://patefona.com/radio-world.mp3',
+} as const;

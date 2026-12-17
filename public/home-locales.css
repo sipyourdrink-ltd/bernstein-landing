@@ -20,9 +20,8 @@ body { overflow-wrap: anywhere; }
 .v2-hero-ask .docs-bot-hint + .docs-bot-hint { margin-top: .5rem; }
 .v2-hero-ask .docs-bot-example { max-width: 100%; }
 .v2-hero-ask .docs-bot-submit { letter-spacing: .02em; }
-.v2-project-details :is(p,ul) { margin: .25rem .5rem .75rem; color: var(--ink-soft); font-size: var(--text-sm); }
-.v2-project-details ul { list-style: disc; padding-inline-start: 1rem; }
-.v2-project-details li + li { margin-top: .375rem; }
+.v2-project-details p { margin: .25rem .5rem .75rem; color: var(--ink-soft); font-size: var(--text-sm); }
+.v2-project-details .v2-k { overflow-wrap: anywhere; }
 .v2-project-details a { text-decoration: underline; }
 .v2-right-col .v2-ms-cost { flex-wrap: wrap; }
 .v2-right-col .v2-ms-cost .v2-ms-l { flex: 1 1 8rem; }
@@ -57,3 +56,18 @@ body { overflow-wrap: anywhere; }
   .v2-hero .v2-meta { letter-spacing: normal; }
   .v2-hero .v2-hero-demo { gap: .5rem; }
 }
+
+.home-radio {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .375rem .75rem;
+  padding: .75rem;
+  border-top: 1px dashed var(--rule);
+  font: var(--text-xs)/1.5 var(--font-mono);
+}
+.home-radio button { cursor: pointer; min-height: 2.25rem; }
+.home-radio [data-play] { padding-inline: .5rem; border: 1px solid var(--rule-strong); border-radius: var(--radius); }
+.home-radio svg { display: inline-block; }
+.home-radio [aria-pressed="true"] { text-decoration: underline; font-weight: 600; }
+.home-radio output { flex-basis: 100%; color: var(--ink-soft); }
