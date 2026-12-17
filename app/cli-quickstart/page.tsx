@@ -244,8 +244,9 @@ bernstein init`}</code>
               The seed file sets <code>goal</code>, <code>cli</code> (one of the
               55 selectable CLI agent adapter names, or <code>auto</code>), <code>model</code>,{' '}
               <code>team</code> (<code>auto</code> or a list of role names),{' '}
-              <code>max_agents</code>, and <code>budget</code>. A minimal
-              config looks like this:
+              <code>max_agents</code>, and <code>budget</code>.
+              We recommend Claude Code for a first run. You can also use
+              another supported coding assistant. A minimal config looks like this:
             </p>
             <pre className="cliqs-code">
               <code>{`# bernstein.yaml
@@ -343,6 +344,10 @@ bernstein stop          # graceful shutdown of the running orchestra`}</code>
               <code>bernstein mcp</code> orchestration server described
               above. It is read-only, anonymous, and served over
               Streamable HTTP - no install, no API key.
+            </p>
+            <p>
+              We recommend Claude Code for setup. You can also connect another
+              client that supports Streamable HTTP.
             </p>
             <pre className="cliqs-code">
               <code>{`claude mcp add --transport http bernstein https://mcp.bernstein.run/mcp`}</code>
