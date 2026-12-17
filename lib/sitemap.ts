@@ -1,3 +1,5 @@
+import { introAlternates, introLanguages } from './intro-locales.ts';
+
 /**
  * Pure helpers for `app/sitemap.xml/route.ts`.
  *
@@ -73,6 +75,7 @@ export type SitemapUrl = {
     | 'yearly'
     | 'never';
   priority?: number;
+  languages?: Readonly<Record<string, string>>;
 };
 
 export type SitemapInputs = {
@@ -179,6 +182,7 @@ export async function buildSitemapUrls(
      content-mtime signal for crawler freshness. */
   const [
     homeLastMod,
+    localizedLastMod,
     indexLastMod,
     cliQuickstartLastMod,
     builtWithLastMod,
@@ -190,6 +194,7 @@ export async function buildSitemapUrls(
     specDrivenLastMod,
   ] = await Promise.all([
     lastModFromSource(['app/page.tsx']),
+    lastModFromSource(['lib/home-copy.ts']),
     blogIndexLastMod(posts, buildAt),
     lastModFromSource(['app/cli-quickstart/page.tsx']),
     lastModFromSource(['app/built-with/page.tsx']),
@@ -216,7 +221,13 @@ export async function buildSitemapUrls(
       lastmod: homeLastMod,
       changefreq: 'weekly',
       priority: 1.0,
+      languages: introAlternates,
     },
+    ...introLanguages.filter(locale => locale.id !== 'en').map(locale => ({
+      loc: introAlternates[locale.lang],
+      lastmod: localizedLastMod,
+      languages: introAlternates,
+    })),
     {
       loc: `${SITEMAP_SITE_URL}/blog`,
       lastmod: indexLastMod,
@@ -378,6 +389,9 @@ export function buildSitemapXml(urls: SitemapUrl[]): string {
       if (u.changefreq) lines.push(`    <changefreq>${u.changefreq}</changefreq>`);
       if (u.priority !== undefined) {
         lines.push(`    <priority>${u.priority.toFixed(1)}</priority>`);
+      }
+      for (const [lang, href] of Object.entries(u.languages ?? {})) {
+        lines.push(`    <xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}" />`);
       }
       lines.push('  </url>');
       return lines.join('\n');
