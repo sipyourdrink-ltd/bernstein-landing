@@ -7,6 +7,16 @@ import { buildSitemapUrls, buildSitemapXml } from '../lib/sitemap.ts';
 
 const locales = introLanguages.filter((locale): locale is TranslatedIntro => locale.id !== 'en');
 
+test('footer credits and the machine-readable navigation name are localized', async () => {
+  for (const locale of locales) {
+    const copy = homeCopy[locale.id];
+    const html = await localizedHomeResponse(locale.id).text();
+    for (const value of [copy.ownerCredit, copy.kindness, copy.namesake]) assert.ok(html.includes(value));
+    assert.ok(html.includes(`aria-label="${copy.machineFiles}"`));
+    assert.doesNotMatch(html, /Made by one person|Please be kind|Named for Leonard Bernstein|aria-label="Machine-readable files"/);
+  }
+});
+
 test('localized homepages have matching copy, reciprocal metadata and complete sections', async () => {
   for (const locale of locales) {
     assert.deepEqual(Object.keys(homeCopy[locale.id]).sort(), Object.keys(homeCopy.ru).sort());

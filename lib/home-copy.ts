@@ -1,5 +1,9 @@
 export const homeCopy = {
   ru: {
+    ownerCredit: 'Сайт сделал один человек, Alex Chernysh',
+    kindness: 'Пожалуйста, будьте добры.',
+    namesake: 'Назван в честь Leonard Bernstein. Apache 2.0.',
+    machineFiles: 'Машиночитаемые файлы',
     factsHeading: 'Что делает Bernstein',
     adapterNames: 'Выбираемые имена CLI-адаптеров',
     facts: ['Запускает агентов для работы с кодом параллельно.', 'Изолирует каждого агента в собственном git worktree.', 'Проверяет линтер, типы и тесты для каждого набора изменений.', 'Объединяет только изменения, прошедшие проверки.', 'Работает с исследованиями, наборами данных и пакетами аудита через контракты артефактов и квитанции lineage.', 'Работает на вашем ноутбуке, сервере и в изолированной от сети среде.'],
@@ -79,6 +83,10 @@ export const homeCopy = {
     back: 'Наверх',
   },
   'zh-hans': {
+    ownerCredit: '本站由 Alex Chernysh 一人制作',
+    kindness: '请友善相待。',
+    namesake: '以 Leonard Bernstein 的名字命名。Apache 2.0。',
+    machineFiles: '机器可读文件',
     factsHeading: 'Bernstein 能做什么',
     adapterNames: '可选择的 CLI 适配器名称',
     facts: ['并行运行编码智能体。', '为每个智能体提供独立的 git worktree。', '逐项检查变更的代码规范、类型和测试。', '只合并通过检查的变更。', '通过产物契约和 lineage 凭证处理研究、数据集和审计资料。', '可在自己的笔记本电脑、服务器和隔离网络环境中运行。'],
@@ -102,6 +110,10 @@ export const homeCopy = {
     newsletter: '每月一篇工程笔记。', newsletterLead: '记录发布了什么、出了什么问题、学到了什么。点击一次即可退订。', email: '电子邮箱地址', subscribe: '订阅', thanks: '谢谢', subscribeError: '订阅失败，请重试。', blog: '来自博客', blogLink: '阅读英文笔记', community: '社区', support: 'Bernstein 是由一人维护的测试版软件。', contribute: '贡献代码', sponsor: '赞助项目', yople: '在 Yople 查找工作流', roplu: '用 Roplu 运行智能体', privacy: '隐私政策（英文）', terms: '使用条款（英文）', credits: '致谢与来源（英文）', back: '返回顶部',
   },
   hi: {
+    ownerCredit: 'यह साइट Alex Chernysh ने अकेले बनाई है',
+    kindness: 'कृपया सौहार्द रखें।',
+    namesake: 'नाम Leonard Bernstein के सम्मान में रखा गया है।Apache 2.0।',
+    machineFiles: 'मशीन-पठनीय फ़ाइलें',
     factsHeading: 'Bernstein क्या करता है',
     adapterNames: 'चुनने के लिए CLI अडैप्टर नाम',
     facts: ['कोडिंग एजेंटों को समानांतर चलाता है।', 'हर एजेंट को अपने अलग git worktree में रखता है।', 'हर बदलाव के लिए लिंट, टाइप और टेस्ट जाँचता है।', 'सिर्फ जाँच पास करने वाले बदलाव मर्ज करता है।', 'आर्टिफ़ैक्ट अनुबंध और lineage रसीदों के ज़रिए शोध, डेटासेट और ऑडिट सामग्री पर काम करता है।', 'आपके लैपटॉप, अपने सर्वर और नेटवर्क से अलग वातावरण में चल सकता है।'],
