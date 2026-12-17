@@ -511,6 +511,7 @@ footer {
 .footer-bottom a[rel~="me"] {
   display: inline-block;
   max-inline-size: 100%;
+  padding-inline: 2px;
 }
 .footer-bottom a { color: var(--ink-faint); }
 .footer-bottom a:hover { color: var(--ink); }
