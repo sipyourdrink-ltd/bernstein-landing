@@ -20,6 +20,7 @@
  * Edge-runtime safe: zero `node:` or filesystem imports.
  */
 import { AI_BOTS } from './seo/ai-bots.ts';
+import { hostedDocsA2aEnabled } from './hosted-docs-a2a.ts';
 
 export const MARKDOWN_PATH_HEADER = 'x-markdown-path';
 
@@ -298,6 +299,9 @@ export function buildAiDiscoveryLinkHeader(publicOrigin = CANONICAL_PUBLIC_ORIGI
     `<${origin}/llms.txt>; rel="describedby ai-content"; type="text/plain"`,
     `<${origin}/llms-full.txt>; rel="ai-content-full"; type="text/plain"`,
     `<${origin}/.well-known/mcp/server-card.json>; rel="mcp-server"; type="application/json"`,
+    ...(hostedDocsA2aEnabled()
+      ? [`<${origin}/.well-known/agent-card.json>; rel="agent-card"; type="application/json"`]
+      : []),
   ].join(', ');
 }
 

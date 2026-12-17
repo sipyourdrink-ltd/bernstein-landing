@@ -35,9 +35,16 @@ without scraping HTML.
 The hosted read-only verifier at `https://mcp.bernstein.run/mcp` supports MCP
 `2026-07-28` alongside the retained `2025-11-25`, `2025-06-18`, and `2025-03-26`
 handshakes. The local orchestration tools described in `mcp-server.json` run
-in the operator's Bernstein installation. This website does not host an A2A
-task service: `/.well-known/agent-card.json` returns 404 with a documentation
-pointer, and discovery catalogs do not advertise an A2A execution URL.
+in the operator's Bernstein installation. The production deployment also carries
+a host-supplied docs-QA route at `/api/a2a`: it answers documentation questions
+through A2A 1.0 `SendMessage` and retains legacy `message/send` compatibility.
+It returns messages, does not execute orchestration tasks, and does not offer
+streaming or push notifications. Its A2A card, catalogs, and discovery links
+appear only with `BERNSTEIN_DOCS_A2A_ENABLED=1` and a configured retrieval service.
+Set that flag only on a deployment that includes the corresponding host-supplied
+route and its A2A 1.0 adapter. A plain checkout leaves it unset and returns 404
+at `/.well-known/agent-card.json`. Deployment must preserve the existing host
+overlay; the public Git tree alone is not a complete production source bundle.
 Both `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json` serve the
 same SEP-2127 remote MCP Server Card. The local tool reference at
 `/mcp-server.json` is separate from that remote discovery contract.

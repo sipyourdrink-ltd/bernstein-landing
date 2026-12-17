@@ -22,7 +22,7 @@
 /* Relative import so the route can be exercised under
    `node --test --experimental-strip-types`. */
 import {
-  DISCOVERY_DOCUMENTS,
+  servedDiscoveryDocuments,
   servedEndpoints,
   SITE_URL,
   absolute,
@@ -31,6 +31,7 @@ import {
 } from '../../../lib/machine-surfaces.ts';
 
 export const RFC9727_PROFILE = 'https://www.rfc-editor.org/info/rfc9727';
+export const dynamic = 'force-dynamic';
 export const LINKSET_CONTENT_TYPE = `application/linkset+json; profile="${RFC9727_PROFILE}"`;
 
 /** One link object inside a linkset member (RFC 9264 section 4.2). */
@@ -53,7 +54,7 @@ function link(doc: DiscoveryDocument): LinksetLink {
 
 /** Documents from the shared list, grouped by their relation. */
 function docsByRelation(paths: readonly string[]): Partial<Record<ServiceRelation, LinksetLink[]>> {
-  const wanted = DISCOVERY_DOCUMENTS.filter((d) => paths.includes(d.path));
+  const wanted = servedDiscoveryDocuments().filter((d) => paths.includes(d.path));
   const out: Partial<Record<ServiceRelation, LinksetLink[]>> = {};
   for (const doc of wanted) {
     (out[doc.rel] ??= []).push(link(doc));
@@ -79,7 +80,9 @@ function buildLinkset(): LinksetMember[] {
     const paths =
       endpoint.path === '/api/csp-report'
         ? [...PER_ENDPOINT_DOCS, '/openapi.yaml']
-        : PER_ENDPOINT_DOCS;
+        : endpoint.path === '/api/a2a'
+          ? [...PER_ENDPOINT_DOCS, '/.well-known/agent-card.json']
+          : PER_ENDPOINT_DOCS;
     members.push({ anchor: absolute(endpoint.path), ...docsByRelation(paths) });
   }
 
@@ -91,7 +94,7 @@ function buildLinkset(): LinksetMember[] {
      invent an anchor for an API that is not reachable from here, the
      site root carries those documents and each title says what the
      document is actually about. */
-  const rootPaths = DISCOVERY_DOCUMENTS.map((d) => d.path);
+  const rootPaths = servedDiscoveryDocuments().map((d) => d.path);
   members.push({
     anchor: `${SITE_URL}/`,
     ...docsByRelation(rootPaths),

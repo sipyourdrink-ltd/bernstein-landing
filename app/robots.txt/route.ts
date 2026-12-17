@@ -3,7 +3,9 @@
    not resolve the tsconfig path alias. Next resolves it either way.
    Same pattern as app/api/blog/summary/route.ts. */
 import { AI_BOTS } from '../../lib/seo/ai-bots.ts';
-import { DISCOVERY_DOCUMENTS, SITE_URL } from '../../lib/machine-surfaces.ts';
+import { servedDiscoveryDocuments, SITE_URL } from '../../lib/machine-surfaces.ts';
+
+export const dynamic = 'force-dynamic';
 
 /**
  * The plaintext discovery listing at the top of the file.
@@ -20,7 +22,7 @@ import { DISCOVERY_DOCUMENTS, SITE_URL } from '../../lib/machine-surfaces.ts';
 function discoveryComment(): string[] {
   const entries: Array<[string, string]> = [
     ['API catalog', '/.well-known/api-catalog'],
-    ...DISCOVERY_DOCUMENTS.map((doc): [string, string] => [doc.label, doc.path]),
+    ...servedDiscoveryDocuments().map((doc): [string, string] => [doc.label, doc.path]),
   ];
   const width = Math.max(...entries.map(([label]) => label.length)) + 1;
   return entries.map(([label, path]) => `#   ${`${label}:`.padEnd(width + 1)} ${SITE_URL}${path}`);
