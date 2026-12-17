@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * BetaNotice — slim dismissible status strip directly under the hero.
+ * BetaNotice — dismissible workflow and infrastructure links under Ask.
  *
  * Mount contract:
  *   - Server-rendered in flow, visible by default, so it is present at
@@ -20,14 +20,13 @@
  */
 
 import { useEffect, useState } from 'react';
+import ecosystem from '@/data/ecosystem.json';
 import { SydIcon } from '@/components/icons/SydIcon';
 import {
   BETA_NOTICE_COPY,
   BETA_NOTICE_DISMISS_KEY,
   BETA_NOTICE_HIDE_SCRIPT,
   BETA_NOTICE_ID,
-  CONTRIBUTING_URL,
-  SPONSORS_PATH,
   isBetaNoticeDismissed,
 } from './beta-notice-data';
 
@@ -64,24 +63,22 @@ export function BetaNotice() {
         id={BETA_NOTICE_ID}
         className="beta-notice"
         role="note"
-        aria-label="beta status"
+        aria-label="Workflow and infrastructure"
       >
         <p className="beta-notice__text">
           {BETA_NOTICE_COPY.lead}
           <a
             className="beta-notice__link"
-            href={CONTRIBUTING_URL}
-            rel="noopener noreferrer"
-            target="_blank"
+            href={ecosystem.find(item => item.id === 'yople')!.href}
           >
-            {BETA_NOTICE_COPY.codeLabel}
+            {BETA_NOTICE_COPY.workflowLabel}
           </a>
           {BETA_NOTICE_COPY.mid}
           <a
             className="beta-notice__link"
-            href={SPONSORS_PATH}
+            href={ecosystem.find(item => item.id === 'roplu')!.href}
           >
-            {BETA_NOTICE_COPY.sponsorLabel}
+            {BETA_NOTICE_COPY.infrastructureLabel}
           </a>
           {BETA_NOTICE_COPY.tail}
         </p>

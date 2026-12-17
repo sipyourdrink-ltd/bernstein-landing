@@ -437,6 +437,13 @@ footer {
   transition: color var(--dur-2) ease-out;
 }
 .footer-col a:hover { color: var(--ink); }
+.footer-support {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+.footer-support a { display: inline; text-decoration: underline; }
+.footer-ecosystem a { min-height: 44px; align-content: center; }
 
 .footer-files {
   display: flex;

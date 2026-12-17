@@ -13,7 +13,7 @@ import styles from './built-with.module.css';
 
 const title = 'Ecosystem';
 const description =
-  'See how Bernstein helped refactor its own code and build early versions of Hireex. Try Patefona’s scheduling example or browse the add-on catalog.';
+  'See how Bernstein helped develop Bernstein and Hireex. Explore a backup recovery drill with Yople and Roplu, Patefona’s scheduling example and the add-on catalog.';
 const url = `${SITE_URL}/built-with`;
 const image = `/api/og?title=${encodeURIComponent(title)}`;
 
@@ -126,22 +126,52 @@ const categories = [
     id: 'works-with',
     name: 'Works with',
     entries: (
-      <Entry
-        id="patefona"
-        number="03"
-        name="Patefona"
-        href="https://patefona.com/"
-        icon="/built-with/patefona.svg"
-        source="https://github.com/sipyourdrink-ltd/patefona/blob/bc2c7da9ffa477c307508209b9b9596e00a14178/README.md#companion-manifests-for-bernstein-broadcast"
-        label="Try the example"
-      >
-        Use Patefona’s companion manifests with <code>bernstein-broadcast</code> to compile and
-        verify a deterministic radio schedule. The separate{' '}
-        <a href={`${addonsSource}/plugins/broadcast/README.md#command-line`}>
-          <code>attest</code> and <code>verify-receipt</code> commands
-        </a>{' '}
-        sign and check a day’s receipt. The live station uses its own scheduler.
-      </Entry>
+      <>
+        <Entry
+          id="yople"
+          number="03"
+          name="Yople"
+          href="https://yople.org/"
+          icon="/built-with/yople.svg"
+          source="https://yople.org/workflows/disaster-recovery-drill"
+          label="Open the workflow"
+        >
+          Start with a workflow from Yople. In a backup recovery drill, Bernstein coordinated
+          five stages using Yople’s workflow as a guide.
+        </Entry>
+        <Entry
+          id="roplu"
+          number="04"
+          name="Roplu"
+          href="https://www.roplu.com/"
+          icon="/built-with/roplu.svg"
+          source="https://www.roplu.com/cloud-drill/"
+          label="Read the case study"
+        >
+          Run agents on infrastructure you control. In the same drill, Roplu created temporary
+          VMs on AWS, Google Cloud and Oracle Cloud and verified that each was removed.
+        </Entry>
+        <p className={styles.drill}>
+          Which backup would you trust? <a href="https://demo.roplu.com/#cloud-drill">Replay the drill</a>{' '}
+          in your browser. No cloud account required. The case describes one experiment with Bernstein 4.0.0.
+        </p>
+        <Entry
+          id="patefona"
+          number="05"
+          name="Patefona"
+          href="https://patefona.com/"
+          icon="/built-with/patefona.svg"
+          source="https://github.com/sipyourdrink-ltd/patefona/blob/bc2c7da9ffa477c307508209b9b9596e00a14178/README.md#companion-manifests-for-bernstein-broadcast"
+          label="Try the example"
+        >
+          Use Patefona’s companion manifests with <code>bernstein-broadcast</code> to compile and
+          verify a deterministic radio schedule. The separate{' '}
+          <a href={`${addonsSource}/plugins/broadcast/README.md#command-line`}>
+            <code>attest</code> and <code>verify-receipt</code> commands
+          </a>{' '}
+          sign and check a day’s receipt. The live station uses its own scheduler.
+        </Entry>
+      </>
     ),
   },
   {
@@ -150,7 +180,7 @@ const categories = [
     entries: (
       <Entry
         id="bernstein-addons"
-        number="04"
+        number="06"
         name="bernstein-addons"
         href={addons}
         source={`${addonsSource}/README.md#bernstein-addons`}
@@ -166,18 +196,11 @@ const categories = [
     id: 'org-kit',
     name: 'From the Bernstein Org Kit',
     entries: (
-      <Entry
-        id="yople"
-        number="05"
-        name="Yople"
-        href="https://yople.org"
-        icon={<SydIcon name="books" size={32} />}
-        source="https://yople.org/attribution"
-        label="License and credits"
-      >
+      <p className={styles.drill}>
         Yople is an open library of workflows for people and AI agents.
-        It adapts the Bernstein Org Kit workflow collection for independent use.
-      </Entry>
+        It adapts the Bernstein Org Kit workflow collection for independent use.{' '}
+        <a href="https://yople.org/attribution">License and credits</a>.
+      </p>
     ),
   },
 ];
@@ -191,8 +214,9 @@ export default function EcosystemPage() {
           <p className={styles.label}>From the studio</p>
           <h1>{title}</h1>
           <p className={styles.lede}>
-            See how <a href="https://sipyourdrink.ltd/">Sip Your Drink</a> built software with
-            Bernstein. Try a radio scheduling example or browse the add-ons.
+            See how <a href="https://sipyourdrink.ltd/">Sip Your Drink</a> developed software with
+            Bernstein. Start with a Yople workflow, run agents with Roplu, try Patefona’s radio
+            scheduling example or browse the add-ons.
           </p>
           <nav className={styles.jumps} aria-label="Ecosystem sections">
             {categories.map(({ id, name }) => (

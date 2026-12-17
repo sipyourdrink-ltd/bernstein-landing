@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "data/ecosystem.json": {
+      "source": "sipyourdrink-ltd/design",
+      "ref": "24b2f73e120b9433be199fda70940d333efebe36",
+      "upstream": "v1/blocks/ecosystem.json",
+      "sha256": "e61adc597772cacefb2b0f511a709feb22db94171e787526636f853dd998a11a"
+    },
+    "public/built-with/roplu.svg": {
+      "source": "sipyourdrink-ltd/design",
+      "ref": "24b2f73e120b9433be199fda70940d333efebe36",
+      "upstream": "v1/marks/roplu/mark.svg",
+      "sha256": "87b0f5f943a22073bb3ec2e4a3cd0a28c8ef9a1f4c4d9787c68f1b794064ad51"
+    },
+    "public/built-with/yople.svg": {
+      "source": "sipyourdrink-ltd/yople",
+      "ref": "e273bd04b671e022e79ecf4f840ec6eb862d0b87",
+      "upstream": "static/favicon.svg",
+      "sha256": "7008e1bf479e6ce14ba0a6f5aee4fa9a1da3030def21010c1b5f58b520795f81"
+    }
+  }
+}

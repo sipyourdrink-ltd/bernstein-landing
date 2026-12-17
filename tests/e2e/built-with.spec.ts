@@ -3,6 +3,59 @@ import { expect, test } from '@playwright/test';
 const canonical = 'https://bernstein.run/built-with';
 const sections = ['Built with', 'Works with', 'Plugins & add-ons', 'From the Bernstein Org Kit'];
 
+test('Works with includes the workflow and infrastructure entries', async ({ page }) => {
+  await page.goto('/built-with');
+  await expect(page.locator('#yople,#roplu')).toHaveCount(2);
+});
+
+for (const width of [320, 375, 768, 1280]) {
+  test(`ecosystem footer wraps at ${width}px and retains ordinary sibling links`, async ({ page }) => {
+    await page.route('https://**/*', route => route.abort());
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/built-with');
+    const footer = page.getByRole('contentinfo');
+    const links = footer.getByRole('navigation', { name: 'Ecosystem', exact: true }).getByRole('link');
+    await expect(links).toHaveText(['Find workflows in Yople', 'Run agents with Roplu']);
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual([
+      'https://yople.org/', 'https://www.roplu.com/infrastructure/',
+    ]);
+    await links.first().focus();
+    await page.keyboard.press('Tab');
+    await expect(links.last()).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test('dismissal survives reload while Community support stays available', async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
+  await page.goto('/');
+  const notice = page.getByRole('note', { name: 'Workflow and infrastructure' });
+  await expect(notice).toHaveText('need a workflow? browse Yople. need somewhere to run it? explore Roplu.');
+  await expect(notice.getByRole('link', { name: 'browse Yople' })).toHaveAttribute('href', 'https://yople.org/');
+  await expect(notice.getByRole('link', { name: 'explore Roplu' })).toHaveAttribute('href', 'https://www.roplu.com/infrastructure/');
+  await notice.getByRole('button', { name: 'dismiss beta notice' }).press('Enter');
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#beta-notice')).toBeHidden();
+  const community = page.getByRole('navigation', { name: 'Community', exact: true });
+  await expect(community).toContainText('Bernstein is beta software maintained by one person.');
+  await expect(community.getByRole('link', { name: 'Contribute code' })).toHaveAttribute('href', 'https://github.com/sipyourdrink-ltd/bernstein/blob/main/CONTRIBUTING.md');
+  await expect(community.getByRole('link', { name: 'sponsor the project', exact: true })).toHaveAttribute('href', 'https://bernstein.run/sponsors');
+});
+
+test('blocked storage still permits an in-page dismissal', async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage blocked'); } });
+  });
+  await page.goto('/');
+  const notice = page.locator('#beta-notice');
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'dismiss beta notice' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Contribute code', exact: true })).toBeVisible();
+});
+
 for (const width of [609, 769, 929]) {
   test(`keyboard focus keeps enlarged menu labels visible at ${width}px`, async ({ browser, baseURL }) => {
     const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width, height: 800 } });
@@ -49,7 +102,7 @@ test('the existing URL serves Ecosystem directly with matching metadata', async 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
   const description = await page.locator('meta[name="description"]').getAttribute('content') ?? '';
-  for (const topic of ['Bernstein', 'Hireex', 'Patefona', 'add-on']) expect(description).toContain(topic);
+  for (const topic of ['Bernstein', 'Hireex', 'Yople', 'Roplu', 'Patefona', 'add-on']) expect(description).toContain(topic);
   for (const [attribute, prefix] of [['property', 'og'], ['name', 'twitter']]) {
     const meta = (field: string) => page.locator(`meta[${attribute}="${prefix}:${field}"]`);
     await expect(meta('title')).toHaveAttribute('content', 'Ecosystem');
@@ -72,19 +125,19 @@ test('the footer leads to development credits, companion examples and add-ons', 
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(['Ecosystem']);
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(sections);
-  await expect(main.getByRole('article')).toHaveCount(5);
+  await expect(main.getByRole('article')).toHaveCount(6);
   const cards = (name: string) => main.getByRole('region', { name, exact: true }).getByRole('heading', { level: 3 });
   await expect(cards('Built with')).toHaveText(['Bernstein itself.', 'Hireex']);
-  await expect(cards('Works with')).toHaveText(['Patefona']);
+  await expect(cards('Works with')).toHaveText(['Yople', 'Roplu', 'Patefona']);
   await expect(cards('Plugins & add-ons')).toHaveText(['bernstein-addons']);
-  await expect(cards('From the Bernstein Org Kit')).toHaveText(['Yople']);
+  await expect(cards('From the Bernstein Org Kit')).toHaveCount(0);
   const yople = main.getByRole('article', { name: 'Yople', exact: true });
   await expect(yople.locator('p')).toHaveText(
-    'Yople is an open library of workflows for people and AI agents. ' +
-    'It adapts the Bernstein Org Kit workflow collection for independent use.',
+    'Start with a workflow from Yople. In a backup recovery drill, Bernstein coordinated ' +
+    'five stages using Yople’s workflow as a guide.',
   );
-  await expect(yople.getByRole('link', { name: 'Yople', exact: true })).toHaveAttribute('href', 'https://yople.org');
-  await expect(yople.getByRole('link', { name: 'License and credits' })).toHaveAttribute('href', 'https://yople.org/attribution');
+  await expect(yople.getByRole('link', { name: 'Yople', exact: true })).toHaveAttribute('href', 'https://yople.org/');
+  await expect(main.getByRole('link', { name: 'License and credits' })).toHaveAttribute('href', 'https://yople.org/attribution');
 
   const github = 'https://github.com/sipyourdrink-ltd';
   const addons = `${github}/bernstein-addons/blob/ef64926c70498092e9911cbaa079976c16c4e35d`;
@@ -98,9 +151,15 @@ test('the footer leads to development credits, companion examples and add-ons', 
     ['bernstein-addons', `${github}/bernstein-addons`],
     ['Browse the packages', `${addons}/README.md#bernstein-addons`],
     ['Install Bernstein', '/#quick-install'],
+    ['Open the workflow', 'https://yople.org/workflows/disaster-recovery-drill'],
+    ['Roplu', 'https://www.roplu.com/'],
+    ['Read the case study', 'https://www.roplu.com/cloud-drill/'],
+    ['Replay the drill', 'https://demo.roplu.com/#cloud-drill'],
   ]) {
     await expect(main.getByRole('link', { name, exact: true })).toHaveAttribute('href', target);
   }
+  await expect(main.locator('#works-with').locator('..')).toContainText('Bernstein 4.0.0');
+  await expect(main.locator('article > span[aria-hidden]')).toHaveText(['02', '03', '04', '05', '06']);
   await expect(main.locator('#hireex')).toContainText('optional for development');
   await expect(main.locator('#patefona')).toContainText('The live station uses its own scheduler.');
   await expect(main.locator('#bernstein-addons')).toContainText('its own version and installation requirements');
