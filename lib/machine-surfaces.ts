@@ -37,6 +37,8 @@
  * a different consent model. Do not "reconcile" one to the other.
  */
 
+import { hostedDocsA2aEnabled } from './hosted-docs-a2a.ts';
+
 export const SITE_URL = 'https://bernstein.run';
 
 /** RFC 8631 link relations, the three RFC 9727 puts to work. */
@@ -114,7 +116,7 @@ export const DISCOVERY_DOCUMENTS: readonly DiscoveryDocument[] = [
     rel: 'service-desc',
     type: 'application/json',
     title:
-      'SEP-1649 MCP Server Card advertising the anonymous remote Streamable HTTP verifier and local stdio server.',
+      'SEP-2127 MCP Server Card advertising the anonymous remote Streamable HTTP verifier.',
   },
   {
     path: '/.well-known/agent-skills/index.json',
@@ -200,7 +202,7 @@ export const DISCOVERY_DOCUMENTS: readonly DiscoveryDocument[] = [
     rel: 'service-meta',
     type: 'application/json',
     title:
-      'MCP server card. The server is the locally-installed Bernstein package over stdio, not a remote endpoint on this origin.',
+      'Compatibility URI for the SEP-2127 card of the remote read-only MCP verifier.',
   },
   {
     path: '/agents.json',
@@ -346,7 +348,30 @@ export const HOST_SERVICES_PRESENT = Boolean(
  * this host will answer with 404 or a permanent 503.
  */
 export function servedEndpoints(): readonly MachineEndpoint[] {
-  return MACHINE_ENDPOINTS.filter((e) => !e.hostSupplied || HOST_SERVICES_PRESENT);
+  const endpoints = MACHINE_ENDPOINTS.filter((e) => !e.hostSupplied || HOST_SERVICES_PRESENT);
+  if (hostedDocsA2aEnabled()) endpoints.push({
+    path: '/api/a2a',
+    method: 'POST',
+    name: 'docs-ask-a2a',
+    description: 'Ask the hosted Bernstein docs assistant through A2A 1.0 JSON-RPC. Returns a cited message without creating orchestration tasks.',
+    input: 'application/json: SendMessage with text parts and A2A-Version: 1.0. Legacy message/send remains supported.',
+    output: 'application/json: SendMessageResponse containing a message. Streaming and push notifications are not supported.',
+    agentCapability: true,
+    hostSupplied: true,
+  });
+  return endpoints;
+}
+
+/** Discovery for the optional host-supplied docs assistant follows its flag. */
+export function servedDiscoveryDocuments(): readonly DiscoveryDocument[] {
+  if (!hostedDocsA2aEnabled()) return DISCOVERY_DOCUMENTS;
+  return [...DISCOVERY_DOCUMENTS, {
+    path: '/.well-known/agent-card.json',
+    label: 'A2A docs assistant',
+    rel: 'service-desc',
+    type: 'application/json',
+    title: 'A2A 1.0 AgentCard for the hosted Bernstein documentation assistant.',
+  }];
 }
 
 /** The endpoints a caller can usefully invoke. */
@@ -360,7 +385,7 @@ export function agentCapabilities(): readonly MachineEndpoint[] {
  */
 export function allDeclaredPaths(): string[] {
   return [
-    ...DISCOVERY_DOCUMENTS.map((d) => d.path),
+    ...servedDiscoveryDocuments().map((d) => d.path),
     ...servedEndpoints().map((e) => e.path),
   ];
 }

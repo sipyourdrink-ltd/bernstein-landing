@@ -25,6 +25,8 @@
    `node --test --experimental-strip-types`. */
 import { absolute, agentCapabilities } from '../../../lib/machine-surfaces.ts';
 
+export const dynamic = 'force-dynamic';
+
 export function GET(): Response {
   const body = {
     skills: agentCapabilities().map((endpoint) => ({
