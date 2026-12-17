@@ -90,12 +90,6 @@ test('every static discovery surface synced by scripts/sync-version.mjs carries 
   assert.match(version, /^\d+\.\d+\.\d+$/);
 
   const jsonSurfaces: Array<{ file: string; get: (d: unknown) => unknown }> = [
-    { file: 'public/.well-known/agent-card.json', get: (d) => (d as any).version },
-    { file: 'public/.well-known/agent-card.json', get: (d) => (d as any).agentVersion },
-    {
-      file: 'public/.well-known/mcp/server-card.json',
-      get: (d) => (d as any).serverInfo.version,
-    },
     {
       file: 'public/structured-data.json',
       get: (d) =>

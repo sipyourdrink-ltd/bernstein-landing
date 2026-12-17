@@ -2,8 +2,8 @@
  * /.well-known/ai-catalog.json - SEP-2127 AI capability catalog.
  *
  * Indexes the MCP Server Cards published by `bernstein.run` so MCP registries
- * and agentic clients can discover both the SEP-1649 v1 card (`/.well-known/mcp.json`)
- * and the tool-level card (`/.well-known/mcp/server-card.json`) pre-connection.
+ * and agentic clients can discover both the SEP-2127 card (`/.well-known/mcp.json`)
+ * and its compatibility URL (`/.well-known/mcp/server-card.json`) pre-connection.
  */
 const AI_CATALOG = {
   specVersion: '1.0',

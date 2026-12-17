@@ -56,10 +56,9 @@ bernstein replay <run-id> --verify                          # recompute journal 
 - **Remote read-only MCP server (Streamable HTTP, anonymous)**: \`claude mcp add --transport http bernstein https://mcp.bernstein.run/mcp\` - exposes \`verify_receipt\`, \`explain_receipt\`, \`verify_chain\`, \`list_presets\`, \`get_preset\`, \`list_adapters\`. Browser receipt verifier: https://mcp.bernstein.run/verify
 - **Local orchestration MCP server (stdio or HTTP)**: \`bernstein mcp [--mcp-tier core|standard|all]\` - full tool schemas at https://bernstein.run/mcp-server.json
 - **Pre-connection discovery cards**:
-  - SEP-1649 MCP Server Card: https://bernstein.run/.well-known/mcp.json
+  - SEP-2127 MCP Server Card: https://bernstein.run/.well-known/mcp.json
   - SEP-2127 AI Catalog: https://bernstein.run/.well-known/ai-catalog.json
   - RFC 9727 API Catalog: https://bernstein.run/.well-known/api-catalog
-  - A2A Agent Card: https://bernstein.run/.well-known/agent-card.json
   - Host Callable Skills: https://bernstein.run/.well-known/skills.json
   - Agent Skills v0.2.0 SHA-256 Index: https://bernstein.run/.well-known/agent-skills/index.json
   - Authentication Policy (none required): https://bernstein.run/auth.md

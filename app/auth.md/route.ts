@@ -84,10 +84,9 @@ all permitted - see the \`Content-Signal\` line in \`/robots.txt\`.
 server runs on the machine where an operator installed Bernstein; its
 \`servers\` entry is the URL template \`http://{host}:{port}\`, loopback
 by default. There is no hosted instance, so no token for it can exist
-here. Access control on that server is whatever the operator's own host
-and network provide: the document declares no security schemes, and the
-A2A agent card at \`/.well-known/agent-card.json\` declares
-\`"authentication": { "schemes": [] }\` for the same reason.
+here. Access control on that server is configured by its operator. This website
+does not host an A2A task service; \`/.well-known/agent-card.json\` returns
+404 instead of advertising an unavailable execution endpoint.
 
 The one path in that document served by this domain is
 \`POST /api/csp-report\`, which carries its own \`servers\` entry.

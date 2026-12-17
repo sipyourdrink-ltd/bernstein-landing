@@ -24,7 +24,6 @@ Allow: /.well-known/ai-catalog.json
 Allow: /.well-known/mcp.json
 Allow: /.well-known/skills.json
 Allow: /.well-known/agent-skills/index.json
-Allow: /.well-known/agent-card.json
 Allow: /.well-known/mcp/server-card.json
 Allow: /.well-known/http-message-signatures-directory
 Allow: /spec/agent-failure-taxonomy/v0.1.json

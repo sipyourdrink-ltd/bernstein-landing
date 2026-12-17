@@ -289,7 +289,7 @@ export function isAiBotUserAgent(userAgent: string): boolean {
 /**
  * RFC 8288 Link header advertising the RFC 9727 API catalog, llms.txt
  * (`rel="describedby ai-content"` per RFC 8288 §3.3), llms-full.txt,
- * and A2A / MCP capability cards on the canonical public origin.
+ * and MCP discovery metadata on the canonical public origin.
  */
 export function buildAiDiscoveryLinkHeader(publicOrigin = CANONICAL_PUBLIC_ORIGIN): string {
   const origin = resolvePublicOrigin(publicOrigin);
@@ -297,7 +297,6 @@ export function buildAiDiscoveryLinkHeader(publicOrigin = CANONICAL_PUBLIC_ORIGI
     `<${origin}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`,
     `<${origin}/llms.txt>; rel="describedby ai-content"; type="text/plain"`,
     `<${origin}/llms-full.txt>; rel="ai-content-full"; type="text/plain"`,
-    `<${origin}/.well-known/agent-card.json>; rel="agent-card"; type="application/json"`,
     `<${origin}/.well-known/mcp/server-card.json>; rel="mcp-server"; type="application/json"`,
   ].join(', ');
 }

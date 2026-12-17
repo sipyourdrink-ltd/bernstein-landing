@@ -117,7 +117,6 @@ test('/robots.txt still advertises the sitemap and the discovery surfaces', asyn
     'Sitemap: https://bernstein.run/sitemap.xml',
     'https://bernstein.run/llms.txt',
     'https://bernstein.run/openapi.yaml',
-    'https://bernstein.run/.well-known/agent-card.json',
   ]) {
     assert.ok(body.includes(expected), `robots.txt must keep advertising ${expected}`);
   }
