@@ -9,7 +9,7 @@
     "build:counts": "node scripts/sync-adapter-count.mjs",
     "build:version": "node scripts/sync-version.mjs",
     "build:prices": "node scripts/fetch-model-prices.mjs",
-    "prebuild": "node scripts/check-ecosystem.mjs && node scripts/sync-seo.mjs --check && node scripts/prebuild.mjs",
+    "prebuild": "node scripts/check-home-locale-assets.mjs && node scripts/check-ecosystem.mjs && node scripts/sync-seo.mjs --check && node scripts/prebuild.mjs",
     "build": "node scripts/patch-next-semver.mjs && next build",
     "postbuild": "node scripts/patch-next-semver.mjs --verify-standalone && (node scripts/submit-indexnow.mjs || true)",
     "postbuild:indexnow": "node scripts/submit-indexnow.mjs",

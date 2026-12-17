@@ -1,0 +1,100 @@
+(() => {
+  const body = document.body;
+  const status = document.querySelector('[data-copy-status]');
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const code = document.getElementById(button.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = body.dataset.copiedLabel;
+      } catch {
+        code.focus();
+        getSelection()?.selectAllChildren(code);
+        status.textContent = body.dataset.copyError;
+      }
+    });
+  }
+
+  const notice = document.getElementById('beta-notice');
+  const dismiss = document.querySelector('[data-dismiss-notice]');
+  if (dismiss && notice) {
+    dismiss.hidden = false;
+    dismiss.addEventListener('click', () => {
+      try { localStorage.setItem('beta-notice:dismissed', '1'); } catch { /* Keep an in-page dismissal. */ }
+      notice.hidden = true;
+    });
+  }
+
+  const dialog = document.querySelector('[data-gallery-dialog]');
+  const shots = [...document.querySelectorAll('[data-gallery-shot]')];
+  let index = 0;
+  let opener;
+  let touchStart;
+  function show(step) {
+    index = (index + step + shots.length) % shots.length;
+    const shot = shots[index];
+    const image = shot.querySelector('img');
+    const preview = dialog.querySelector('[data-dialog-image]');
+    preview.src = (image.currentSrc || image.src).replace('-1440.webp', '-2880.webp');
+    preview.alt = image.alt;
+    dialog.querySelector('[data-dialog-caption]').textContent = shot.querySelector('figcaption').textContent;
+  }
+  if (dialog && typeof dialog.showModal === 'function') {
+    for (const link of document.querySelectorAll('[data-open-shot]')) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        opener = link;
+        opener.focus({ preventScroll: true });
+        index = Number(link.dataset.openShot);
+        show(0);
+        dialog.showModal();
+        dialog.querySelector('[data-gallery-close]').focus();
+      });
+    }
+    dialog.querySelector('[data-gallery-close]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-gallery-previous]').addEventListener('click', () => show(-1));
+    dialog.querySelector('[data-gallery-next]').addEventListener('click', () => show(1));
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    dialog.addEventListener('touchstart', event => { touchStart = event.touches[0]?.clientX; }, { passive: true });
+    dialog.addEventListener('touchend', event => {
+      if (touchStart === undefined || !event.changedTouches[0]) return;
+      const distance = event.changedTouches[0].clientX - touchStart;
+      touchStart = undefined;
+      if (Math.abs(distance) > 50) show(distance < 0 ? 1 : -1);
+    }, { passive: true });
+    dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+  }
+
+  const newsletter = document.querySelector('[data-newsletter]');
+  if (newsletter) {
+    newsletter.hidden = false;
+    newsletter.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = newsletter.querySelector('button');
+      if (button.disabled) return;
+      const output = newsletter.querySelector('[data-newsletter-status]');
+      button.disabled = true;
+      output.textContent = '';
+      try {
+        const response = await fetch('/api/notify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: newsletter.querySelector('input').value }),
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok !== true || !['subscribed', 'already_subscribed'].includes(result.status)) throw new Error('Not confirmed');
+        output.textContent = newsletter.dataset.success;
+        newsletter.querySelector('input').disabled = true;
+      } catch {
+        output.textContent = newsletter.dataset.error;
+        button.disabled = false;
+      }
+    });
+  }
+})();

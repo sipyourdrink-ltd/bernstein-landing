@@ -85,3 +85,9 @@ main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom:
   }
   body:has(> main > .v2-hero) .nav-links a { flex-shrink: 0; }
 }
+
+.home-language-links { display:flex; flex-wrap:wrap; gap:.25rem 1rem; max-width:var(--container-w); margin:0 auto; padding:var(--header-h) var(--space-5) 0; }
+.home-language-links a { min-height:44px; display:inline-flex; align-items:center; color:var(--ink-soft); }
+.home-language-links [aria-current] { font-weight:650; text-decoration:underline; }
+
+.home-language-links + .v2-hero { padding-top:var(--space-5); }

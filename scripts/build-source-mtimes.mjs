@@ -59,6 +59,7 @@ const repoRoot = path.resolve(__dirname, '..');
    corresponding source paths no longer need an mtime here. */
 const TRACKED_PATHS = [
   'app/page.tsx',
+  'lib/home-copy.ts',
   'app/cli-quickstart/page.tsx',
   'app/built-with/page.tsx',
   'app/cost/page.tsx',

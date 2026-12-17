@@ -41,6 +41,9 @@
 
 import { SoftwareApplicationJsonLd } from '@/components/seo/SoftwareApplicationJsonLd';
 import { Nav } from '@/components/landing/Nav';
+import type { Metadata, ResolvingMetadata } from 'next';
+import { introAlternates } from '@/lib/intro-locales';
+import { IntroLanguages } from '@/components/landing/IntroLanguages';
 import { HeroV2 } from '@/components/landing/HeroV2';
 import { PipelineRailMini } from '@/components/landing/PipelineRailMini';
 import { FeaturedPosts } from '@/components/landing/FeaturedPosts';
@@ -86,6 +89,16 @@ import '@/styles/ux-home.css';
    client-only, so the staleness window is bounded to copy and
    numeric pills - not interactive surfaces. */
 export const revalidate = 60;
+
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  return {
+    alternates: {
+      types: (await parent).alternates?.types ?? undefined,
+      canonical: introAlternates.en,
+      languages: introAlternates,
+    },
+  };
+}
 
 /* FAQPage JSON-LD removed 2026-05-21. Google restricted FAQPage rich
  * results to government and healthcare authorities in Aug 2023, so the
@@ -218,6 +231,7 @@ export default async function LandingPage() {
       <Nav />
       <ReadingProgress />
       <main id="main">
+        <IntroLanguages />
         <HeroV2
           docsBot={<DocsBot variant="hero" initialQuery="" />}
           adapterCount={adapterCount}
