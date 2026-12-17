@@ -1,7 +1,5 @@
 /* Offline floor for the published Bernstein CLI version advertised by
    the static agent-discovery surfaces in public/:
-     - public/.well-known/agent-card.json      (.version)
-     - public/.well-known/mcp/server-card.json (.serverInfo.version)
      - public/structured-data.json             (.softwareVersion)
      - public/agents.json                      (.info.version)
      - public/.well-known/agents.json          (.info.version)
@@ -25,4 +23,4 @@
    reality.
 
    Keep this file isolated: do not add unrelated exports here. */
-export const BERNSTEIN_VERSION = '4.0.4';
+export const BERNSTEIN_VERSION = '4.1.0';

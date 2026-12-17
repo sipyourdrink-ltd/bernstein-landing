@@ -13,7 +13,7 @@
  *   3. `/llms-ctx.txt` serves compact (< 18 KB) versioned single-pass context
  *      with explicit `https://bernstein.run/*.md` twin URLs for Claude
  *      `web_fetch`'s URL prior-appearance validator.
- *   4. SEP-1649 `/.well-known/mcp.json` and SEP-2127 `/.well-known/ai-catalog.json`
+ *   4. SEP-2127 `/.well-known/mcp.json` and SEP-2127 `/.well-known/ai-catalog.json`
  *      conform to schema, set CORS `*`, avoid loopback URLs, and resolve.
  *   5. `/llms-full.txt`, `/agents.txt`, and `/robots.txt` stay complete,
  *      Crawl-delay free (`robots.txt`), and free of duplicate URLs.
@@ -67,7 +67,6 @@ test('resolvePublicOrigin and RFC 8288 Link header never leak container 0.0.0.0:
     '<https://bernstein.run/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
     '<https://bernstein.run/llms.txt>;',
     '<https://bernstein.run/llms-full.txt>; rel="ai-content-full"; type="text/plain"',
-    '<https://bernstein.run/.well-known/agent-card.json>; rel="agent-card"; type="application/json"',
     '<https://bernstein.run/.well-known/mcp/server-card.json>; rel="mcp-server"; type="application/json"',
   ]) {
     assert.ok(link.includes(expected), `Link header missing ${expected}; got: ${link}`);
@@ -211,7 +210,7 @@ test('/llms-ctx.txt is < 18 KB, carries the CLI version + MCP + taxonomy facts, 
   assert.equal(new Set(urls).size, urls.length, '/llms-ctx.txt must not repeat absolute URLs');
 });
 
-test('SEP-1649 /.well-known/mcp.json and SEP-2127 /.well-known/ai-catalog.json conform to spec with CORS and zero loopback URLs', async () => {
+test('SEP-2127 /.well-known/mcp.json and SEP-2127 /.well-known/ai-catalog.json conform to spec with CORS and zero loopback URLs', async () => {
   const mcpRes = mcpWellKnownGET();
   assert.equal(mcpRes.status, 200);
   assert.match(mcpRes.headers.get('content-type') ?? '', /^application\/json;\s*charset=utf-8$/i);
@@ -223,18 +222,19 @@ test('SEP-1649 /.well-known/mcp.json and SEP-2127 /.well-known/ai-catalog.json c
   const mcp = JSON.parse(mcpText) as Record<string, any>;
   assert.equal(mcp.$schema, 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json');
   assert.equal(mcp.name, 'run.bernstein/bernstein');
-  assert.equal(mcp.title, 'Bernstein MCP Server');
-  assert.equal(mcp.version, BERNSTEIN_VERSION);
+  assert.equal(mcp.title, 'Bernstein Receipt Verifier');
+  assert.equal(mcp.version, 'v3.19.2');
   assert.ok(typeof mcp.description === 'string' && mcp.description.length > 0 && mcp.description.length <= 100);
   assert.equal(mcp.websiteUrl, 'https://bernstein.run');
   assert.deepEqual(mcp.repository, {
-    url: 'https://github.com/sipyourdrink-ltd/bernstein',
+    url: 'https://github.com/sipyourdrink-ltd/bernstein-mcp',
     source: 'github',
   });
   assert.equal(mcp.remotes?.[0]?.type, 'streamable-http');
   assert.equal(mcp.remotes?.[0]?.url, 'https://mcp.bernstein.run/mcp');
-  assert.deepEqual(mcp.remotes?.[0]?.supportedProtocolVersions, ['2025-06-18', '2025-03-26']);
+  assert.deepEqual(mcp.remotes?.[0]?.supportedProtocolVersions, ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26']);
   assert.equal(mcp._meta?.['run.bernstein/stdio']?.command, 'bernstein');
+  assert.equal(mcp._meta?.['run.bernstein/stdio']?.version, BERNSTEIN_VERSION);
   assert.equal(mcp._meta?.['run.bernstein/stdio']?.fullSpecUrl, 'https://bernstein.run/mcp-server.json');
 
   const catRes = aiCatalogGET();

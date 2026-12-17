@@ -188,13 +188,6 @@ export const DISCOVERY_DOCUMENTS: readonly DiscoveryDocument[] = [
     title: 'Plaintext project descriptor and pointers to machine-readable surfaces on this host.',
   },
   {
-    path: '/.well-known/agent-card.json',
-    label: 'A2A agent card',
-    rel: 'service-meta',
-    type: 'application/json',
-    title: 'A2A agent card for the Bernstein orchestrator.',
-  },
-  {
     path: '/.well-known/ai-catalog.json',
     label: 'AI catalog',
     rel: 'service-meta',

@@ -177,7 +177,6 @@ Cloud artifact sinks, progressive skill packs, and Cloudflare cloud execution ar
 - [npm](https://www.npmjs.com/package/bernstein-orchestrator): Node.js wrapper
 - [Full Technical Reference](${SITE_URL}/llms-full.txt): Comprehensive 600+ line reference for LLMs
 - [OpenAPI Spec](${SITE_URL}/openapi.yaml): REST API specification
-- [Agent Card (A2A)](${SITE_URL}/.well-known/agent-card.json): A2A protocol manifest
 - [MCP Server Card](${SITE_URL}/.well-known/mcp/server-card.json): MCP server discovery card
 - [MCP (remote, read-only)](https://mcp.bernstein.run/mcp): Streamable HTTP endpoint, anonymous - verify run receipts, list presets and adapters
 - [Verify a run receipt](https://mcp.bernstein.run/verify): Run-receipt verifier

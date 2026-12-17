@@ -29,8 +29,18 @@ Bugs and features in *that* belong in
 
 What lives here is the Next.js app that documents it — pages, copy, structured
 data, and the machine-readable surfaces (`/llms.txt`, `/agents.txt`,
-`/.well-known/agent-card.json`) that let a crawler or an agent read the project
+`/.well-known/mcp.json`) that let a crawler or an agent read the project
 without scraping HTML.
+
+The hosted read-only verifier at `https://mcp.bernstein.run/mcp` supports MCP
+`2026-07-28` alongside the retained `2025-11-25`, `2025-06-18`, and `2025-03-26`
+handshakes. The local orchestration tools described in `mcp-server.json` run
+in the operator's Bernstein installation. This website does not host an A2A
+task service: `/.well-known/agent-card.json` returns 404 with a documentation
+pointer, and discovery catalogs do not advertise an A2A execution URL.
+Both `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json` serve the
+same SEP-2127 remote MCP Server Card. The local tool reference at
+`/mcp-server.json` is separate from that remote discovery contract.
 
 ## Why it is public
 

@@ -1,5 +1,5 @@
 /**
- * /.well-known/mcp.json - SEP-1649 / MCP Server Card v1 discovery endpoint.
+ * /.well-known/mcp.json - SEP-2127 / MCP Server Card discovery endpoint.
  *
  * Advertises the live anonymous Streamable HTTP verifier endpoint at
  * `https://mcp.bernstein.run/mcp` under `remotes` and documents the full
@@ -7,28 +7,32 @@
  * bare loopback URLs.
  */
 import { BERNSTEIN_VERSION } from '../../../lib/version.ts';
+import { MCP_WORKER_VERSION } from '../../../lib/mcp-worker-version.ts';
 
 const SERVER_CARD = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
   name: 'run.bernstein/bernstein',
-  title: 'Bernstein MCP Server',
-  version: BERNSTEIN_VERSION,
+  title: 'Bernstein Receipt Verifier',
+  // The Worker's serverInfo pins the bundled verifier/data release. The
+  // independently installed orchestration CLI has its own version below.
+  version: MCP_WORKER_VERSION,
   description:
-    'Open-source AI agent governance, worktree orchestration, and offline receipt verification.',
+    'Read-only verification of Bernstein receipts, audit chains, and trust records.',
   websiteUrl: 'https://bernstein.run',
   repository: {
-    url: 'https://github.com/sipyourdrink-ltd/bernstein',
+    url: 'https://github.com/sipyourdrink-ltd/bernstein-mcp',
     source: 'github',
   },
   remotes: [
     {
       type: 'streamable-http',
       url: 'https://mcp.bernstein.run/mcp',
-      supportedProtocolVersions: ['2025-06-18', '2025-03-26'],
+      supportedProtocolVersions: ['2026-07-28', '2025-11-25', '2025-06-18', '2025-03-26'],
     },
   ],
   _meta: {
     'run.bernstein/stdio': {
+      version: BERNSTEIN_VERSION,
       install: 'pipx install bernstein',
       command: 'bernstein',
       args: ['mcp'],

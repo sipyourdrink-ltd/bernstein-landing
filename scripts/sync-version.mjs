@@ -1,5 +1,5 @@
 /**
- * Sync the published Bernstein version into the four static
+ * Sync the published Bernstein version into the static
  * agent-discovery surfaces in public/.
  *
  * Version resolution order:
@@ -16,8 +16,6 @@
  * constant, so this script runs at build time (wired into the
  * `prebuild` npm step) and rewrites their version fields:
  *
- *   public/.well-known/agent-card.json      -> .version, .agentVersion
- *   public/.well-known/mcp/server-card.json -> .serverInfo.version
  *   public/structured-data.json             -> .softwareVersion
  *   public/openapi.yaml                     -> info.version
  *
@@ -209,32 +207,6 @@ async function main() {
 
   await syncVersionTs(version);
   await writeVersionJson(version);
-
-  /* The card carries the agent version under two keys: `version` is the
-     one it has always shipped, `agentVersion` is the name the A2A card
-     spec uses. Both are written from the same resolved value so the
-     spec-named field cannot drift away from the historical one, and the
-     read guard fails the build if either key is dropped from the file. */
-  await syncJsonField(
-    'public/.well-known/agent-card.json',
-    version,
-    (d) => (typeof d.agentVersion === 'string' ? d.version : undefined),
-    (d, v) => {
-      d.version = v;
-      d.agentVersion = v;
-    },
-    '.version / .agentVersion',
-  );
-
-  await syncJsonField(
-    'public/.well-known/mcp/server-card.json',
-    version,
-    (d) => d.serverInfo?.version,
-    (d, v) => {
-      d.serverInfo.version = v;
-    },
-    '.serverInfo.version',
-  );
 
   /* structured-data.json carried a hand-edited softwareVersion that had
      already drifted two minor releases behind the tag it claimed. It is

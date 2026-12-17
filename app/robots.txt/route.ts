@@ -37,7 +37,7 @@ function discoveryComment(): string[] {
  * it is not a refusal.
  *
  * All three are `yes` here, deliberately. This host exists to be read
- * by machines: it publishes llms.txt, an agent card, an OpenAPI
+ * by machines: it publishes llms.txt, MCP metadata, an OpenAPI
  * document and a skills index precisely so that crawlers, retrieval
  * pipelines and training corpora can consume them. Declaring anything
  * narrower would contradict every other surface on the domain. The
@@ -107,7 +107,7 @@ function buildRobotsTxt(): string {
     '# below declares search=yes, ai-input=yes, ai-train=yes.',
     '#',
     '# This is an opt-IN, and it is deliberate. This host is written to',
-    '# be read by machines - it publishes llms.txt, an agent card, an',
+    '# be read by machines - it publishes llms.txt, MCP metadata, an',
     '# OpenAPI document and a skills index for exactly that purpose - and',
     '# the content is Apache-2.0 project documentation. Searching it,',
     '# grounding an answer on it, and training on it are all permitted.',

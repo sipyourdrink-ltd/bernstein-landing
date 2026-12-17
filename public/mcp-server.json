@@ -1,10 +1,8 @@
 {
-  "$schema": "https://modelcontextprotocol.io/schemas/server/v1.json",
   "schema_version": "0.1",
   "name": "bernstein",
   "display_name": "Bernstein",
-  "version": "4.0.4",
-  "protocol_version": "2025-03-26",
+  "version": "4.1.0",
   "description": "An open-source governance layer for AI agents, exposed as MCP tools. A deterministic Python scheduler with no model in the coordination loop runs agents in parallel, gates what they produce, and records every step, so replaying a plan reproduces the same task graph and can be verified afterwards from the artifacts alone. CLI coding agents work out of the box (Claude Code, Codex, Gemini CLI, Aider, Cursor and others); every task runs in its own git worktree behind lint/type/test gates. Any MCP client can spawn, monitor, approve or stop a run.",
   "summary": "An open-source governance layer for AI agents, exposed as MCP tools. No model in the coordination loop, so replaying a plan reproduces the same task graph and a reviewer checks the record offline.",
   "author": {
@@ -1236,11 +1234,6 @@
     ],
     "aggregator_compatibility": [
       {
-        "aggregator": "modelcontextprotocol/registry",
-        "url": "https://github.com/modelcontextprotocol/registry",
-        "notes": "Top-level fields name/version/description/repository/license/install/transports/tools follow the official MCP server registry schema shape."
-      },
-      {
         "aggregator": "smithery.ai",
         "url": "https://smithery.ai",
         "notes": "display_name, summary, categories, tags, and install map satisfy Smithery's catalog ingestion."
@@ -1271,6 +1264,7 @@
         "bernstein.mcp.server._register_skill_tools",
         "bernstein.mcp.routine_tools.register_scenario_tools"
       ]
-    }
+    },
+    "scope": "Local Bernstein orchestration tool reference. Protocol support is negotiated with the operator-managed running server; this document is not an MCP Server Card."
   }
 }

@@ -133,10 +133,8 @@ const LITERAL_SURFACES: string[] = [
      reads two of these side by side, which is exactly why they are the
      ones that drift. */
   'public/structured-data.json',
-  'public/.well-known/agent-card.json',
   'public/agents.json',
   'public/.well-known/agents.json',
-  'public/.well-known/mcp/server-card.json',
   'public/mcp-server.json',
   'public/openapi.yaml',
 ];

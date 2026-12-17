@@ -113,7 +113,6 @@ export const metadata: Metadata = {
     "format-detection": "telephone=no",
     "ai-content": "https://bernstein.run/llms.txt",
     "ai-content-full": "https://bernstein.run/llms-full.txt",
-    "agent-card": "https://bernstein.run/.well-known/agent-card.json",
     "mcp-server": "https://bernstein.run/.well-known/mcp/server-card.json",
   },
 };
