@@ -1,19 +1,32 @@
 (() => {
-  const body = document.body;
-  const status = document.querySelector('[data-copy-status]');
-  for (const button of document.querySelectorAll('[data-copy]')) {
-    button.hidden = false;
-    button.addEventListener('click', async () => {
-      const code = document.getElementById(button.dataset.copy);
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        status.textContent = body.dataset.copiedLabel;
-      } catch {
-        code.focus();
-        getSelection()?.selectAllChildren(code);
-        status.textContent = body.dataset.copyError;
+  const header = document.querySelector('body > header');
+  function syncHeader() {
+    const scrolled = window.scrollY > 8;
+    header.classList.toggle('nav-top', !scrolled);
+    header.classList.toggle('nav-scrolled', scrolled);
+  }
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
+
+  fetch('/api/stats')
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (!Number.isSafeInteger(data?.stars) || data.stars <= 0) return;
+      for (const node of document.querySelectorAll('[data-stars]')) {
+        node.textContent = data.stars.toLocaleString('en-US');
       }
-    });
+    }).catch(() => { /* Keep the value rendered at build time. */ });
+
+  const questions = document.querySelector('[data-questions]');
+  const input = document.getElementById('home-question');
+  if (questions && input) {
+    questions.hidden = false;
+    for (const button of questions.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        input.value = button.textContent;
+        input.focus();
+      });
+    }
   }
 
   const notice = document.getElementById('beta-notice');

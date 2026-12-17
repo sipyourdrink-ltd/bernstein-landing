@@ -53,7 +53,7 @@ for (const locale of translated) {
     await page.route('https://**/*', route => route.abort());
     await page.route('**/api/notify', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"status":"subscribed"}' }));
     await page.goto(locale.path);
-    await page.getByText('pipx', { exact: true }).click();
+    await page.getByRole('radio', { name: 'pipx', exact: true }).click();
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Blocked'); } } });
     });
@@ -85,5 +85,59 @@ for (const locale of translated) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     expect(new URL(page.url()).searchParams.get('q')).toBe(question);
     expect(new URL(page.url()).hash).toBe('#ask');
+  });
+}
+
+// A translation previously navigated to a narrow, text-only template. Compare
+// rendered geometry after following the real language links, including back
+// to English. Line counts and section heights may vary between scripts.
+for (const width of [375, 768, 1024, 1719]) {
+  test(`language switching preserves the homepage layout at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 980 });
+    await page.route('https://**/*', route => route.abort());
+    await page.route('**/api/stats', route => route.fulfill({ json: { stars: 1234 } }));
+    await page.goto('/');
+    let reference: number[] | undefined;
+    const [english, ...others] = introLanguages;
+    for (const [step, locale] of [english, ...others, english].entries()) {
+      if (step) await page.locator(`.home-language-links [hreflang="${locale.lang}"]`).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
+      await expect(page.locator('.home-language-links [aria-current]')).toHaveText(locale.name);
+      await expect(page.locator('.bernstein-install [role="radio"]:visible')).toHaveCount(5);
+      await expect(page.locator('.v2-mini-stats .v2-ms-n').first()).toHaveText('55');
+      await expect(page.locator('.v2-shots-gallery input[type="radio"]')).toHaveCount(5);
+      await expect(page.locator('.v2-blog-pick')).toHaveCount(3);
+      await expect(page.locator('.v2-term')).toBeVisible();
+      await expect(page.locator('.v2-email-form')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const layout = await page.evaluate(() => {
+        const el = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+        const rect = (selector: string) => el(selector).getBoundingClientRect();
+        const widths = ['.home-language-links', '.v2-hero', '.v2-hero-lede', '.v2-hero-art img',
+          '.bernstein-install', '.v2-hero-ask', '.v2-right-col', '.v2-shots-gallery',
+          '.v2-rail-inner', '.v2-blog-pick', '.v2-evidence', '.v2-faq', '.footer-inner']
+          .map(selector => Math.round(rect(selector).width));
+        const headline = rect('h1');
+        const art = rect('.v2-hero-art img');
+        const nav = el(innerWidth <= 768 ? '.nav-mobile-strip' : '.nav-links');
+        return {
+          widths, contentWidth: document.documentElement.scrollWidth,
+          navOverflow: nav.scrollWidth - nav.clientWidth,
+          lines: Math.round(headline.height / parseFloat(getComputedStyle(el('h1')).lineHeight)),
+          artBeside: art.left >= headline.right - 1,
+          overlaps: rect('.bernstein-install').top < Math.max(headline.bottom, art.bottom) - 1,
+        };
+      });
+      reference ??= layout.widths;
+      expect(layout.contentWidth).toBe(width);
+      expect(layout.navOverflow).toBeLessThanOrEqual(1);
+      expect(layout.artBeside).toBe(width > 720);
+      expect(layout.overlaps).toBe(false);
+      if (width >= 1024) expect(layout.lines).toBe(3);
+      layout.widths.forEach((value, i) => {
+        expect(value).toBeGreaterThan(0);
+        expect(Math.abs(reference![i] - value), `${locale.id} block ${i}${JSON.stringify(layout.widths)}`).toBeLessThanOrEqual(2);
+      });
+    }
   });
 }

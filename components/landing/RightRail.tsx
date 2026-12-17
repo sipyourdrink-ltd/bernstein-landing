@@ -16,6 +16,7 @@
  * the evidence follows the ask block.
  */
 
+import { SELECTABLE_CLI_NAMES } from '../../lib/home-facts';
 import { useEffect, useState } from 'react';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { formatStars } from '@/lib/format-stars';
@@ -188,7 +189,7 @@ export function RightRail({ closedPrs, contributors }: RightRailProps) {
       <div>
         <div className="v2-mini-stats" role="group" aria-label="project stats">
           <div className="v2-ms">
-            <div className="v2-ms-n">55</div>
+            <div className="v2-ms-n">{SELECTABLE_CLI_NAMES}</div>
             <div className="v2-ms-l">selectable CLI agent adapter names</div>
           </div>
           <a
