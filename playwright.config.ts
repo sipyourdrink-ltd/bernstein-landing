@@ -15,7 +15,14 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4321',
     launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH,
+      // Default: Playwright-managed headless shell (`npx playwright install
+      // chromium-headless-shell`). PLAYWRIGHT_CHROMIUM_PATH is only an
+      // explicit override; stable Chrome on macOS code-sign-clones its .app
+      // per launch and leaks the clone when killed, hence the feature flag.
+      ...(process.env.PLAYWRIGHT_CHROMIUM_PATH
+        ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH }
+        : {}),
+      args: ['--disable-features=MacAppCodeSignClone'],
     },
   },
   webServer: {
