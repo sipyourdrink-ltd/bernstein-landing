@@ -19,6 +19,10 @@ for (const width of [320, 390, 1440]) {
     const install = page.locator('#quick-install');
     const agent = install.getByRole('radio', { name: 'Agent prompt' });
     await expect(agent).toBeChecked();
+    const hint = install.locator('[data-hint="setup-prompt"] p');
+    await expect(hint).toBeVisible();
+    await expect(hint).toContainText('We recommend Claude Code for this prompt.');
+    await expect(hint).toContainText('You can also use another coding assistant.');
     await page.evaluate(() => document.fonts.ready);
     const view = install.getByRole('button', { name: 'View prompt' });
     await agent.focus();
@@ -46,6 +50,7 @@ for (const width of [320, 390, 1440]) {
       await expect(radio).toBeFocused();
       await expect(radio).toBeChecked();
       await expect(preview).toBeHidden();
+      await expect(hint).toBeHidden();
       const row = install.locator('#install-body-' + method);
       await expect(row.locator('code')).toHaveText(command);
       await row.getByRole('button').click();
@@ -139,6 +144,19 @@ test('a blocked design script leaves the complete manual guide', async ({ page }
   const guide = page.locator('#quick-install .install-guide');
   await expect(guide.locator('details')).toHaveCount(6);
   await guide.getByText('Agent prompt', { exact: true }).click();
+  await expect(guide.getByText('We recommend Claude Code for this prompt.')).toContainText(
+    'You can also use another coding assistant.',
+  );
   await expect(guide.locator('#setup-prompt')).toBeVisible();
   expect(await guide.locator('#setup-prompt').textContent()).toBe(AGENT_INSTALL_PROMPT);
+});
+
+test('CLI quickstart recommends Claude Code while keeping other clients available', async ({ page }) => {
+  await page.goto('/cli-quickstart');
+  await expect(page.getByText('We recommend Claude Code for a first run.')).toContainText(
+    'You can also use another supported coding assistant.',
+  );
+  await expect(page.getByText('We recommend Claude Code for setup.')).toContainText(
+    'You can also connect another client that supports Streamable HTTP.',
+  );
 });

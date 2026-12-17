@@ -14,6 +14,7 @@ const METHODS = [
 ];
 const INIT = 'bernstein init';
 const DOCKER_NOTE = 'Runs the server inside Docker. The CLI stays in the container. No project folder or port is shared.';
+const AGENT_HINT = 'We recommend Claude Code for this prompt. You can also use another coding assistant. Review its plan before approving any changes.';
 
 /* Keep the site's individual command and init copy targets. A copy of the
    prompt never matches the command analytics allowlist. */
@@ -99,7 +100,7 @@ export const QuickInstall = memo(function QuickInstall() {
           </div>
         </div>
         <div className="quick-row" data-hint="setup-prompt">
-          <p>Paste into your coding agent. Review its plan before approving any changes.</p>
+          <p>{AGENT_HINT}</p>
           <button type="button" className="quick-view" aria-controls="quick-text" aria-expanded="false">
             View prompt
           </button>
@@ -121,6 +122,7 @@ export const QuickInstall = memo(function QuickInstall() {
       <div className="install-guide">
         <details>
           <summary>Agent prompt</summary>
+          <p>{AGENT_HINT}</p>
           <pre id="setup-prompt" dir="ltr" tabIndex={0}>{AGENT_INSTALL_PROMPT}</pre>
         </details>
         {METHODS.map(({ id, command }) => (
