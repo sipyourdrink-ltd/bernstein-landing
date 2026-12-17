@@ -32,8 +32,11 @@ test('Works with starts with Yople and Roplu while preserving existing fragments
   assert.equal([...page.matchAll(/id="yople"/g)].length, 1);
   for (const id of ['bernstein', 'hireex', 'patefona', 'bernstein-addons']) assert.ok(page.includes(`id="${id}"`));
   for (const id of ['built-with', 'works-with', 'plugins', 'org-kit']) assert.ok(page.includes(`id: '${id}'`));
-  assert.ok(page.includes('https://yople.org/workflows/disaster-recovery-drill'));
-  assert.ok(page.includes('https://www.roplu.com/cloud-drill/'));
-  assert.ok(page.includes('https://demo.roplu.com/#cloud-drill'));
+  const targets = new Set([...page.matchAll(/\b(?:href|source)="([^"]+)"/g)].map(match => match[1]));
+  for (const url of [
+    'https://yople.org/workflows/disaster-recovery-drill',
+    'https://www.roplu.com/cloud-drill/',
+    'https://demo.roplu.com/#cloud-drill',
+  ]) assert.ok(targets.has(url), `missing exact destination: ${url}`);
   assert.match(worksWith, /Bernstein 4\.0\.0/);
 });
