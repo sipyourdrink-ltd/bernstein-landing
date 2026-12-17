@@ -57,3 +57,6 @@ data/last-sitemap-snapshot.json
 
 # Retired pages kept on disk for reference; never tracked, never deployed.
 .archive/
+
+# Built from the same sources as the English Next homepage.
+/public/home-layout.css

@@ -53,7 +53,7 @@ for (const locale of translated) {
     await page.route('https://**/*', route => route.abort());
     await page.route('**/api/notify', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"status":"subscribed"}' }));
     await page.goto(locale.path);
-    await page.getByText('pipx', { exact: true }).click();
+    await page.getByRole('radio', { name: 'pipx', exact: true }).click();
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Blocked'); } } });
     });
@@ -85,5 +85,120 @@ for (const locale of translated) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     expect(new URL(page.url()).searchParams.get('q')).toBe(question);
     expect(new URL(page.url()).hash).toBe('#ask');
+  });
+}
+
+// A translation previously navigated to a narrow, text-only template. Compare
+// rendered geometry after following the real language links, including back
+// to English. Line counts and section heights may vary between scripts.
+for (const width of [375, 768, 1024, 1719]) {
+  test(`language switching preserves the homepage layout at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 980 });
+    await page.route('https://**/*', route => route.abort());
+    await page.route('**/api/stats', route => route.fulfill({ json: { stars: 1234 } }));
+    await page.goto('/');
+    let reference: number[] | undefined;
+    const [english, ...others] = introLanguages;
+    for (const [step, locale] of [english, ...others, english].entries()) {
+      if (step) await page.locator(`.home-language-links [hreflang="${locale.lang}"]`).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
+      await expect(page.locator('.home-language-links [aria-current]')).toHaveText(locale.name);
+      await expect(page.locator('.bernstein-install [role="radio"]:visible')).toHaveCount(5);
+      await expect(page.locator('.v2-mini-stats .v2-ms-n').first()).toHaveText('55');
+      await expect(page.locator('.v2-shots-gallery input[type="radio"]')).toHaveCount(5);
+      await expect(page.locator('.v2-blog-pick')).toHaveCount(3);
+      await expect(page.locator('.v2-term')).toBeVisible();
+      await expect(page.locator('.v2-project-details .v2-fact .v2-row')).toHaveCount(7);
+      await expect(page.locator('.v2-fact a[href*="/plugins/org-kit"]')).toHaveCount(1);
+      await expect(page.locator('.v2-rail-loop')).toHaveCount(1);
+      await expect(page.locator('.v2-radio-details audio')).toHaveAttribute('preload', 'none');
+      await expect(page.locator('.v2-radio-details button[aria-pressed]')).toHaveCount(2);
+      await expect(page.locator('.v2-email-form')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const layout = await page.evaluate(() => {
+        const el = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+        const rect = (selector: string) => el(selector).getBoundingClientRect();
+        const widths = ['.home-language-links', '.v2-hero', '.v2-hero-lede', '.v2-hero-art img',
+          '.bernstein-install', '.v2-hero-ask', '.v2-right-col', '.v2-shots-gallery',
+          '.v2-rail-inner', '.v2-blog-pick', '.v2-evidence', '.v2-faq', '.footer-inner']
+          .map(selector => Math.round(rect(selector).width));
+        const headline = rect('h1');
+        const art = rect('.v2-hero-art img');
+        const nav = el(innerWidth <= 768 ? '.nav-mobile-strip' : '.nav-links');
+        return {
+          widths, contentWidth: document.documentElement.scrollWidth,
+          navOverflow: nav.scrollWidth - nav.clientWidth,
+          lines: Math.round(headline.height / parseFloat(getComputedStyle(el('h1')).lineHeight)),
+          artBeside: art.left >= headline.right - 1,
+          overlaps: rect('.bernstein-install').top < Math.max(headline.bottom, art.bottom) - 1,
+        };
+      });
+      reference ??= layout.widths;
+      expect(layout.contentWidth).toBe(width);
+      expect(layout.navOverflow).toBeLessThanOrEqual(1);
+      expect(layout.artBeside).toBe(width > 720);
+      expect(layout.overlaps).toBe(false);
+      if (width >= 1024) expect(layout.lines).toBe(3);
+      layout.widths.forEach((value, i) => {
+        expect(value).toBeGreaterThan(0);
+        expect(Math.abs(reference![i] - value), `${locale.id} block ${i}${JSON.stringify(layout.widths)}`).toBeLessThanOrEqual(2);
+      });
+    }
+  });
+}
+
+for (const locale of translated) {
+  test(`${locale.lang} retains the radio and opt-in running illustration`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const requests: string[] = [];
+    await page.route('https://**/*', route => {
+      if (route.request().url().startsWith('https://patefona.com/')) requests.push(route.request().url());
+      return route.abort();
+    });
+    await page.route('**/api/radio-status', route => route.fulfill({ json: { title: 'Studio recording' } }));
+    await page.addInitScript(() => {
+      // Test source selection, metadata and cleanup without playing a stream.
+      HTMLMediaElement.prototype.play = async function () {
+        if (this.hasAttribute('src')) sessionStorage.setItem('radio-test', this.src);
+      };
+      HTMLMediaElement.prototype.pause = function () {
+        if (this.hasAttribute('src')) sessionStorage.setItem('radio-test', 'stopped');
+      };
+    });
+    await page.goto(locale.path);
+    const radio = page.locator('.v2-radio-details');
+    await radio.locator('summary').click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+    await radio.getByRole('button', { name: 'Clean' }).click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+    expect(requests).toEqual([]);
+    await radio.locator('[data-play]').click();
+    await expect(radio.locator('audio')).toHaveAttribute('src', /^https:\/\/patefona\.com\/radio-world\.mp3\?/);
+    await expect(radio.locator('output')).toHaveText('Studio recording');
+    await radio.getByRole('button', { name: 'Valve' }).click();
+    await expect(radio.locator('audio')).toHaveAttribute('src', /radio-world-warm\.mp3\?/);
+    await radio.locator('[data-play]').click();
+    await expect(radio.locator('audio')).not.toHaveAttribute('src');
+
+    const loop = page.locator('.v2-rail-loop');
+    await page.locator('#how').scrollIntoViewIfNeeded();
+    await expect(loop).toBeVisible();
+    await expect(loop).toBeEnabled();
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await loop.click();
+    await expect(loop).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.v2-rail-run[data-frame]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.v2-rail-run[data-frame]')).toHaveCount(0);
+
+    await loop.press('Enter');
+    await expect(loop).toHaveAttribute('aria-pressed', 'true');
+    await loop.press('Space');
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
+    await radio.locator('[data-play]').click();
+    await page.locator('.home-language-links [hreflang="en"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(await page.evaluate(() => sessionStorage.getItem('radio-test'))).toBe('stopped');
   });
 }

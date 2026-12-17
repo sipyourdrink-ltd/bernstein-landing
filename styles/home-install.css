@@ -1,0 +1,12 @@
+/* Only the string-rendered installer needs these adapters; its layout comes from QuickInstall.css. */
+[data-home-install] .home-install-icon {
+  display: inline-block;
+  vertical-align: -0.14em;
+  flex-shrink: 0;
+}
+[data-home-install] .quick-status:empty { display: none; }
+[data-home-install] .install-line code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

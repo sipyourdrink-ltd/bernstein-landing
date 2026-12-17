@@ -1,8 +1,7 @@
-import { localizedHomeResponse } from '@/lib/localized-home';
-import { getFeaturedPosts } from '@/lib/mdx';
+import { translatedHomepage } from '@/lib/home-data';
 
 export const dynamic = 'force-static';
 
 export async function GET(): Promise<Response> {
-  return localizedHomeResponse('zh-hans', await getFeaturedPosts());
+  return translatedHomepage('zh-hans');
 }

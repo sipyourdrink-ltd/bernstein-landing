@@ -2,13 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SydIcon } from '@/components/icons/SydIcon';
+import { RADIO_STREAMS as STREAMS } from '../../lib/home-facts';
 
-type Mount = 'valve' | 'clean';
-
-const STREAMS: Record<Mount, string> = {
-  valve: 'https://patefona.com/radio-world-warm.mp3',
-  clean: 'https://patefona.com/radio-world.mp3',
-};
+type Mount = keyof typeof STREAMS;
 
 const FALLBACK_TRACK = '24/7 Literary & Classical Radio · −17 LUFS';
 

@@ -67,3 +67,28 @@ test('commands retain original bytes and inquiry stays in the existing English s
     assert.match(html, /localStorage\.getItem\('beta-notice:dismissed'\)/);
   }
 });
+
+test('static translations keep the main homepage sections and controls in reading order', async () => {
+  const markers = [
+    'class="nav-logo"', 'class="home-language-links"', 'class="v2-hero-lede"',
+    'class="spines-hero-rule"', 'class="bernstein-install"', 'class="v2-hero-ask"',
+    'class="v2-mini-stats"', 'class="v2-fact"', 'class="v2-project-details v2-radio-details"',
+    'class="beta-notice"', 'class="social-proof-strip"', 'class="v2-shots-gallery',
+    'class="v2-rail-loop"', 'class="v2-section v2-blog-strip"', 'class="v2-term"',
+    'class="v2-section v2-faq"', 'class="v2-email-form"', 'class="footer-inner"',
+  ];
+  for (const { id } of locales) {
+    const html = await localizedHomeResponse(id).text();
+    let previous = -1;
+    for (const marker of markers) {
+      const position = html.indexOf(marker);
+      assert.ok(position > previous, `${id}: missing or misplaced ${marker}`);
+      previous = position;
+    }
+    assert.match(html, /rel="stylesheet" href="\/home-layout\.css"/);
+    assert.match(html, /<audio preload="none"><\/audio>/);
+    assert.equal(html.match(/data-stream=/g)?.length, 2);
+    assert.equal(html.match(/class="v2-row"/g)?.length, 7);
+    assert.match(html, /href="https:\/\/github.com\/sipyourdrink-ltd\/bernstein-addons\/tree\/main\/plugins\/org-kit"/);
+  }
+});

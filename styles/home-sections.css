@@ -1,0 +1,29 @@
+/* Markup shares the English layouts; only native HTML adaptations live here. */
+body[data-home-locale] [hidden] { display: none !important; }
+body[data-home-locale] .home-section-anchor { display: block; scroll-margin-top: var(--header-h); }
+body[data-home-locale] .home-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+body[data-home-locale] .v2-rail-pipe { list-style: none; padding: 0; margin: 0; }
+body[data-home-locale] .v2-rail-run .syd-illustration img { display: block; width: 100%; height: auto; }
+body[data-home-locale] .v2-rail-loop [data-run-label] { font: inherit; }
+body[data-home-locale] .v2-rail-loop:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+body[data-home-locale] .v2-shots-gallery > *,
+body[data-home-locale] .v2-rail-inner > *,
+body[data-home-locale] .v2-rail-ph { min-width: 0; }
+body[data-home-locale] :is(.v2-shots-head, .v2-det, .v2-qa, .v2-email-inner, .footer-inner) { overflow-wrap: anywhere; }
+body[data-home-locale] .v2-blog-pick-meta { flex-wrap: wrap; }
+body[data-home-locale] .v2-blog-all { max-width: 100%; white-space: normal; }
+body[data-home-locale] .v2-email-form { position: relative; }
+body[data-home-locale] .home-newsletter-status { grid-column: 1 / -1; min-width: 0; margin: var(--space-2) 0 0; }
+body[data-home-locale] .home-newsletter-status:empty { display: none; }
+body[data-home-locale] .back-to-top { text-decoration: none; }
+body[data-home-locale] .back-to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
