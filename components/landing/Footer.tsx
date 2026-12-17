@@ -4,6 +4,8 @@ import { withUtm } from '@/lib/utm';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { PageSeal } from './PageSeal';
 import sharedLegal from '@/data/shared-legal.json';
+import ecosystem from '@/data/ecosystem.json';
+import { CONTRIBUTING_URL } from './beta-notice-data';
 
 const { credit, links } = sharedLegal.footer;
 const footerCredit = credit.locales.en;
@@ -69,6 +71,11 @@ export function Footer() {
             <a href="https://www.linkedin.com/company/bernstein-run/">LinkedIn</a>
             <a href="/sponsors">Sponsors</a>
             <a href="https://star-history.com/#sipyourdrink-ltd/bernstein">Star history</a>
+            <p className="footer-support">
+              Bernstein is beta software maintained by one person.{' '}
+              <a href={CONTRIBUTING_URL}>Contribute code</a> or{' '}
+              <a href="https://bernstein.run/sponsors">sponsor the project</a>.
+            </p>
           </nav>
           <nav className="footer-col" aria-labelledby="footer-legal">
             <h2 id="footer-legal">Legal &amp; contact</h2>
@@ -90,6 +97,11 @@ export function Footer() {
           <a href="/ai.txt">ai.txt</a>
           <a href="/sitemap.xml">Sitemap</a>
           <a href="/humans.txt">Humans</a>
+        </nav>
+        <nav className="footer-files footer-ecosystem" aria-label="Ecosystem">
+          {ecosystem.filter(item => item.id !== 'bernstein').map(item => (
+            <a key={item.id} href={item.href}>{item.label}</a>
+          ))}
         </nav>
         <div className="footer-bottom">
           <PageSeal />

@@ -4,13 +4,11 @@
  * The runner is `node --test --experimental-strip-types`, no jsdom.
  * Per the established pattern (SponsorWall, sse-reducer, CitationChip),
  * the load-bearing logic lives in a sister `.ts`
- * (beta-notice-data.ts); the JSX shell is verified manually with
- * `next dev` / `next build`.
+ * (beta-notice-data.ts); browser tests cover the JSX shell and persistence.
  *
  * Cases covered:
- *   - copy is voice-correct: lowercase, one calm line, no exclamation,
- *     no banned marketing words.
- *   - link targets: /sponsors and the GitHub contributing page.
+ *   - approved workflow and infrastructure copy stays one calm line.
+ *   - the permanent footer retains the support message and destinations.
  *   - isBetaNoticeDismissed treats only the literal '1' as dismissed.
  *   - the pre-paint hide script is throw-safe outside a browser, hides
  *     the strip when the flag is set, and leaves it alone otherwise.
@@ -31,9 +29,9 @@ import {
 /* copy / voice                                                         */
 /* -------------------------------------------------------------------- */
 
-test('notice copy is all lowercase (voice rule)', () => {
+test('notice uses the approved workflow and infrastructure sentence', () => {
   const line = betaNoticeLine();
-  assert.equal(line, line.toLowerCase());
+  assert.equal(line, 'need a workflow? browse Yople. need somewhere to run it? explore Roplu.');
 });
 
 test('notice copy is understated: no exclamation marks', () => {
@@ -46,10 +44,12 @@ test('notice copy stays a single short line', () => {
   assert.ok(!line.includes('\n'));
 });
 
-test('notice copy says beta and mentions the single maintainer', () => {
-  const line = betaNoticeLine();
-  assert.match(line, /\bbeta\b/);
-  assert.match(line, /one maintainer/);
+test('support remains permanent in the Community footer', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const footer = await readFile('components/landing/Footer.tsx', 'utf8');
+  assert.match(footer, /Bernstein is beta software maintained by one person\./);
+  assert.match(footer, /Contribute code/);
+  assert.match(footer, /sponsor the project/);
 });
 
 test('notice copy avoids banned marketing words', () => {

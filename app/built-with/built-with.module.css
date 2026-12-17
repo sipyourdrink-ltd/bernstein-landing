@@ -172,6 +172,10 @@
   justify-self: end;
 }
 
+.drill {
+  padding-block: var(--space-5);
+}
+
 .trail {
   padding-block: var(--space-7);
 }

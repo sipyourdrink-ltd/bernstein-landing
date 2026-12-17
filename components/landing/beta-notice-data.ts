@@ -17,19 +17,19 @@ export const CONTRIBUTING_URL =
 
 export const SPONSORS_PATH = '/sponsors';
 
-/* One line, lowercase voice, split around the two inline links. */
+/* One line, split around the workflow and infrastructure links. */
 export const BETA_NOTICE_COPY = {
-  lead: 'bernstein is beta software, built by one maintainer. if it earns its keep, help with ',
-  codeLabel: 'code',
-  mid: ' or ',
-  sponsorLabel: 'sponsorship',
+  lead: 'need a workflow? ',
+  workflowLabel: 'browse Yople',
+  mid: '. need somewhere to run it? ',
+  infrastructureLabel: 'explore Roplu',
   tail: '.',
 } as const;
 
 /* The full visible sentence, for tests and for aria labelling sanity. */
 export function betaNoticeLine(): string {
   const c = BETA_NOTICE_COPY;
-  return `${c.lead}${c.codeLabel}${c.mid}${c.sponsorLabel}${c.tail}`;
+  return `${c.lead}${c.workflowLabel}${c.mid}${c.infrastructureLabel}${c.tail}`;
 }
 
 export function isBetaNoticeDismissed(stored: string | null): boolean {

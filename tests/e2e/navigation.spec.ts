@@ -85,11 +85,13 @@ test('footer destinations appear once, including legal, project and maintainer l
     Community: [
       github, github + '/discussions', '/blog', '/rss.xml', 'https://www.linkedin.com/company/bernstein-run/',
       '/sponsors', 'https://star-history.com/#sipyourdrink-ltd/bernstein',
+      github + '/blob/main/CONTRIBUTING.md', 'https://bernstein.run/sponsors',
     ],
     'Legal & contact': [
       '/about', '/.well-known/security.txt', 'https://www.apache.org/licenses/LICENSE-2.0', '/privacy',
       '/terms', '/third-party-notices', 'mailto:forte@bernstein.run', '/404',
     ],
+    Ecosystem: ['https://yople.org/', 'https://www.roplu.com/infrastructure/'],
     'Machine-readable files': ['/llms.txt', '/llms-full.txt', '/ai.txt', '/sitemap.xml', '/humans.txt'],
   };
   for (const [name, expected] of Object.entries(groups)) {
