@@ -46,9 +46,8 @@ ${Object.entries(introAlternates).map(([lang, href]) => `<link rel="alternate" h
 <script src="/home-install.js" defer></script>
 <script src="/home-sections.js" defer></script>
 </head><body id="top" data-home-locale="${id}" data-copy-label="${copy.copy}" data-copied-label="${copy.copied}" data-copy-error="${copy.copyUnavailable}">
-${homeHeader(locale, stats.stars)}
+${homeHeader(locale, stats.stars, languageLinks(id))}
 <main id="main" tabindex="-1">
-  <nav class="home-language-links" aria-label="${intro.languageLabel}">${languageLinks(id)}</nav>
   <section class="v2-hero" aria-labelledby="hero-heading">
     <div class="v2-hero-lede">
       <div class="v2-hero-heading">

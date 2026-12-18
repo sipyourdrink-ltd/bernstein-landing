@@ -40,7 +40,7 @@ const labels = {
 } as const;
 type Locale = TranslatedIntro['id'];
 
-export function homeHeader(locale: TranslatedIntro, stars: number | null) {
+export function homeHeader(locale: TranslatedIntro, stars: number | null, languages: string) {
   const { id, path } = locale;
   const copy = homeCopy[id];
   const intro = introCopy[id];
@@ -60,7 +60,9 @@ export function homeHeader(locale: TranslatedIntro, stars: number | null) {
     </nav>`;
   return `<a href="#main" class="skip-to-content">${intro.skip}</a>
     <header class="nav-top">${navigation(false)}
-      <div class="nav-inner"><a href="${path}" class="nav-logo"><img class="nav-mark" src="/brand/spines/favicon.svg" width="32" height="32" alt="">bernstein<span class="run">.run</span></a>${navigation(true)}</div>
+      <div class="nav-inner"><a href="${path}" class="nav-logo"><img class="nav-mark" src="/brand/spines/favicon.svg" width="32" height="32" alt="">bernstein<span class="run">.run</span></a>${navigation(true)}
+        <nav class="home-language-links" aria-label="${intro.languageLabel}">${languages}</nav>
+      </div>
     </header>`;
 }
 

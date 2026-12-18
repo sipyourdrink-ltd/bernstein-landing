@@ -86,8 +86,43 @@ main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom:
   body:has(> main > .v2-hero) .nav-links a { flex-shrink: 0; }
 }
 
-.home-language-links { display:flex; flex-wrap:wrap; gap:.25rem 1rem; max-width:var(--container-w); margin:0 auto; padding:var(--header-h) var(--space-5) 0; }
+.nav-inner:has(.home-language-links) { gap:12px; }
+.nav-inner:has(.home-language-links) .nav-links {
+  margin-inline-start:auto;
+  gap:clamp(10px, 1.2vw, 18px);
+  overflow-x:auto;
+  white-space:nowrap;
+}
+.home-language-links { display:flex; width:15rem; justify-content:space-between; font-size:var(--text-sm); flex:none; }
 .home-language-links a { min-height:44px; display:inline-flex; align-items:center; color:var(--ink-soft); }
 .home-language-links [aria-current] { font-weight:650; text-decoration:underline; }
-
-.home-language-links + .v2-hero { padding-top:var(--space-5); }
+.nav-inner:has(.home-language-links) .nav-logo { white-space:nowrap; flex:none; }
+@media (min-width: 769px) {
+  .nav-inner:has(.home-language-links) .nav-links:lang(ru) { gap:10px; }
+  .nav-inner:has(.home-language-links) .nav-links:lang(ru) a { font-size:.8125rem; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .nav-inner:has(.home-language-links) .nav-links { gap:8px; }
+  .nav-inner:has(.home-language-links) .nav-links a { font-size:.8125rem; }
+  .nav-inner:has(.home-language-links) :is(.nav-gh-divider, .nav-gh-stars) { display:none; }
+  .home-language-links { width:13rem; font-size:.8125rem; }
+}
+@media (max-width: 480px), (min-width: 901px) and (max-width: 990px) {
+  .home-language-links { display:grid; grid-template-columns:auto auto; width:7.5rem; font-size:.8125rem; }
+  .home-language-links a { min-height:28px; }
+  .nav-inner:has(.home-language-links) .nav-logo { font-size:1rem; }
+}
+/* Use the existing quick links when a translated desktop row would scroll. */
+@media (min-width: 769px) and (max-width: 900px) {
+  body:has(.home-language-links) { --header-h:104px; }
+  header:has(.home-language-links) .nav-mobile-strip {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:44px;
+    overflow-x:auto;
+    border-bottom:1px solid var(--rule);
+  }
+  .nav-inner:has(.home-language-links) { height:60px; }
+  .nav-inner:has(.home-language-links) .nav-links { display:none; }
+}

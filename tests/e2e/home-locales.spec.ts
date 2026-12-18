@@ -11,6 +11,7 @@ for (const locale of introLanguages) {
     const response = await page.goto(locale.path);
     expect(response?.status()).toBe(200);
     expect(response?.request().redirectedFrom()).toBeNull();
+    await expect(page.locator('header .nav-inner .home-language-links a')).toHaveCount(4);
     await expect(page.locator('html')).toHaveAttribute('lang', locale.lang);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://bernstein.run' + (locale.id === 'en' ? '' : locale.path));
     for (const target of introLanguages) {
@@ -91,7 +92,7 @@ for (const locale of translated) {
 // A translation previously navigated to a narrow, text-only template. Compare
 // rendered geometry after following the real language links, including back
 // to English. Line counts and section heights may vary between scripts.
-for (const width of [375, 768, 1024, 1719]) {
+for (const width of [375, 768, 820, 1024, 1719]) {
   test(`language switching preserves the homepage layout at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 980 });
     await page.route('https://**/*', route => route.abort());
@@ -124,7 +125,7 @@ for (const width of [375, 768, 1024, 1719]) {
           .map(selector => Math.round(rect(selector).width));
         const headline = rect('h1');
         const art = rect('.v2-hero-art img');
-        const nav = el(innerWidth <= 768 ? '.nav-mobile-strip' : '.nav-links');
+        const nav = el(innerWidth <= 900 ? '.nav-mobile-strip' : '.nav-links');
         return {
           widths, contentWidth: document.documentElement.scrollWidth,
           navOverflow: nav.scrollWidth - nav.clientWidth,
