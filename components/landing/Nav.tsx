@@ -72,7 +72,7 @@ function NavigationLinks({ surface, stars }: {
   );
 }
 
-export function Nav() {
+export function Nav({ languages }: { languages?: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [stars, setStars] = useState<number | null>(null);
 
@@ -119,6 +119,7 @@ export function Nav() {
           <nav className="nav-links" aria-label="Primary">
             <NavigationLinks surface="desktop" stars={stars} />
           </nav>
+          {languages}
         </div>
       </header>
     </>
