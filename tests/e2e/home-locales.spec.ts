@@ -92,7 +92,7 @@ for (const locale of translated) {
 // A translation previously navigated to a narrow, text-only template. Compare
 // rendered geometry after following the real language links, including back
 // to English. Line counts and section heights may vary between scripts.
-for (const width of [375, 768, 820, 1024, 1719]) {
+for (const width of [375, 768, 820, 901, 990, 991, 1024, 1719]) {
   test(`language switching preserves the homepage layout at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 980 });
     await page.route('https://**/*', route => route.abort());
@@ -125,8 +125,10 @@ for (const width of [375, 768, 820, 1024, 1719]) {
           .map(selector => Math.round(rect(selector).width));
         const headline = rect('h1');
         const art = rect('.v2-hero-art img');
-        const nav = el(innerWidth <= 900 ? '.nav-mobile-strip' : '.nav-links');
+        const nav = el(innerWidth <= 990 ? '.nav-mobile-strip' : '.nav-links');
         return {
+          headerOffset: rect('h1').top - rect('body > header').bottom,
+          languageHeight: rect('.home-language-links').height,
           widths, contentWidth: document.documentElement.scrollWidth,
           navOverflow: nav.scrollWidth - nav.clientWidth,
           lines: Math.round(headline.height / parseFloat(getComputedStyle(el('h1')).lineHeight)),
@@ -135,6 +137,8 @@ for (const width of [375, 768, 820, 1024, 1719]) {
         };
       });
       reference ??= layout.widths;
+      expect(layout.headerOffset).toBeGreaterThanOrEqual(0);
+      if (width > 480) expect(layout.languageHeight).toBeLessThanOrEqual(44);
       expect(layout.contentWidth).toBe(width);
       expect(layout.navOverflow).toBeLessThanOrEqual(1);
       expect(layout.artBeside).toBe(width > 720);

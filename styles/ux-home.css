@@ -107,13 +107,13 @@ main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom:
   .nav-inner:has(.home-language-links) :is(.nav-gh-divider, .nav-gh-stars) { display:none; }
   .home-language-links { width:13rem; font-size:.8125rem; }
 }
-@media (max-width: 480px), (min-width: 901px) and (max-width: 990px) {
+@media (max-width: 480px) {
   .home-language-links { display:grid; grid-template-columns:auto auto; width:7.5rem; font-size:.8125rem; }
   .home-language-links a { min-height:28px; }
   .nav-inner:has(.home-language-links) .nav-logo { font-size:1rem; }
 }
 /* Use the existing quick links when a translated desktop row would scroll. */
-@media (min-width: 769px) and (max-width: 900px) {
+@media (min-width: 769px) and (max-width: 990px) {
   body:has(.home-language-links) { --header-h:104px; }
   header:has(.home-language-links) .nav-mobile-strip {
     display:flex;
