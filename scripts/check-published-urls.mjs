@@ -24,8 +24,12 @@ const skipTargets = args.includes('--skip-targets');
 /* A per-run namespace such as /spdx/{id} is checked with a sample value. */
 const SAMPLE_ID = 'example-run-id';
 
-/* Site redirects that are not identifiers but must keep resolving. */
-const EXTRA = [{ url: `${ORIGIN}/pricing`, kind: 'redirect', target: `${ORIGIN}/cost` }];
+/* These public routes must survive deployments from a different source tree. */
+const homes = { '/': 'en', '/ru': 'ru', '/zh-hans': 'zh-Hans', '/hi': 'hi' };
+const EXTRA = [
+  { url: `${ORIGIN}/pricing`, kind: 'redirect', target: `${ORIGIN}/cost` },
+  ...Object.entries(homes).map(([path, lang]) => ({ url: ORIGIN + path, kind: 'home', lang })),
+];
 
 async function get(url, redirect) {
   return fetch(url, { redirect, headers: { 'user-agent': 'bernstein-published-url-check' } });
@@ -37,6 +41,16 @@ async function check(entry) {
   const status = res.status;
   if (status < 200 || status >= 400) return `HTTP ${status}`;
 
+  if (entry.kind === 'home') {
+    if (status !== 200) return `HTTP ${status}, expected 200`;
+    const html = await res.text();
+    if (!html.match(/<html\b[^>]*>/i)?.[0].includes(`lang="${entry.lang}"`)) return `expected ${entry.lang} document`;
+    const nav = html.match(/<nav\b[^>]*class="home-language-links"[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
+    for (const target of Object.keys(homes)) {
+      if (!nav?.includes(`href="${target}"`)) return `missing language link to ${target}`;
+    }
+    return null;
+  }
   if (entry.kind === 'schema') {
     if (status !== 200) return `HTTP ${status}, expected 200`;
     const type = res.headers.get('content-type') ?? '';
