@@ -85,7 +85,7 @@ test('static translations keep the main homepage sections and controls in readin
       assert.ok(position > previous, `${id}: missing or misplaced ${marker}`);
       previous = position;
     }
-    assert.match(html, /rel="stylesheet" href="\/home-layout\.css\?v=inline-header-1"/);
+    assert.match(html, /rel="stylesheet" href="\/home-layout\.css\?v=recommendations-20261222"/);
     assert.match(html, /<audio preload="none"><\/audio>/);
     assert.equal(html.match(/data-stream=/g)?.length, 2);
     assert.equal(html.match(/class="v2-row"/g)?.length, 7);

@@ -40,7 +40,7 @@ ${Object.entries(introAlternates).map(([lang, href]) => `<link rel="alternate" h
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bernstein"><meta property="og:locale" content="${locale.og}"><meta property="og:url" content="${canonical}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(intro.description)}"><meta property="og:image" content="${origin}/brand/spines/social-light.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(intro.description)}"><meta name="twitter:image" content="${origin}/brand/spines/social-light.png">
 <link rel="icon" href="/brand/spines/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/home-layout.css?v=inline-header-1">
+<link rel="stylesheet" href="/home-layout.css?v=recommendations-20261222">
 <link rel="stylesheet" href="/home-locales.css?v=2">
 <script src="/home-locales.js?v=2" defer></script>
 <script src="/home-install.js" defer></script>
