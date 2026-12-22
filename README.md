@@ -110,16 +110,14 @@ that throws does it at build time and nowhere else.
 
 ## Recommendations
 
-The shared footer links to TRACE, AgenTrust and Claude with Bernstein's own
-recommendation badges. The English React footer and the Russian, Simplified
-Chinese and Hindi homepages use the same destinations and local SVG assets.
-The heading and accessible image labels follow the page language; the brand
-artwork remains in English.
+The shared footer has one compact recommendation line linking to TRACE,
+AgenTrust and Claude. The English React footer and the Russian, Simplified
+Chinese and Hindi homepages share the destinations and localized labels.
 
-Badge files live in `public/brand/recommendations/`; `recommendations.lock.json`
-pins their canonical design revision and byte hashes. The source SVGs are 20 px
-high; the footer displays them at 28 px, wraps the row and keeps links at least
-44 px high. Both colour schemes are available without JavaScript.
+The line uses the site's caption, body-font and ink tokens. The names stay
+together when the label wraps; each underlined text link has a 44 px touch
+target and a visible keyboard focus state. Both colour schemes follow the
+existing site theme without JavaScript.
 
 ## Voice
 
