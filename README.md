@@ -108,6 +108,19 @@ that throws does it at build time and nowhere else.
 | `scripts/` | the generators that write `data/`, run by `prebuild` |
 | `styles/` | design tokens and per-surface CSS |
 
+## Recommendations
+
+The shared footer links to TRACE, AgenTrust and Claude with Bernstein's own
+recommendation badges. The English React footer and the Russian, Simplified
+Chinese and Hindi homepages use the same destinations and local SVG assets.
+The heading and accessible image labels follow the page language; the brand
+artwork remains in English.
+
+Badge files live in `public/brand/recommendations/`; `recommendations.lock.json`
+pins their canonical design revision and byte hashes. The source SVGs are 20 px
+high; the footer displays them at 28 px, wraps the row and keeps links at least
+44 px high. Both colour schemes are available without JavaScript.
+
 ## Voice
 
 The copy has rules, and they are enforced by tests rather than by taste:
@@ -136,3 +149,4 @@ system itself lives in the
 Canonical identity is pinned in `data/shared-seo.json` and `seo.lock.json`. Normal tests and builds verify the committed bytes offline; they require no source-repository access or CI credentials. Rich page metadata, localized content, crawl restrictions and the complete sitemap remain owned by this application.
 
 To refresh a reviewed source revision, run `SYNC_SEO=1 SEO_REF=<full-40-character-commit> SEO_LOCAL_DIR=<local-source-checkout> node scripts/sync-seo.mjs`. The refresh reads only public inputs and generators at that committed revision, never private operational data or working-tree edits. Commit the snapshot and lock together.
+

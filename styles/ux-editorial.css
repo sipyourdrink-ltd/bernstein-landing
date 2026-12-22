@@ -586,3 +586,48 @@ footer {
   display: block;
   vertical-align: -1px;
 }
+
+
+/* Editorial recommendations share a compact, wrapping row across all home locales. */
+.footer-recommendations {
+  margin-bottom: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.footer-recommendations h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.footer-recommendations ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.footer-recommendations li { min-width: 0; max-width: 100%; }
+.footer-recommendations a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+}
+.footer-recommendations a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.footer-recommendations picture { display: block; max-width: 100%; }
+.footer-recommendations img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 28px;
+  object-fit: contain;
+  object-position: left center;
+}

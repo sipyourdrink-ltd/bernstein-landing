@@ -3,6 +3,7 @@
 import { withUtm } from '@/lib/utm';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { PageSeal } from './PageSeal';
+import { Recommendations } from './Recommendations';
 import sharedLegal from '@/data/shared-legal.json';
 import ecosystem from '@/data/ecosystem.json';
 import { CONTRIBUTING_URL } from './beta-notice-data';
@@ -91,6 +92,7 @@ export function Footer() {
             ))}
           </nav>
         </div>
+        <Recommendations />
         <nav className="footer-files" aria-label="Machine-readable files">
           <a href="/llms.txt" className="footer-llms-link">llms.txt</a>
           <a href="/llms-full.txt">llms-full.txt</a>
@@ -119,3 +121,4 @@ export function Footer() {
     </footer>
   );
 }
+
