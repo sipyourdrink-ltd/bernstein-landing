@@ -1,3 +1,4 @@
+import { recommendationsHtml } from './recommendations.ts';
 import { homeCopy } from './home-copy.ts';
 import { introCopy } from './intro-copy.ts';
 import { introLanguages, type TranslatedIntro } from './intro-locales.ts';
@@ -160,7 +161,9 @@ export function homeSections(id: TranslatedIntro['id'], posts: FeaturedPost[]): 
 <noscript>${link('/#subscribe', copy.subscribe + ' · English')}</noscript></div></section>
 </main>
 <footer><div class="footer-inner"><div class="footer-brand"><span class="footer-logo">bernstein<span>.run</span></span><p class="footer-tagline">${extra.footerTagline}</p></div><div class="footer-links">${groups.map((items, index) => `<nav class="footer-col" aria-labelledby="${groupIds[index]}"><h2 id="${groupIds[index]}">${extra.groups[index]}</h2>${items.map(([label, href]) => link(href, label, href === '/rss.xml' ? 'rss-subscribe-link' : '')).join('')}${index === 2 ? `<p class="footer-support">${escape(copy.support)} ${link('https://github.com/sipyourdrink-ltd/bernstein/blob/main/CONTRIBUTING.md', copy.contribute)} · ${link('https://bernstein.run/sponsors', copy.sponsor)}.</p>` : ''}</nav>`).join('')}</div>
+${recommendationsHtml(id)}
 <nav class="footer-files home-files" aria-label="${escape(copy.machineFiles)}">${['llms.txt', 'llms-full.txt', 'ai.txt', 'sitemap.xml', 'humans.txt'].map(file => link('/' + file, file, file === 'llms.txt' ? 'footer-llms-link' : '')).join('')}</nav>
 <nav class="footer-files footer-ecosystem home-siblings" aria-label="${escape(copy.ecosystem)}">${siblings}</nav><div class="footer-bottom"><p>${escape(copy.ownerCredit)} (<a href="https://alexchernysh.com" rel="me author">alexchernysh.com</a>). ${escape(copy.kindness)} · <a href="https://github.com/chernistry" rel="me author">GitHub @chernistry</a> · <a href="https://x.com/alex_chernysh" rel="me author">X @alex_chernysh</a></p><p>${escape(copy.namesake)}</p></div></div></footer>
 <a href="#top" class="back-to-top back-to-top-visible home-back" data-back-to-top aria-label="${escape(copy.back)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v14"></path></svg></a>`;
 }
+
