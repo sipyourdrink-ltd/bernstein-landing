@@ -87,7 +87,75 @@ for (const locale of translated) {
     expect(new URL(page.url()).searchParams.get('q')).toBe(question);
     expect(new URL(page.url()).hash).toBe('#ask');
   });
+
+  test(`${locale.lang} a late copy failure preserves focus and explains how to open the preview`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('https://**/*', route => route.abort());
+    await page.goto(locale.path);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => new Promise((_, reject) => {
+          document.addEventListener('test-reject-copy', () => reject(new Error('denied')), { once: true });
+        }) },
+      });
+    });
+    const panel = page.locator('#quick-install');
+    const button = panel.locator('.quick-copy');
+    const preview = panel.locator('[data-quick-text]');
+    const status = panel.locator('[data-copy-status]');
+    await button.press('Space');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Tab');
+    const next = await page.locator(':focus').elementHandle();
+    expect(await next?.evaluate(node => {
+      const { top, bottom } = node.getBoundingClientRect();
+      return node !== document.body && node !== document.querySelector('.quick-copy') && top >= -1 && bottom <= innerHeight + 1;
+    })).toBe(true);
+    await page.evaluate(() => document.dispatchEvent(new Event('test-reject-copy')));
+    await expect(status).toHaveText(copy.copyUnavailableHidden);
+    await expect(preview).toBeHidden();
+    expect(await next?.evaluate(node => {
+      const { top, bottom } = node.getBoundingClientRect();
+      return node === document.activeElement && top >= -1 && bottom <= innerHeight + 1;
+    })).toBe(true);
+    await panel.getByRole('button', { name: copy.showPrompt }).click();
+    await expect(preview).toBeVisible();
+    await expect(status).toBeEmpty();
+    await panel.getByRole('radio', { name: copy.agentPrompt }).press('Space');
+    await expect(preview).toBeVisible();
+  });
 }
+
+test('changing methods leaves a new localized copy available before the previous one finishes', async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
+  await page.goto('/ru');
+  await page.evaluate(() => {
+    let attempts = 0;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => new Promise<void>((resolve, reject) => {
+        const attempt = ++attempts;
+        document.body.dataset.testCopyAttempts = String(attempt);
+        document.addEventListener(`test-resolve-copy-${attempt}`, () => resolve(), { once: true });
+        document.addEventListener(`test-reject-copy-${attempt}`, () => reject(new Error('denied')), { once: true });
+      }) },
+    });
+  });
+  const panel = page.locator('#quick-install');
+  const copy = panel.locator('.quick-copy');
+  await copy.press('Space');
+  await panel.getByRole('radio', { name: 'pipx' }).click();
+  await panel.getByRole('radio', { name: homeCopy.ru.agentPrompt }).click();
+  await copy.press('Space');
+  await expect(page.locator('body')).toHaveAttribute('data-test-copy-attempts', '2');
+  await page.evaluate(() => document.dispatchEvent(new Event('test-reject-copy-1')));
+  await expect(copy).toHaveAttribute('aria-busy', 'true');
+  await page.evaluate(() => document.dispatchEvent(new Event('test-resolve-copy-2')));
+  await expect(panel.locator('[data-copy-status]')).toHaveText(homeCopy.ru.copied);
+  await expect(copy).not.toHaveAttribute('aria-busy', 'true');
+});
 
 // A translation previously navigated to a narrow, text-only template. Compare
 // rendered geometry after following the real language links, including back

@@ -15,8 +15,11 @@
     const payloads = options.map(option => root.querySelector('#' + option.dataset.source)?.textContent);
     if (!box || !preview || !view || !status || !options.length || payloads.some(value => !value) || !messages || typeof messages !== 'object' ||
         !['viewPrompt', 'hidePrompt', 'copied', 'unavailable'].every(key => typeof messages[key] === 'string' && messages[key])) continue;
+    const unavailableHidden = typeof messages.unavailableHidden === 'string' && messages.unavailableHidden
+      ? messages.unavailableHidden : messages.unavailable;
     root.dataset.homeInstallMounted = 'true';
     let generation = 0;
+    let selectedOption;
 
     function label(button, copied = false) {
       button.querySelector('[data-copy-label]').textContent = copied ? messages.copied : button.dataset.idleLabel;
@@ -29,20 +32,37 @@
       preview.hidden = !open;
       view.setAttribute('aria-expanded', String(open));
       view.textContent = messages[open ? 'hidePrompt' : 'viewPrompt'];
-      if (!open) status.textContent = '';
+    }
+    function showStatus(message) {
+      const focused = document.activeElement;
+      const before = focused?.getBoundingClientRect();
+      status.textContent = message;
+      // Keep a later keyboard target in view if the status line pushes it offscreen.
+      if (!before || before.bottom <= 0 || before.top >= innerHeight) return;
+      const after = focused.getBoundingClientRect();
+      const wasFullyVisible = before.top >= 0 && before.bottom <= innerHeight;
+      const isClipped = after.top < 0 || after.bottom > innerHeight;
+      if (after.bottom <= 0 || after.top >= innerHeight || (wasFullyVisible && isClipped)) {
+        focused.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    }
+    function resetFeedback() {
+      buttons.forEach(button => label(button));
+      showStatus('');
     }
     function select(index) {
-      generation++;
       const selected = options[index];
+      if (selected === selectedOption) return;
+      selectedOption = selected;
+      generation++;
       options.forEach(option => {
         option.setAttribute('aria-checked', String(option === selected));
         option.tabIndex = option === selected ? 0 : -1;
       });
       hints.forEach(hint => { hint.hidden = hint.dataset.hint !== selected.dataset.source; });
-      buttons.forEach(button => label(button));
       preview.textContent = payloads[index];
       preview.scrollTop = 0;
-      status.textContent = '';
+      resetFeedback();
       expand(false);
     }
     function selectText(target) {
@@ -63,34 +83,44 @@
         options[next].focus();
       });
     });
-    view.addEventListener('click', () => expand(preview.hidden));
+    view.addEventListener('click', () => {
+      const opening = preview.hidden;
+      if (!opening) {
+        generation++;
+        resetFeedback();
+      } else if (status.textContent === unavailableHidden) {
+        showStatus('');
+      }
+      expand(opening);
+    });
     for (const button of buttons) {
       // Match the shared installer: command fallback stays available; prompt has a manual preview.
       button.hidden = button.classList.contains('quick-copy') && typeof navigator.clipboard?.writeText !== 'function';
+      let latestRequest;
       button.addEventListener('click', async () => {
         const target = root.querySelector('#' + button.dataset.copy);
-        if (!target || button.disabled) return;
+        if (!target) return;
         const request = ++generation;
-        button.disabled = true;
+        latestRequest = request;
+        const initialFocus = document.activeElement;
         button.setAttribute('aria-busy', 'true');
-        status.textContent = '';
+        resetFeedback();
         try {
           await navigator.clipboard.writeText(target.textContent);
           if (request !== generation) return;
           label(button, true);
-          status.textContent = messages.copied;
+          showStatus(messages.copied);
           setTimeout(() => {
-            if (request === generation) { label(button); status.textContent = ''; }
+            if (request === generation) { label(button); showStatus(''); }
           }, 1800);
         } catch {
           if (request !== generation) return;
-          label(button);
-          if (target === preview) expand(true);
-          status.textContent = messages.unavailable;
-          selectText(target);
+          const focused = document.activeElement;
+          if (target === preview && (focused === button || focused === initialFocus)) expand(true);
+          showStatus(target === preview && preview.hidden ? unavailableHidden : messages.unavailable);
+          if (focused === button) selectText(target);
         } finally {
-          button.disabled = false;
-          button.removeAttribute('aria-busy');
+          if (request === latestRequest) button.removeAttribute('aria-busy');
         }
       });
     }
