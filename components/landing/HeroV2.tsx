@@ -7,6 +7,7 @@
 import { ReactNode } from 'react';
 import Image from 'next/image';
 import { HeroIllustration } from '@/components/design/Illustrations';
+import { homeAssetUrl } from '@/lib/home-asset-url';
 import { RightRail } from './RightRail';
 import { QuickInstall } from './QuickInstall';
 /* Both figures are baked at build time by the prebuild step - the
@@ -160,7 +161,7 @@ export async function HeroV2({
         </div>
       </div>
 
-      <QuickInstall />
+      <QuickInstall scriptUrl={homeAssetUrl('quick-install.js')} />
 
       <div className="v2-hero-ask">
         {/* Each item carries its own leading separator; the row is pulled

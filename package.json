@@ -20,7 +20,7 @@
     "test:e2e": "playwright test",
     "test:vs-live": "VS_LIVE_CHECK=1 node --test --experimental-strip-types tests/vs-pages-live.test.ts",
     "check:published-urls": "node scripts/check-published-urls.mjs",
-    "pretest": "node scripts/sync-seo.mjs --check && node --test scripts/test-seo-snapshot.mjs"
+    "pretest": "node scripts/build-home-layout.mjs && node scripts/sync-seo.mjs --check && node --test scripts/test-seo-snapshot.mjs"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",

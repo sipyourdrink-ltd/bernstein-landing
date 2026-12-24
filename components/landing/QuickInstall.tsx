@@ -98,16 +98,16 @@ function CommandRow({ id, command }: { id: string; command: string }) {
 /* The shared script owns the radio group, preview and prompt clipboard.
    Load it after hydration, once per instance, including client navigation.
    Without it the native disclosures below remain usable. */
-export const QuickInstall = memo(function QuickInstall() {
+export const QuickInstall = memo(function QuickInstall({ scriptUrl }: { scriptUrl: string }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = panel.current;
     if (!root || root.querySelector('script')) return;
     const script = document.createElement('script');
-    script.src = '/quick-install.js';
+    script.src = scriptUrl;
     script.defer = true;
     root.appendChild(script);
-  }, []);
+  }, [scriptUrl]);
 
   return (
     <section id="quick-install" className="bernstein-install" aria-labelledby="quick-heading">

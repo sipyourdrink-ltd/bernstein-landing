@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { AGENT_INSTALL_PROMPT } from '../../lib/agent-install-prompt';
 
@@ -10,6 +11,16 @@ test.beforeEach(async ({ page }) => {
       value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
     });
   });
+});
+
+test('the shared install script URL includes the hash of its response bytes', async ({ page }) => {
+  const loading = page.waitForResponse(response => new URL(response.url()).pathname === '/quick-install.js');
+  await page.goto('/');
+  const script = await loading;
+  expect(script.status()).toBe(200);
+  const digest = createHash('sha256').update(await script.body()).digest('hex');
+  expect(new URL(script.url()).searchParams.get('v')).toBe(digest);
+  await expect(page.getByRole('radio', { name: 'Agent prompt' })).toBeVisible();
 });
 
 for (const width of [320, 390, 1440]) {
@@ -190,7 +201,7 @@ test('an earlier failed copy cannot overwrite the latest command result', async 
 });
 
 test('a blocked design script leaves the complete manual guide', async ({ page }) => {
-  await page.route('**/quick-install.js', route => route.abort());
+  await page.route(url => url.pathname === '/quick-install.js', route => route.abort());
   await page.goto('/');
   const guide = page.locator('#quick-install .install-guide');
   await expect(guide.locator('details')).toHaveCount(6);
