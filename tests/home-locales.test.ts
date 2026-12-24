@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { homeCopy } from '../lib/home-copy.ts';
 import { introAlternates, introCommands, introLanguages, type TranslatedIntro } from '../lib/intro-locales.ts';
@@ -85,10 +87,20 @@ test('static translations keep the main homepage sections and controls in readin
       assert.ok(position > previous, `${id}: missing or misplaced ${marker}`);
       previous = position;
     }
-    assert.match(html, /rel="stylesheet" href="\/home-layout\.css\?v=recommendations-editorial-20261222"/);
     assert.match(html, /<audio preload="none"><\/audio>/);
     assert.equal(html.match(/data-stream=/g)?.length, 2);
     assert.equal(html.match(/class="v2-row"/g)?.length, 7);
     assert.match(html, /href="https:\/\/github.com\/sipyourdrink-ltd\/bernstein-addons\/tree\/main\/plugins\/org-kit"/);
+  }
+});
+
+test('every localized home uses the served CSS and install script hashes as cache keys', async () => {
+  for (const { id } of locales) {
+    const html = await localizedHomeResponse(id).text();
+    for (const file of ['home-layout.css', 'home-install.js']) {
+      const asset = readFileSync(new URL(`../public/${file}`, import.meta.url));
+      const digest = createHash('sha256').update(asset).digest('hex');
+      assert.ok(html.includes(`"/${file}?v=${digest}"`), `${id}: missing current ${file} cache key`);
+    }
   }
 });

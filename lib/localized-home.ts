@@ -1,6 +1,7 @@
 import { introCopy } from './intro-copy.ts';
 import { introAlternates, introLanguages, type TranslatedIntro } from './intro-locales.ts';
 import { homeCopy } from './home-copy.ts';
+import { homeAssetUrl } from './home-asset-url.ts';
 import { homeInstall } from './home-install.ts';
 import { homeDemo, homeEvidence, homeHeader, homeMentions } from './home-chrome.ts';
 import { homeSections, type FeaturedPost } from './home-sections.ts';
@@ -40,10 +41,10 @@ ${Object.entries(introAlternates).map(([lang, href]) => `<link rel="alternate" h
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bernstein"><meta property="og:locale" content="${locale.og}"><meta property="og:url" content="${canonical}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(intro.description)}"><meta property="og:image" content="${origin}/brand/spines/social-light.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(intro.description)}"><meta name="twitter:image" content="${origin}/brand/spines/social-light.png">
 <link rel="icon" href="/brand/spines/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/home-layout.css?v=recommendations-editorial-20261222">
+<link rel="stylesheet" href="${homeAssetUrl('home-layout.css')}">
 <link rel="stylesheet" href="/home-locales.css?v=2">
 <script src="/home-locales.js?v=2" defer></script>
-<script src="/home-install.js" defer></script>
+<script src="${homeAssetUrl('home-install.js')}" defer></script>
 <script src="/home-sections.js" defer></script>
 </head><body id="top" data-home-locale="${id}" data-copy-label="${copy.copy}" data-copied-label="${copy.copied}" data-copy-error="${copy.copyUnavailable}">
 ${homeHeader(locale, stats.stars, languageLinks(id))}
