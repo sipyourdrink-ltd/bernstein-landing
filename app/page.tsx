@@ -230,7 +230,7 @@ export default async function LandingPage() {
     <>
       <Nav languages={<IntroLanguages />} />
       <ReadingProgress />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <HeroV2
           docsBot={<DocsBot variant="hero" initialQuery="" />}
           adapterCount={adapterCount}

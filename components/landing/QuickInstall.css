@@ -145,6 +145,8 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
+    /* The centered title moves when copy feedback increases the panel height. */
+    overflow-anchor: none;
     padding-block: var(--space-4);
     border-inline-end: 1px solid var(--rule);
     overflow-wrap: anywhere;

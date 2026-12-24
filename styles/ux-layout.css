@@ -255,6 +255,13 @@ body > header.nav-scrolled {
 @media (max-width: 768px) {
   section { padding: var(--space-8) var(--space-4); }
   .nav-links { display: none; }
+  .back-to-top {
+    position: static;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block: var(--space-3);
+    margin-inline: auto var(--space-4);
+  }
 
   /* Header grows to two rows on mobile: strip on top, logo line below.
      Re-point --header-h so every `padding-top: calc(var(--header-h)+...)`

@@ -23,6 +23,142 @@ test('the shared install script URL includes the hash of its response bytes', as
   await expect(page.getByRole('radio', { name: 'Agent prompt' })).toBeVisible();
 });
 
+for (const path of ['/', '/ru']) {
+  for (const result of ['success', 'denial'] as const) {
+    test('delayed prompt copy ' + result + ' keeps View clear of the fixed header at ' + path, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 780 });
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {
+        navigator.clipboard.writeText = () => new Promise<void>((resolve, reject) => {
+          document.addEventListener('test-settle-prompt-copy', event => {
+            if ((event as CustomEvent<boolean>).detail) resolve();
+            else reject(new Error('denied'));
+          }, { once: true });
+        });
+      });
+
+      const install = page.locator('#quick-install');
+      const copy = install.locator('.quick-copy');
+      const view = install.locator('.quick-view');
+      await expect(copy).toBeVisible();
+      await copy.focus();
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Shift+Tab');
+      await expect(view).toBeFocused();
+      await view.evaluate(button => {
+        const header = document.querySelector('body > header')!;
+        const top = button.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 7;
+        window.scrollBy({ top, behavior: 'instant' });
+      });
+
+      const visibleBelowHeader = () => view.evaluate(button => {
+        const header = document.querySelector('body > header')!;
+        const { top, bottom, left, right } = button.getBoundingClientRect();
+        const hits = [
+          [left + 6, top + 6], [right - 6, top + 6],
+          [left + 6, bottom - 6], [right - 6, bottom - 6],
+        ];
+        return top >= header.getBoundingClientRect().bottom
+          && hits.every(([x, y]) => button.contains(document.elementFromPoint(x, y)));
+      });
+      expect(await visibleBelowHeader()).toBe(true);
+      await page.evaluate(success => document.dispatchEvent(new CustomEvent('test-settle-prompt-copy', {
+        detail: success,
+      })), result === 'success');
+      await expect(install.locator('.quick-status')).not.toBeEmpty();
+      await page.evaluate(() => new Promise<void>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }));
+      await expect(view).toBeFocused();
+      expect(await visibleBelowHeader()).toBe(true);
+      await expect(install.locator('[data-quick-text]')).toBeHidden();
+    });
+  }
+}
+
+test('mobile command feedback leaves the init button clear and the return link usable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/ru');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    let attempts = 0;
+    navigator.clipboard.writeText = text => {
+      document.body.dataset.copyAttempt = text;
+      if (attempts++ > 0) return Promise.resolve();
+      return new Promise<void>((_, reject) => {
+        document.addEventListener('test-deny-pipx-copy', () => reject(new Error('denied')), { once: true });
+      });
+    };
+  });
+
+  const install = page.locator('#quick-install');
+  await install.getByRole('radio', { name: 'pipx', exact: true }).click();
+  const init = install.locator('.install-init button');
+  await install.locator('#install-body-pipx button').focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('body')).toHaveAttribute('data-copy-attempt', 'pipx install bernstein');
+  await page.keyboard.press('Tab');
+  await expect(init).toBeFocused();
+  await init.evaluate(button => {
+    window.scrollBy({ top: button.getBoundingClientRect().bottom - innerHeight + 1, behavior: 'instant' });
+  });
+  await expect(init).toBeInViewport({ ratio: 0.99 });
+
+  await page.evaluate(() => document.dispatchEvent(new Event('test-deny-pipx-copy')));
+  await expect(install.locator('.quick-status')).not.toBeEmpty();
+  await page.evaluate(() => new Promise<void>(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  await expect(init).toBeFocused();
+  const corner = await init.evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    const x = rect.right - 6;
+    const y = rect.top + 6;
+    return { x, y, clear: button.contains(document.elementFromPoint(x, y)) };
+  });
+  expect(corner.clear).toBe(true);
+  await init.blur();
+  await page.mouse.click(corner.x, corner.y);
+  await expect(page.locator('body')).toHaveAttribute('data-copy-attempt', 'bernstein init');
+
+  const back = page.locator('[data-back-to-top]');
+  await back.scrollIntoViewIfNeeded();
+  await expect(back).toHaveCSS('position', 'static');
+  await expect(back).toHaveCSS('inline-size', '44px');
+  await expect(back).toHaveAttribute('aria-hidden', 'false');
+  await back.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+for (const width of [320, 1280]) {
+  test('Back to top returns keyboard focus to the English homepage at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('#quick-install .quick-copy')).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+
+    const back = page.getByRole('button', { name: 'Back to top' });
+    await expect(back).toBeVisible();
+    await back.press('Enter');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    const main = page.locator('#main');
+    await expect(main).toBeFocused();
+    await page.keyboard.press('Tab');
+    const next = page.locator('main :focus');
+    await expect(next).toBeFocused();
+    await expect(next).toBeInViewport({ ratio: 0.99 });
+    expect(await next.evaluate(node => {
+      const { left, top, width, height } = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    })).toBe(true);
+  });
+}
+
 for (const width of [320, 390, 1440]) {
   test('agent first, all methods usable at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
