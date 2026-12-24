@@ -49,6 +49,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          BERNSTEIN_OFFLINE_BUILD: "1"
 
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.15.x autorun

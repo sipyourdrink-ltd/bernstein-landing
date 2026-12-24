@@ -90,9 +90,8 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-        # Nothing outbound from CI: `scripts/submit-indexnow.mjs` runs
-        # through `postbuild` and returns early under GITHUB_ACTIONS, so
-        # the search-engine ping stays a deploy step.
+          BERNSTEIN_OFFLINE_BUILD: "1"
+        # IndexNow skips CI under GITHUB_ACTIONS and runs on deploy.
 
       - name: Generate and check llms.txt
         run: |

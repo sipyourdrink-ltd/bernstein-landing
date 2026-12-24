@@ -12,6 +12,8 @@
  * fails the sanity band: all of them land on the snapshot, and none of
  * them throw into the render. The page reads `source` and says which
  * one it is showing, so a stale table is never presented as fresh.
+ * Builds can set `BERNSTEIN_OFFLINE_BUILD=1` to use the same snapshot
+ * without attempting a catalogue request.
  *
  * The snapshot is refreshed by `scripts/fetch-model-prices.mjs`, which
  * runs the same `select.ts` rules against the same endpoint. It is a
@@ -66,6 +68,8 @@ export function snapshotTable(): PriceTable {
  * Never throws.
  */
 export async function fetchModelPrices(): Promise<PriceTable> {
+  if (process.env.BERNSTEIN_OFFLINE_BUILD === '1') return snapshotTable();
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {

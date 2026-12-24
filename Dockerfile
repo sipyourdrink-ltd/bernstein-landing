@@ -10,7 +10,7 @@ RUN npm ci --prefer-offline --no-audit --no-fund
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN BERNSTEIN_OFFLINE_BUILD=1 npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production

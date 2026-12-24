@@ -13,6 +13,7 @@
  *
  * Coverage:
  *   - happy path returns live rows and a fresh timestamp
+ *   - offline builds return the dated snapshot without a request
  *   - fetch rejects (network down, DNS, abort) returns the snapshot
  *   - non-2xx returns the snapshot
  *   - malformed body (not JSON, no `data`, empty `data`) returns the snapshot
@@ -68,6 +69,23 @@ test('a good payload returns live rows and a fresh timestamp', async () => {
     new Date(table.fetchedAt).getTime() >= before,
     'fetchedAt should be stamped at read time, not carried from the snapshot',
   );
+});
+
+test('an offline build uses the dated snapshot without fetching', async (t) => {
+  const previous = process.env.BERNSTEIN_OFFLINE_BUILD;
+  process.env.BERNSTEIN_OFFLINE_BUILD = '1';
+  t.after(() => {
+    if (previous === undefined) delete process.env.BERNSTEIN_OFFLINE_BUILD;
+    else process.env.BERNSTEIN_OFFLINE_BUILD = previous;
+  });
+
+  let requests = 0;
+  const table = await withFetch(async () => {
+    requests += 1;
+    throw new Error('Unexpected pricing request');
+  }, fetchModelPrices);
+  assert.equal(requests, 0);
+  assert.deepEqual(table, snapshotTable());
 });
 
 test('a rejected fetch returns the snapshot', async () => {
