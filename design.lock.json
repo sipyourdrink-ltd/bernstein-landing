@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "sipyourdrink-ltd/design",
-  "ref": "2ada0501d64d89862822fe046404fade586e1503",
+  "ref": "69bdaa4dbe09858979e8c0940f6d58ed65f64a68",
   "hygienePaths": [
     "app",
     "components",
@@ -23,7 +23,7 @@
     },
     "styles/syd-tokens.css": {
       "upstream": "v1/tokens/syd-tokens.css",
-      "sha256": "f4ea1567e5baa5a0e14f8114d18de16bbb07ec040ee0f39d14e77abbd6f96c1a"
+      "sha256": "dc1319558af9a1ac12c548e32dfb15d03fcdf25c9df4798c38ef2286917daf0d"
     },
     "styles/syd-blocks.css": {
       "upstream": "v1/targets/css/syd-blocks.css",
@@ -31,15 +31,15 @@
     },
     "styles/quick-install.css": {
       "upstream": "v1/targets/css/quick-install.css",
-      "sha256": "5e58f170add3e0563bcc68d593ce2cea278502e744236411f8971fe3167c6426"
+      "sha256": "189d40e764daa0008c53cb6f6ce8b46127e2b9e4c37ee9d191e263ab528153d9"
     },
     "public/quick-install.js": {
       "upstream": "v1/targets/js/quick-install.js",
-      "sha256": "7338c747518390278a24517e5aa07eb9eeb546a33fc85bf07c09bbcc4166bee0"
+      "sha256": "ced4368abe1be7bb0203351124dc5ebab93d0e2a14232cf0feed11952cf57ade"
     },
     "styles/illustrations.css": {
       "upstream": "v1/targets/css/illustrations.css",
-      "sha256": "0289654a9cbd2eb9ec86c7b3a3fb82805554433ff71acb075c2ea610a4845d26"
+      "sha256": "675baa29c0464abcffe66257ad2e6214da8356d008ed6880a15bb1aa0b2f70e6"
     },
     "components/design/Illustrations.tsx": {
       "upstream": "v1/targets/react/Illustrations.tsx",

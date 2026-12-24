@@ -138,6 +138,57 @@ test('a rejected write exposes the same selectable text and focuses it', async (
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('pipx install bernstein');
 });
 
+test('a late command copy failure keeps the next keyboard control focused', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise((_, reject) => {
+      document.addEventListener('test-reject-copy', () => reject(new Error('denied')), { once: true });
+    });
+  });
+  const panel = page.locator('#quick-install');
+  await panel.getByRole('radio', { name: 'pipx' }).click();
+  const command = panel.locator('#install-body-pipx');
+  const init = panel.getByRole('button', { name: 'Copy bernstein init command' });
+  await command.getByRole('button').focus();
+  await init.evaluate(node => {
+    window.scrollBy({ top: node.getBoundingClientRect().bottom - innerHeight + 1, behavior: 'instant' });
+  });
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(init).toBeFocused();
+  await expect(init).toBeInViewport({ ratio: 0.99 });
+  await page.evaluate(() => document.dispatchEvent(new Event('test-reject-copy')));
+  await expect(command.getByRole('status')).toContainText('Copy unavailable');
+  await expect(init).toBeFocused();
+  await expect(init).toBeInViewport({ ratio: 0.99 });
+});
+
+test('an earlier failed copy cannot overwrite the latest command result', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    let attempts = 0;
+    navigator.clipboard.writeText = () => {
+      if (attempts++ > 0) return Promise.resolve();
+      return new Promise((_, reject) => {
+        document.addEventListener('test-reject-copy', () => reject(new Error('denied')), { once: true });
+      });
+    };
+  });
+  const panel = page.locator('#quick-install');
+  await panel.getByRole('radio', { name: 'pipx' }).click();
+  const command = panel.locator('#install-body-pipx');
+  const button = command.getByRole('button');
+  await button.click();
+  await button.click();
+  await expect(button).toHaveAccessibleName('Copied');
+  await page.evaluate(() => document.dispatchEvent(new Event('test-reject-copy')));
+  await expect(button).toHaveAccessibleName('Copied');
+  await expect(command.getByRole('status')).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test('a blocked design script leaves the complete manual guide', async ({ page }) => {
   await page.route('**/quick-install.js', route => route.abort());
   await page.goto('/');

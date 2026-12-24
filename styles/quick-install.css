@@ -15,12 +15,17 @@
 }
 [data-quick-install] .quick-head h2 { margin: 0; font-size: 26px; }
 [data-quick-install] :is(.quick-head a, .quick-view) {
-  color: var(--qi-text); font: inherit; font-size: 14px; text-underline-offset: 3px;
+  color: var(--qi-text); font: inherit; font-size: 14px; text-underline-offset: 3px; min-inline-size: 44px;
 }
-[data-quick-install] .quick-head a { margin-inline-start: auto; }
-[data-quick-install] .quick-options { display: flex; max-width: 100%; gap: 20px; }
+[data-quick-install] :is(.quick-head a, .quick-view, .quick-copy) { min-block-size: 44px; }
+[data-quick-install] .quick-head a {
+  display: inline-flex; align-items: center; gap: 0.35em; margin-inline-start: auto;
+}
+[data-quick-install] .quick-options {
+  display: flex; flex-wrap: wrap; max-width: 100%; gap: var(--syd-space-1, 4px) 20px;
+}
 [data-quick-install] .quick-options button {
-  background: transparent; font: inherit; min-width: 0; border: 0; cursor: pointer;
+  background: transparent; font: inherit; min-width: 0; border: 0; cursor: pointer; overflow-wrap: break-word;
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 48px; padding: 6px 2px 4px; border-bottom: 2px solid transparent;
   color: var(--muted, var(--syd-muted)); font-size: 14px; font-weight: 500;
@@ -33,7 +38,7 @@
 }
 [data-quick-install] .quick-row p { flex: 1 1 22em; margin: 0; font-size: 15px; }
 [data-quick-install] .quick-view {
-  cursor: pointer; background: transparent; padding: 0; border: 0; text-decoration: underline; min-height: 36px;
+  cursor: pointer; background: transparent; padding: 0; border: 0; text-decoration: underline;
 }
 [data-quick-install] .quick-view:hover { color: var(--foreground, var(--syd-ink)); text-decoration-thickness: 2px; }
 [data-quick-install] .quick-copy {
@@ -49,11 +54,10 @@
 @media (max-width: 960px) {
   [data-quick-install] :is(.quick-head, .quick-row) { padding-inline: 14px; }
   [data-quick-install] .quick-head { padding-top: 12px; }
-  [data-quick-install] .quick-options { order: 1; width: 100%; gap: 12px; justify-content: space-between; }
-  [data-quick-install] .quick-options button { font-size: 13px; }
+  [data-quick-install] .quick-options { order: 1; width: 100%; column-gap: 12px; justify-content: space-between; }
+  [data-quick-install] .quick-options button { flex: 1 1 min-content; font-size: 13px; }
   [data-quick-install] .quick-row p { flex-basis: 100%; }
   [data-quick-install] .quick-copy { margin-inline-start: auto; }
-  [data-quick-install] :is(.quick-view, .quick-copy) { min-height: 44px; }
 }
 @media (forced-colors: active) {
   [data-quick-install] .quick-options [aria-checked="true"] { border-color: Highlight; text-decoration: underline; }

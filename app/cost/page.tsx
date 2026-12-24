@@ -138,8 +138,7 @@ export default async function CostPage() {
                 </>
               ) : (
                 <>
-                  the live catalogue did not answer on this render, so
-                  this is the committed fallback copy from {pricesDate}.
+                  this is the committed price snapshot from {pricesDate}.
                   it may be stale.
                 </>
               )}{' '}

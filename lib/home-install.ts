@@ -47,7 +47,7 @@ export function homeInstall(id: TranslatedIntro['id']): string {
   const text = labels[id];
   const messages = escape(JSON.stringify({
     viewPrompt: copy.showPrompt, hidePrompt: text.hidePrompt,
-    copied: copy.copied, unavailable: copy.copyUnavailable,
+    copied: copy.copied, unavailable: copy.copyUnavailable, unavailableHidden: copy.copyUnavailableHidden,
   }));
   function button(target: string, label: string, aria: string, prompt = false): string {
     return `<button type="button" class="${prompt ? 'quick-copy' : 'v2-install-copy'}" data-copy="${target}" data-idle-label="${escape(label)}" data-idle-aria="${escape(aria)}" aria-label="${escape(aria)}" aria-live="polite" hidden>${icon('copy', 16)}${icon('check', 16, true)}<span data-copy-label>${escape(label)}</span></button>`;

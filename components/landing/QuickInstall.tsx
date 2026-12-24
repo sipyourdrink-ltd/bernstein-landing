@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { SydIcon } from '@/components/icons/SydIcon';
 import { AGENT_INSTALL_PROMPT } from '@/lib/agent-install-prompt';
 import '@/styles/quick-install.css';
@@ -15,28 +15,58 @@ const METHODS = [
 const INIT = 'bernstein init';
 const DOCKER_NOTE = 'Runs the server inside Docker. The CLI stays in the container. No project folder or port is shared.';
 const AGENT_HINT = 'We recommend Claude Code for this prompt. You can also use another coding assistant. Review its plan before approving any changes.';
+type CopyOutcome = 'copied' | 'manual';
 
 /* Keep the site's individual command and init copy targets. A copy of the
    prompt never matches the command analytics allowlist. */
 function CommandRow({ id, command }: { id: string; command: string }) {
   const text = useRef<HTMLElement>(null);
-  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const copySequence = useRef(0);
+  const focusBeforeFeedback = useRef<{ element: Element; fullyVisible: boolean } | undefined>(undefined);
+  const [feedback, setFeedback] = useState<{ outcome: CopyOutcome }>();
+  const status = feedback?.outcome;
   const init = id === 'init';
 
-  useEffect(() => {
-    if (status === 'idle') return;
-    const timer = setTimeout(() => setStatus('idle'), status === 'copied' ? 1800 : 6000);
-    return () => clearTimeout(timer);
-  }, [status]);
+  const showFeedback = useCallback((outcome?: CopyOutcome) => {
+    const element = document.activeElement;
+    const bounds = element?.getBoundingClientRect();
+    focusBeforeFeedback.current = element && bounds && bounds.top < innerHeight && bounds.bottom > 0
+      ? { element, fullyVisible: bounds.top >= 0 && bounds.bottom <= innerHeight }
+      : undefined;
+    setFeedback(outcome ? { outcome } : undefined);
+  }, []);
 
-  async function copy() {
+  useLayoutEffect(() => {
+    const previous = focusBeforeFeedback.current;
+    focusBeforeFeedback.current = undefined;
+    if (!previous || document.activeElement !== previous.element) return;
+    const { top, bottom } = previous.element.getBoundingClientRect();
+    const isClipped = top < 0 || bottom > innerHeight;
+    if (bottom <= 0 || top >= innerHeight || (previous.fullyVisible && isClipped)) {
+      previous.element.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [feedback]);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => showFeedback(), feedback.outcome === 'copied' ? 1800 : 6000);
+    return () => clearTimeout(timer);
+  }, [feedback, showFeedback]);
+
+  async function copy(event: MouseEvent<HTMLButtonElement>) {
+    const button = event.currentTarget;
+    const request = ++copySequence.current;
+    showFeedback();
+    let outcome: CopyOutcome = 'copied';
     try {
       await navigator.clipboard.writeText(command);
-      setStatus('copied');
     } catch {
-      const code = text.current;
-      if (!code?.getClientRects().length) return;
-      setStatus('manual');
+      outcome = 'manual';
+    }
+    const code = text.current;
+    if (request !== copySequence.current || !code?.getClientRects().length) return;
+    showFeedback(outcome);
+    if (outcome === 'manual' && document.activeElement === button) {
       code.focus();
       window.getSelection()?.selectAllChildren(code);
     }
