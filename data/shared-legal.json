@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "9865bda7e4cc22066a9deed64a68f88f1a157aaa",
+  "ref": "425e681dbdba24ba7ba3c18461f335ad16262981",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -446,7 +446,7 @@
             "heading": "7. E-mail updates, server logs, and third parties",
             "paragraphs": [
               "The newsletter form (GDPR Art. 6(1)(a) consent) sends the e-mail address you enter to /api/notify on this site. When configured, that service adds the address to the newsletter list stored with Resend and sends a confirmation e-mail through Resend. The address is collected for the newsletter. You may withdraw consent at any time (GDPR Art. 7(3)): the unsubscribe link marks your contact as unsubscribed; it does not delete the stored address. To request full deletion, write to forte@bernstein.run.",
-              "Server logs and CSP reports: A question included in a page address can reach servers when that address is requested. The web server's access-log fields and retention period are not specified by the site code. If your browser blocks something on this site under its content security policy, it may send a report to /api/csp-report. The site writes the policy directive, the blocked address, the page address, the policy disposition, the source file and line, and a code sample from accepted reports to its server log, limiting each field to 300 characters. Your IP address is used in memory to limit how many reports are accepted; the handler does not add it as a separate log field."
+              "Server logs and CSP reports: A question included in a page address can reach servers when that address is requested. The web server's access-log fields and retention period are not specified by the site code. If your browser blocks something on this site under its content security policy, it may send a report to /api/csp-report. For each accepted report, the site logs only fixed categories for the policy directive, blocked resource, page, policy disposition and source. Same-site addresses are reduced to fixed route categories; other resource addresses are reduced to fixed kinds. The handler does not log raw addresses, query strings, fragments, line numbers or code samples. Your IP address is used in memory to limit how many reports are accepted; the handler does not add it as a separate log field."
             ],
             "bullets": [
               "Cloudflare, Inc. (EU/US) and Netcup GmbH (EU) are named in the site's service information as its CDN and hosting providers (transfers safeguarded under EU adequacy for Netcup EU and the EU-US Data Privacy Framework / SCCs for Cloudflare). Cloudflare sits in front of every public request and may attach edge headers such as Network Error Logging; this repository's code does not load Cloudflare browser analytics or challenge widgets, and does not establish provider request logging or cookie behaviour.",
@@ -545,7 +545,7 @@
             "heading": "7. Рассылка по электронной почте, серверные журналы и третьи лица",
             "paragraphs": [
               "Форма подписки на рассылку, основанная на согласии по ст. 6(1)(a) GDPR, отправляет введённый вами адрес электронной почты на /api/notify на этом сайте. Если сервис настроен, он добавляет адрес в список рассылки, который хранится в Resend, и отправляет письмо с подтверждением через Resend. Адрес собирается для рассылки. Вы можете в любой момент отозвать согласие (ст. 7(3) GDPR). Ссылка для отписки помечает ваш контакт как отписавшийся. Сохранённый адрес при этом не удаляется. Чтобы запросить полное удаление, напишите на forte@bernstein.run.",
-              "Серверные журналы и отчёты CSP. Если в адресе страницы есть вопрос, он может попасть на серверы при запросе этого адреса. Код сайта не определяет поля журнала доступа веб-сервера и срок его хранения. Если политика безопасности контента браузера блокирует что-либо на этом сайте, браузер может отправить отчёт на /api/csp-report. Из принятых отчётов сайт записывает в серверный журнал директиву политики, заблокированный адрес, адрес страницы, режим применения политики, исходный файл и номер строки, а также образец кода. Каждое поле ограничено 300 символами. Ваш IP-адрес используется в оперативной памяти для ограничения числа принимаемых отчётов. Обработчик не добавляет его в журнал отдельным полем."
+              "Серверные журналы и отчёты CSP. Если в адресе страницы есть вопрос, он может попасть на серверы при запросе этого адреса. Код сайта не определяет поля журнала доступа веб-сервера и срок его хранения. Если политика безопасности контента браузера блокирует что-либо на этом сайте, браузер может отправить отчёт на /api/csp-report. Для каждого принятого отчёта сайт записывает только фиксированные категории директивы политики, заблокированного ресурса, страницы, режима применения политики и источника. Адреса этого сайта сводятся к фиксированным категориям маршрутов; остальные адреса ресурсов — к фиксированным типам. Обработчик не записывает исходные адреса, строки запроса, фрагменты, номера строк или образцы кода. Ваш IP-адрес используется в оперативной памяти для ограничения числа принимаемых отчётов. Обработчик не добавляет его в журнал отдельным полем."
             ],
             "bullets": [
               "Cloudflare, Inc. (ЕС/США) и Netcup GmbH (ЕС) указаны в сведениях о сайте как поставщики CDN и хостинга. При передаче данных применяются следующие гарантии: для Netcup в ЕС — признание ЕС достаточности защиты данных, для Cloudflare — EU-US Data Privacy Framework / SCCs (стандартные договорные положения). Все публичные запросы проходят через Cloudflare, который может добавлять заголовки на пограничном сервере, например Network Error Logging. Код этого репозитория не загружает браузерную аналитику Cloudflare или виджеты проверки и не позволяет установить, как поставщик ведёт журналы запросов или использует файлы cookie.",
@@ -564,7 +564,7 @@
             ]
           }
         ],
-        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
+        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
       },
       "hi": {
         "lang": "hi",
@@ -645,7 +645,7 @@
             "heading": "7. ईमेल अपडेट, सर्वर लॉग और तीसरे पक्ष",
             "paragraphs": [
               "न्यूज़लेटर फ़ॉर्म (GDPR अनुच्छेद 6(1)(a) के तहत सहमति) आपका डाला हुआ ईमेल पता इस साइट के /api/notify पर भेजता है। कॉन्फ़िगर होने पर वह सेवा पता Resend में रखी न्यूज़लेटर सूची में जोड़ती है और Resend के ज़रिए पुष्टि का ईमेल भेजती है। यह पता न्यूज़लेटर के लिए इकट्ठा किया जाता है। आप किसी भी समय सहमति वापस ले सकते हैं (GDPR अनुच्छेद 7(3))। सदस्यता छोड़ने वाला लिंक आपकी संपर्क प्रविष्टि में दर्ज करता है कि आपने सदस्यता छोड़ दी है। इससे संग्रहीत पता मिटता नहीं है। पूरी तरह मिटाने का अनुरोध करने के लिए forte@bernstein.run पर लिखें।",
-              "सर्वर लॉग और CSP रिपोर्ट। पृष्ठ के पते में शामिल सवाल उस पते का अनुरोध होने पर सर्वरों तक पहुँच सकता है। साइट का कोड यह तय नहीं करता कि वेब सर्वर के एक्सेस लॉग में कौन-से फ़ील्ड हैं या वे कितने समय तक रखे जाते हैं। अगर आपका ब्राउज़र अपनी कंटेंट सुरक्षा नीति के तहत इस साइट पर कुछ ब्लॉक करता है, तो वह /api/csp-report पर रिपोर्ट भेज सकता है। साइट स्वीकृत रिपोर्टों से नीति का निर्देश, ब्लॉक किया गया पता, पृष्ठ का पता, नीति कैसे लागू हुई, स्रोत फ़ाइल और लाइन, और कोड का एक नमूना सर्वर लॉग में लिखती है। हर फ़ील्ड अधिकतम 300 वर्णों का होता है। स्वीकृत रिपोर्टों की संख्या सीमित करने के लिए आपका IP पता मेमोरी में इस्तेमाल होता है। हैंडलर इसे लॉग में अलग फ़ील्ड के रूप में नहीं जोड़ता।"
+              "सर्वर लॉग और CSP रिपोर्ट। पृष्ठ के पते में शामिल सवाल उस पते का अनुरोध होने पर सर्वरों तक पहुँच सकता है। साइट का कोड यह तय नहीं करता कि वेब सर्वर के एक्सेस लॉग में कौन-से फ़ील्ड हैं या वे कितने समय तक रखे जाते हैं। अगर आपका ब्राउज़र अपनी कंटेंट सुरक्षा नीति के तहत इस साइट पर कुछ ब्लॉक करता है, तो वह /api/csp-report पर रिपोर्ट भेज सकता है। हर स्वीकृत रिपोर्ट के लिए साइट केवल नीति निर्देश, ब्लॉक किए गए संसाधन, पृष्ठ, नीति की कार्रवाई और स्रोत की निश्चित श्रेणियाँ लॉग करती है। इसी साइट के पतों को निश्चित रूट श्रेणियों तक सीमित किया जाता है; अन्य संसाधन पतों को निश्चित प्रकारों में बदला जाता है। हैंडलर मूल पते, क्वेरी स्ट्रिंग, फ़्रैगमेंट, लाइन नंबर या कोड के नमूने लॉग नहीं करता। स्वीकृत रिपोर्टों की संख्या सीमित करने के लिए आपका IP पता मेमोरी में इस्तेमाल होता है। हैंडलर इसे लॉग में अलग फ़ील्ड के रूप में नहीं जोड़ता।"
             ],
             "bullets": [
               "साइट की सेवा संबंधी जानकारी में Cloudflare, Inc. (EU/US) और Netcup GmbH (EU) को CDN और होस्टिंग प्रदाता बताया गया है। डेटा हस्तांतरण की सुरक्षा Netcup EU के लिए EU के पर्याप्तता संबंधी निर्णय और Cloudflare के लिए EU-US Data Privacy Framework / SCCs (मानक संविदात्मक धाराएँ) के तहत की जाती है। हर सार्वजनिक अनुरोध Cloudflare से होकर गुज़रता है। Cloudflare Network Error Logging जैसे एज हेडर जोड़ सकता है। इस रिपॉज़िटरी का कोड Cloudflare के ब्राउज़र एनालिटिक्स या सत्यापन विजेट लोड नहीं करता। इससे यह स्थापित नहीं होता कि प्रदाता अनुरोधों के लॉग या कुकी का प्रबंधन कैसे करता है।",
@@ -664,7 +664,7 @@
             ]
           }
         ],
-        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
+        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
       },
       "zh-Hans": {
         "lang": "zh-Hans",
@@ -745,7 +745,7 @@
             "heading": "7. 电子邮件更新、服务器日志与第三方",
             "paragraphs": [
               "订阅邮件表单（根据 GDPR 第 6(1)(a) 条取得同意）会将您填写的邮箱地址发送到本网站的 /api/notify。配置该服务后，它会将地址添加到存储于 Resend 的订阅名单，并通过 Resend 发送确认邮件。收集邮箱地址的目的是发送订阅邮件。您可随时撤回同意（GDPR 第 7(3) 条）。退订链接会将您的联系人状态标记为已退订，已存储的地址不会因此被删除。如需请求彻底删除，请发邮件至 forte@bernstein.run。",
-              "服务器日志与 CSP 报告。页面地址中包含的问题可能随对该地址的请求传给服务器。网站代码未规定 Web 服务器访问日志的字段或保留期限。如果您的浏览器根据其内容安全策略阻止了本网站上的某项内容，它可能向 /api/csp-report 发送报告。对于接受的报告，网站会将策略指令、被阻止的地址、页面地址、策略处置方式、源文件及行号和一段代码示例写入服务器日志，每个字段最多 300 个字符。系统在内存中使用您的 IP 地址来限制接受报告的数量。处理程序不会将它作为单独字段写入日志。"
+              "服务器日志与 CSP 报告。页面地址中包含的问题可能随对该地址的请求传给服务器。网站代码未规定 Web 服务器访问日志的字段或保留期限。如果您的浏览器根据其内容安全策略阻止了本网站上的某项内容，它可能向 /api/csp-report 发送报告。对于每份接受的报告，网站只记录策略指令、被阻止资源、页面、策略处置方式和来源的固定类别。同站地址会归入固定路由类别；其他资源地址会归入固定类型。处理程序不记录原始地址、查询字符串、片段、行号或代码示例。系统在内存中使用您的 IP 地址来限制接受报告的数量。处理程序不会将它作为单独字段写入日志。"
             ],
             "bullets": [
               "网站服务信息列明 Cloudflare, Inc.（EU/US）和 Netcup GmbH（EU）为 CDN 与托管提供商。对于 Netcup EU，数据传输依据欧盟充分性认定获得保障。对于 Cloudflare，数据传输依据 EU-US Data Privacy Framework / SCCs（标准合同条款）获得保障。所有公开请求都经过 Cloudflare，Cloudflare 可能添加 Network Error Logging 等边缘响应头。本代码库的代码不会加载 Cloudflare 浏览器分析或验证小部件，也无法确定提供商如何记录请求日志或使用 Cookie。",
@@ -764,7 +764,7 @@
             ]
           }
         ],
-        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
+        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
       }
     }
   }

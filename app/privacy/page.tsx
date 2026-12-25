@@ -289,13 +289,15 @@ export default function PrivacyPage() {
             <p>
               If your browser blocks something on this site under its content
               security policy, it may send a report to{' '}
-              <code>/api/csp-report</code>. The site writes the policy
-              directive, the blocked address, the page address, the policy
-              disposition, the source file and line, and a code sample from
-              accepted reports to its server log, limiting each field to
-              300 characters. Your IP address is used in memory to limit how
-              many reports are accepted; the handler does not add it as a
-              separate log field.
+              <code>/api/csp-report</code>. For each accepted report, the site
+              logs only fixed categories for the policy directive, blocked
+              resource, page, policy disposition and source. Same-site
+              addresses are reduced to fixed route categories; other resource
+              addresses are reduced to fixed kinds. The handler does not log
+              raw addresses, query strings, fragments, line numbers or code
+              samples. Your IP address is used in memory to limit how many
+              reports are accepted; the handler does not add it as a separate
+              log field.
             </p>
             <ul>
               <li>
