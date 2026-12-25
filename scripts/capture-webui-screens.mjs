@@ -22,8 +22,9 @@
  * components/landing/webui-screens-data.ts (the test enforces it).
  *
  * Uses @playwright/test (already a devDependency) and sharp (already in
- * the tree via next). Set PLAYWRIGHT_CHROMIUM_PATH as for `npm run
- * test:e2e`, or run `npx playwright install chromium` once.
+ * the tree via next). Uses the Playwright-managed headless shell
+ * (`npx playwright install chromium-headless-shell` once); no
+ * PLAYWRIGHT_CHROMIUM_PATH needed.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -92,6 +93,9 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
+    // Stable Chrome on macOS code-sign-clones its .app per launch and leaks
+    // the clone when killed; this flag disables that.
+    args: ['--disable-features=MacAppCodeSignClone'],
   });
   const manifest = {
     source: `${ORIGIN}/ui/`,
