@@ -170,13 +170,14 @@ export default function PrivacyPage() {
               here.
             </p>
             <p>
-              The docs assistant&rsquo;s server proxy also has a separate
-              analytics path, enabled when an analytics website ID is
-              configured. After a completed answer it sends a{' '}
+              Once the paired server privacy overlay is deployed and verified,
+              the docs assistant&rsquo;s proxy will no longer send optional
+              completion records or server-side <code>chat.message</code> analytics.
+              Until then, the configured proxy can send a{' '}
               <code>chat.message</code> event with the model, timing, question
               and answer lengths, token counts, language, message position,
               cache status, similarity score and whether the answer was
-              declined. It forwards the IP address, user agent and browser
+              declined after a completed answer. It forwards the IP address, user agent and browser
               language with that event, but no question or answer text.
               The browser opt-out below does not control this server request.
             </p>
@@ -191,8 +192,8 @@ export default function PrivacyPage() {
               <code>localStorage.setItem(&apos;umami.disabled&apos;, &apos;1&apos;)</code>
               . The site&rsquo;s browser hook then drops tracker requests,
               including page views, outbound clicks, install-copy events and
-              AI-referral events. This does not stop the docs
-              assistant&rsquo;s server analytics. To turn browser analytics
+              AI-referral events. Before the paired overlay is deployed and
+              verified, this does not stop the docs assistant&rsquo;s server analytics. To turn browser analytics
               back on, run{' '}
               <code>localStorage.removeItem(&apos;umami:disabled&apos;)</code>
               {' '}and{' '}
@@ -218,10 +219,10 @@ export default function PrivacyPage() {
               The site&rsquo;s proxy forwards the question (trimmed to 500
               characters), up to eight earlier messages (each capped at 2,000
               characters), and the locale <code>en</code> to the answering
-              service. When completion logging is configured, it also sends
-              the question, response identifier, model, timing, locale and
-              whether the answer was declined to that service in a completion
-              record. The proxy&rsquo;s separate full-text conversation log
+              service. Until the paired server privacy overlay is deployed and
+              verified, configured completion logging can also send the question,
+              response identifier, model, timing, locale and whether the answer
+              was declined to that service in a completion record. The proxy&rsquo;s separate full-text conversation log
               writer is disabled. Cache duration and record deletion periods are
               not established by this proxy code.
             </p>
