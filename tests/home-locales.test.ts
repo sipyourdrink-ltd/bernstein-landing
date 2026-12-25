@@ -15,6 +15,7 @@ test('footer credits and the machine-readable navigation name are localized', as
     const html = await localizedHomeResponse(locale.id).text();
     for (const value of [copy.ownerCredit, copy.kindness, copy.namesake]) assert.ok(html.includes(value));
     assert.ok(html.includes(`aria-label="${copy.machineFiles}"`));
+    assert.ok(html.includes(`href="${locale.path}/privacy"`), `${locale.id}: privacy link must use the matching language`);
     assert.doesNotMatch(html, /Made by one person|Please be kind|Named for Leonard Bernstein|aria-label="Machine-readable files"/);
   }
 });

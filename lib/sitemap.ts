@@ -258,6 +258,12 @@ export async function buildSitemapUrls(
       changefreq: 'monthly',
       priority: 0.3,
     },
+    ...['/ru/privacy', '/hi/privacy', '/zh-hans/privacy'].map(path => ({
+      loc: `${SITEMAP_SITE_URL}${path}`,
+      lastmod: PRIVACY_LAST_MOD,
+      changefreq: 'monthly' as const,
+      priority: 0.3,
+    })),
     {
       loc: `${SITEMAP_SITE_URL}/terms`,
       lastmod: TERMS_LAST_MOD,
