@@ -44,29 +44,16 @@ function checkCleaner(script: InlineScript, callback: ts.FunctionExpression | ts
   if (!optedOutFn || !/^functionoptedOut\(v\)\{returnv===(['"])true\1\|\|v===(['"])1\2;\}$/.test(compact(optedOutFn))) {
     issues.push(`${script.location(optedOutFn ?? callback)}: opt-out helper must accept both 'true' and '1'`);
   }
-  const cleaner = ts.isBlock(containingBlock) && containingBlock.statements.find(
-    (node): node is ts.FunctionDeclaration => ts.isFunctionDeclaration(node) && node.name?.text === 'clean');
-  const attempt = cleaner ? cleaner.body?.statements[0] : undefined;
-  const steps = attempt && ts.isTryStatement(attempt) ? attempt.tryBlock.statements : [];
-  const [address, filterParams, stripHash, returned] = steps;
-  const parsed = address && ts.isVariableStatement(address) ? address.declarationList.declarations[0] : undefined;
-  if (steps.length !== 4 || parsed?.name.getText() !== 'x' || compact(parsed.initializer) !== 'newURL(u,window.location.href)'
-    || !filterParams || !ts.isExpressionStatement(filterParams)
-    || compact(filterParams.expression) !== 'Array.from(x.searchParams.keys()).forEach(function(k){if(allow.indexOf(k)===-1)x.searchParams.delete(k);})'
-    || !stripHash || !ts.isExpressionStatement(stripHash)
-    || !/^x\.hash=(['"])\1$/.test(compact(stripHash.expression))
-    || !returned || !ts.isReturnStatement(returned) || compact(returned.expression) !== 'x.toString()') {
-    issues.push(`${script.location(returned ?? callback)}: the URL cleaner must keep only documented UTM parameters, strip the hash, and return the cleaned address`);
+  const cleaner = ts.isBlock(containingBlock) ? containingBlock.statements.find(
+    (node): node is ts.FunctionDeclaration => ts.isFunctionDeclaration(node) && node.name?.text === 'clean') : undefined;
+  if (!cleaner || compact(cleaner) !== "functionclean(u){try{varx=newURL(u,window.location.href);if(x.origin!=='https://bernstein.run')return'';varp=x.pathname;if(p.length>1&&p.endsWith('/'))p=p.slice(0,-1);if(p.indexOf('/blog/')===0)p='/blog';if(p.indexOf('/q/')===0)p='/q';varpaths=['/','/ru','/zh-hans','/hi','/blog','/q','/built-with','/cli-quickstart','/404','/sponsors','/third-party-notices','/docs/cli','/about','/spec/agent-failure-taxonomy/v0.1','/terms','/cost','/privacy','/tools/agent-md-bench','/spec-driven'];if(paths.indexOf(p)===-1)p='/other';return'https://bernstein.run'+p;}catch(_){return'';}}") {
+    issues.push(`${script.location(cleaner ?? callback)}: the URL cleaner must use fixed paths and remove query and fragment`);
   }
   const refCleaner = ts.isBlock(containingBlock)
-    ? containingBlock.statements.find(
-        (node): node is ts.FunctionDeclaration => ts.isFunctionDeclaration(node) && node.name?.text === 'cleanRef',
-      )
+    ? containingBlock.statements.find((node): node is ts.FunctionDeclaration => ts.isFunctionDeclaration(node) && node.name?.text === 'cleanRef')
     : undefined;
-  const expectedRefCleaner =
-    "functioncleanRef(r){if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(r))return'';try{varx=newURL(r);if(x.protocol!=='https:'&&x.protocol!=='http:')return'';returnclean(x.toString());}catch(_){return'';}}";
-  if (!refCleaner || compact(refCleaner).replace(/"/g, "'") !== expectedRefCleaner) {
-    issues.push(`${script.location(refCleaner ?? callback)}: the referrer cleaner must require an explicit http(s) scheme before cleaning`);
+  if (!refCleaner || compact(refCleaner) !== "functioncleanRef(r){if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(r))return'';try{varx=newURL(r);if(x.protocol!=='https:')return'';varknown={'google.com':'https://google.com/','www.google.com':'https://google.com/','github.com':'https://github.com/','chatgpt.com':'https://chatgpt.com/','claude.ai':'https://claude.ai/'};returnObject.prototype.hasOwnProperty.call(known,x.hostname)?known[x.hostname]:'';}catch(_){return'';}}") {
+    issues.push(`${script.location(refCleaner ?? callback)}: the referrer cleaner must use fixed HTTPS source categories`);
   }
 }
 
@@ -75,14 +62,16 @@ function checkCallbackFlow(script: InlineScript, callback: ts.FunctionExpression
   const [, guard, clone] = flow;
   const rejected = guard && ts.isIfStatement(guard) ? guard.thenStatement : undefined;
   const earlyReturn = rejected && ts.isBlock(rejected) && rejected.statements.length === 1 ? rejected.statements[0] : rejected;
-  if (!guard || !ts.isIfStatement(guard) || !/^!payload\|\|typeofpayload!==(['"])object\1$/.test(compact(guard.expression))
-    || guard.elseStatement || !earlyReturn || !ts.isReturnStatement(earlyReturn) || compact(earlyReturn.expression) !== 'payload') {
+  if (!guard || !ts.isIfStatement(guard) || !/^!payload\|\|typeofpayload!==(['"])object\1\|\|Array\.isArray\(payload\)$/.test(compact(guard.expression))
+    || guard.elseStatement || !earlyReturn || !ts.isReturnStatement(earlyReturn) || compact(earlyReturn.expression) !== 'null') {
     issues.push(`${script.location(guard ?? callback)}: the hook must clean the payload before returning it`);
   }
   const out = clone && ts.isVariableStatement(clone) ? clone.declarationList.declarations[0] : undefined;
   const returned = flow.at(-1);
-  if (flow.length !== 7 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
-    || !returned || !ts.isReturnStatement(returned) || compact(returned.expression) !== 'out') {
+  if (flow.length !== 19 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
+    || JSON.stringify(flow.slice(3, 5).map(compact)) !== "[\"if(type!=='event')returnnull;\",\"if(out.name){vardata=out.data&&typeofout.data==='object'?out.data:{};if(out.name==='install-snippet-copy'){if(['pipx','brew','uv','docker','init'].indexOf(data.method)===-1)returnnull;out.data={method:data.method};}elseif(out.name==='ai-referral'){if(['claude.ai','chatgpt.com','perplexity.ai','gemini.google.com','copilot.microsoft.com','meta.ai','grok.com','x.ai','kagi.com','phind.com','you.com','chat.mistral.ai','chat.deepseek.com','poe.com'].indexOf(data.source)===-1)returnnull;out.data={source:data.source};}elseif(out.name==='outbound-click'){vardestinations=['github.com','pypi.org','docs.bernstein.run','yople.org','roplu.com','claude.com'];out.data={destination:destinations.indexOf(data.destination)===-1?'other':data.destination};}else{returnnull;}}\"]"
+    || JSON.stringify(flow.slice(-11).map(compact)) !== "[\"vartracker=window.document&&window.document.querySelector('script[data-before-send=\\\"umamiBeforeSend\\\"]');\",\"varwebsite=tracker&&tracker.getAttribute('data-website-id');\",\"if(!website||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(website))returnnull;\",\"varw=Number(window.screen&&window.screen.width);\",\"varh=Number(window.screen&&window.screen.height);\",\"if(!Number.isInteger(w)||!Number.isInteger(h)||w<0||h<0||w>10000||h>10000)returnnull;\",\"varlanguage=String(window.navigator.language||'').toLowerCase().split('-')[0];\",\"if(['en','ru','hi','zh','he'].indexOf(language)===-1)language='other';\",\"varresult={website:website,hostname:'bernstein.run',url:out.url||'',referrer:out.referrer||'',title:'',screen:w+'x'+h,language:language};\",\"if(out.name){result.name=out.name;result.data=out.data;}\",\"returnresult;\"]"
+    || !returned || !ts.isReturnStatement(returned) || compact(returned.expression) !== 'result') {
     issues.push(`${script.location(returned ?? callback)}: the hook must return the cleaned payload`);
   }
   const guards = flow.filter(ts.isIfStatement);
@@ -121,19 +110,9 @@ function checkHook(
   script: InlineScript, callback: ts.FunctionExpression | ts.ArrowFunction,
   privacy: ts.SourceFile, issues: string[],
 ) {
-  const scriptNodes = [...nodes(script.source)];
-  const parameters = scriptNodes.find((node): node is ts.VariableDeclaration =>
-    ts.isVariableDeclaration(node) && node.name.getText() === 'allow');
-  const queryList = parameters?.initializer;
   const paragraphs = [...nodes(privacy)].filter((node): node is ts.JsxElement =>
     ts.isJsxElement(node) && jsxTag(node) === 'p');
-  const hookDoc = paragraphs.find((node) => jsxText(node).includes('keeps only the'));
-  const documented = hookDoc ? [...codeEntries(hookDoc).keys()].sort() : [];
-  const allowed = queryList && ts.isArrayLiteralExpression(queryList)
-    ? queryList.elements.map((node) => ts.isStringLiteralLike(node) ? node.text : undefined).sort() : [];
-  if (documented.length !== 5 || JSON.stringify(allowed) !== JSON.stringify(documented)) {
-    issues.push(`${script.location(queryList ?? callback)}: allowed query parameters disagree with /privacy`);
-  }
+  const hookDoc = paragraphs.find((node) => jsxText(node).includes('removes all query parameters and fragments'));
   checkCleaner(script, callback, issues);
   checkCallbackFlow(script, callback, issues);
   const attempt = ts.isBlock(callback.body) ? callback.body.statements[0] : undefined;
