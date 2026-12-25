@@ -1,5 +1,6 @@
 import { recommendationsHtml } from './recommendations.ts';
 import { homeCopy } from './home-copy.ts';
+import { mahler2 } from './mahler2.ts';
 import { introCopy } from './intro-copy.ts';
 import { introLanguages, type TranslatedIntro } from './intro-locales.ts';
 import { WEBUI_SCREENS, WEBUI_SCREEN_SIZE, webUiScreenSrc, webUiScreenSrcSet } from '../components/landing/webui-screens-data.ts';
@@ -126,7 +127,8 @@ export function homeSections(id: TranslatedIntro['id'], posts: FeaturedPost[]): 
     [[labels[9], '/about'], [labels[10], '/.well-known/security.txt'], ['Apache 2.0', 'https://www.apache.org/licenses/LICENSE-2.0'], [copy.privacy, '/privacy'], [copy.terms, '/terms'], [copy.credits, '/third-party-notices'], ['forte@bernstein.run', 'mailto:forte@bernstein.run'], ['404', '/404']],
   ];
   const groupIds = ['footer-start', 'footer-use', 'footer-community', 'footer-legal'];
-  const siblings = ecosystem.filter(item => item.id !== 'bernstein').map(item => link(item.href, item.id === 'yople' ? copy.yople : copy.roplu)).join('');
+  const sister = mahler2(id);
+  const siblings = ecosystem.filter(item => item.id !== 'bernstein').map(item => link(item.href, item.id === 'yople' ? copy.yople : copy.roplu)).join('') + (sister ? link(sister.pageUrl, 'Mahler2') : '');
   const command = (value: string) => `<code class="v2-mono-inline" lang="en" dir="ltr" translate="no">${escape(value)}</code>`;
 
   return `<section class="v2-section v2-shots" id="web-ui" aria-labelledby="screens-heading">

@@ -6,6 +6,7 @@ import { PageSeal } from './PageSeal';
 import { Recommendations } from './Recommendations';
 import sharedLegal from '@/data/shared-legal.json';
 import ecosystem from '@/data/ecosystem.json';
+import { mahler2 } from '@/lib/mahler2';
 import { CONTRIBUTING_URL } from './beta-notice-data';
 
 const { credit, links } = sharedLegal.footer;
@@ -104,6 +105,7 @@ export function Footer() {
           {ecosystem.filter(item => item.id !== 'bernstein').map(item => (
             <a key={item.id} href={item.href}>{item.label}</a>
           ))}
+          {mahler2('en') && <a href={mahler2('en')!.pageUrl}>Mahler2</a>}
         </nav>
         <div className="footer-bottom">
           <PageSeal />

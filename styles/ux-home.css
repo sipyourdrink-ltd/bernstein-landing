@@ -126,3 +126,20 @@ main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom:
   .nav-inner:has(.home-language-links) { height:60px; }
   .nav-inner:has(.home-language-links) .nav-links { display:none; }
 }
+
+/* A quiet sister-product link follows the primary demo action. */
+.v2-sister { grid-column: 1 / -1; margin-top: var(--space-4); }
+.v2-sister a { display: flex; align-items: center; gap: var(--space-2); width: fit-content; max-width: 100%; padding: var(--space-2) var(--space-1); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
+.v2-sister-mark { flex: none; width: 1.5rem; height: 1.5rem; color: var(--accent); }
+.v2-sister-words { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.v2-sister-ask { color: var(--ink); }
+.v2-sister-go { display: inline-block; }
+.v2-sister-name { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+.v2-sister a:hover .v2-sister-name { color: var(--accent); text-decoration-color: currentColor; }
+.v2-sister a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .v2-sister { margin-block: 0 calc(-1 * var(--space-2)); }
+  .v2-sister a { min-height: 44px; padding-block: 0; margin-block: 0; }
+}
+@media (max-width: 480px) { .v2-sister-mark { display: none; } }
+@media (forced-colors: active) { .v2-sister-mark { color: LinkText; } }
