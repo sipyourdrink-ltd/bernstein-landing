@@ -23,7 +23,7 @@
  *
  *   - The endpoint is unauthenticated by construction (browsers send
  *     these without credentials), so everything below assumes the body
- *     is hostile. It is parsed, sampled into fixed fields, and never
+ *     is hostile. It is parsed, reduced to fixed categories, and never
  *     echoed back.
  *   - Per-IP rate limit. A single page load can emit a burst of
  *     violations and a script can emit an unbounded one; the cap keeps
@@ -33,11 +33,8 @@
  *     information.
  *   - Body size cap, enforced on Content-Length and again while
  *     reading, because Content-Length is attacker-controlled.
- *   - Only the fields listed in `summarise` are logged, each truncated.
- *     `sample` in particular is a slice of page source chosen by the
- *     page, so it is length-capped and only ever emitted inside
- *     JSON.stringify, which escapes newlines - a report cannot forge a
- *     second log line.
+ *   - Log only fixed directive, disposition, resource-kind, and route
+ *     categories. Never log report text, URLs, samples, or identifiers.
  *
  * The response is always 204 with no body. There is no useful failure
  * mode to report to a browser's reporting agent, and a uniform reply
@@ -50,9 +47,6 @@ export const dynamic = 'force-dynamic';
 
 /** Largest body we will read, in bytes. Real reports are ~1 KB. */
 const MAX_BODY_BYTES = 32 * 1024;
-
-/** Longest value we keep for any single logged field. */
-const MAX_FIELD_CHARS = 300;
 
 /** Most violation reports logged per IP per window. */
 const REPORTS_PER_WINDOW = 60;
@@ -84,45 +78,61 @@ function clientIp(headers: Headers): string | null {
   return xff ? xff.split(',')[0]?.trim() ?? null : null;
 }
 
-function str(value: unknown): string | undefined {
-  if (typeof value === 'string' && value.length > 0) {
-    return value.slice(0, MAX_FIELD_CHARS);
+const DIRECTIVES = new Set([
+  'default-src', 'base-uri', 'child-src', 'connect-src', 'font-src',
+  'form-action', 'frame-ancestors', 'frame-src', 'img-src', 'manifest-src',
+  'media-src', 'object-src', 'script-src', 'script-src-elem', 'script-src-attr',
+  'style-src', 'style-src-elem', 'style-src-attr', 'worker-src',
+  'report-uri', 'report-to', 'trusted-types', 'require-trusted-types-for',
+]);
+const ROUTES = new Set([
+  '/', '/ru', '/hi', '/zh-hans', '/privacy', '/terms', '/about', '/built-with',
+  '/cli-quickstart', '/cost', '/sponsors', '/third-party-notices',
+  '/spec-driven', '/spec/agent-failure-taxonomy/v0.1', '/tools/agent-md-bench',
+  '/docs/cli', '/blog', '/q', '/404',
+]);
+
+function directive(value: unknown): string {
+  if (typeof value !== 'string') return 'other';
+  const token = value.trim().split(/\s+/, 1)[0]?.toLowerCase() ?? '';
+  return DIRECTIVES.has(token) ? token : 'other';
+}
+
+function disposition(value: unknown): string {
+  return value === 'enforce' || value === 'report' ? value : 'other';
+}
+
+/** Only return fixed categories, never any part of the supplied URL. */
+function resource(value: unknown): string {
+  if (typeof value !== 'string' || !value) return 'other';
+  if (value === 'inline' || value === 'eval') return value;
+  try {
+    const url = new URL(value, 'https://bernstein.run');
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return 'other';
+    if (url.origin !== 'https://bernstein.run') return 'external';
+    let path = url.pathname;
+    if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    if (['/ru/privacy', '/hi/privacy', '/zh-hans/privacy'].includes(path)) return 'self:/privacy';
+    if (path.startsWith('/blog/')) return 'self:/blog';
+    if (path.startsWith('/q/')) return 'self:/q';
+    return ROUTES.has(path) ? `self:${path}` : 'self:/other';
+  } catch {
+    return 'other';
   }
-  if (typeof value === 'number') return String(value);
-  return undefined;
 }
 
-interface ViolationSummary {
-  directive?: string;
-  blocked?: string;
-  document?: string;
-  disposition?: string;
-  sourceFile?: string;
-  line?: string;
-  sample?: string;
-}
-
-/**
- * Flatten either wire format into the fields worth logging. Reads both
- * the kebab-case (`report-uri`) and camelCase (Reporting API) spellings
- * so callers do not have to know which arrived.
- */
-function summarise(body: Record<string, unknown>): ViolationSummary {
-  const pick = (...keys: string[]): string | undefined => {
-    for (const key of keys) {
-      const found = str(body[key]);
-      if (found !== undefined) return found;
-    }
+/** Accept both reporting formats but log fixed categories only. */
+function summarise(body: Record<string, unknown>) {
+  const pick = (...keys: string[]): unknown => {
+    for (const key of keys) if (body[key] !== undefined && body[key] !== null) return body[key];
     return undefined;
   };
   return {
-    directive: pick('effectiveDirective', 'effective-directive', 'violatedDirective', 'violated-directive'),
-    blocked: pick('blockedURL', 'blocked-uri'),
-    document: pick('documentURL', 'document-uri'),
-    disposition: pick('disposition'),
-    sourceFile: pick('sourceFile', 'source-file'),
-    line: pick('lineNumber', 'line-number'),
-    sample: pick('sample', 'script-sample'),
+    directive: directive(pick('effectiveDirective', 'effective-directive', 'violatedDirective', 'violated-directive')),
+    blocked: resource(pick('blockedURL', 'blocked-uri')),
+    document: resource(pick('documentURL', 'document-uri')),
+    disposition: disposition(pick('disposition')),
+    sourceFile: resource(pick('sourceFile', 'source-file')),
   };
 }
 
