@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = path.join(root, 'data/shared-legal.json');
-const ref = process.env.LEGAL_REF || '1836704f7adc327e88bb1f0e83b124e076022ff6';
+const ref = process.env.LEGAL_REF || '3a10c79e057c7c1ccbd2afc05c05beeb5cc0d564';
 const baseUrl = `https://raw.githubusercontent.com/sipyourdrink-ltd/legal/${ref}/v1`;
 
 async function fetchJson(relPath) {

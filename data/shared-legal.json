@@ -1,9 +1,9 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "1836704f7adc327e88bb1f0e83b124e076022ff6",
+  "ref": "3a10c79e057c7c1ccbd2afc05c05beeb5cc0d564",
   "footer": {
     "schemaVersion": 1,
-    "updatedAt": "2026-11-30",
+    "updatedAt": "2026-12-16",
     "operatorDisclosure": {
       "en": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
       "ru": "Sip Your Drink — незарегистрированное студийное имя частного лица Алекса Черныша (Alex Chernysh, Хайфа, Израиль), а не зарегистрированная компания или юридическое лицо (независимо от домена sipyourdrink.ltd и названия организации sipyourdrink-ltd на GitHub).",
@@ -46,6 +46,23 @@
         }
       ],
       "bySite": {
+        "roplu.com": [
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms/"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy/"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404.html"
+          }
+        ],
         "sipyourdrink.ltd": [
           {
             "key": "terms",
@@ -103,6 +120,23 @@
           }
         ],
         "regularcv.com": [
+          {
+            "key": "terms",
+            "label": "Terms",
+            "href": "/terms"
+          },
+          {
+            "key": "privacy",
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "key": "notFound",
+            "label": "404",
+            "href": "/404"
+          }
+        ],
+        "hireex.ai": [
           {
             "key": "terms",
             "label": "Terms",
@@ -374,7 +408,7 @@
               "The site's own code uses no session storage. The site is configured to load Umami, an open-source analytics tool, from analytics.bernstein.run when an analytics website ID is configured (processed under GDPR Article 6(1)(f) legitimate interest in privacy-preserving documentation and traffic measurement). Its script tag restricts browser collection to bernstein.run, enables data-do-not-track, and excludes URL fragments via data-exclude-hash. It is set up for page views and three custom browser events:"
             ],
             "bullets": [
-              "outbound-click, for clicks on links to other sites. The event's only custom property is destination, the bare host name of the site the link points to (for example github.com), without the link's path, query or fragment.",
+              "outbound-click, for clicks on links to other sites. The event's only custom property is destination, a fixed category for known destinations (for example github.com), or other; the link's path, query and fragment are omitted.",
               "install-snippet-copy, when you press an install command copy button on the site. The event's only custom property is method, naming which command slot was copied (pipx, brew, uv, docker or init), never clipboard text.",
               "ai-referral, sent at most once on page load when the referring page host or inbound UTM source parameter matches a fixed allowlist of AI assistant services. The event's only custom property is source, set to one of claude.ai, chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, grok.com, x.ai, kagi.com, phind.com, you.com, chat.mistral.ai, chat.deepseek.com or poe.com, with no path, query text, cookie or browser storage."
             ]
@@ -383,8 +417,8 @@
             "id": "analytics-cleaning-and-opt-out",
             "heading": "5. Payload scrubbing, server analytics, and turning analytics off",
             "paragraphs": [
-              "Before the browser tracker sends a request, the site's hook strips any URL fragment and keeps only the utm_source, utm_medium, utm_campaign, utm_content and utm_term query parameters on the page and referrer addresses. Referrer values without an explicit HTTP or HTTPS scheme are cleared rather than resolved against this site, every other query parameter (including assistant questions, tokens and ad-click identifiers) is removed before sending, and the hook drops a page view when its cleaned address matches the previous one. Some outbound project links append static UTM parameters naming the page section on bernstein.run, with no visitor identifier.",
-              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, the document title, your browser language and screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Its storage, location lookup, session identification and deletion schedule are not defined by this site's published code; no retention period is confirmed here.",
+              "Before the browser tracker sends a request, the site's hook removes all query parameters and fragments from page and referrer addresses. It replaces the page path with a fixed public route category; unknown paths become /other and individual blog and question paths become /blog or /q. Referrers from a small fixed set of known HTTPS hosts are replaced with fixed source addresses; other referrers are omitted. The hook drops a page view when its cleaned address matches the previous one. Some outbound project links append static UTM parameters naming the page section on bernstein.run, with no visitor identifier.",
+              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, an empty document title, your browser language and screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Its storage, location lookup, session identification and deletion schedule are not defined by this site's published code; no retention period is confirmed here.",
               "The docs assistant's server proxy also has a separate analytics path, enabled when an analytics website ID is configured. After a completed answer it sends a chat.message event with the model, timing, question and answer lengths, token counts, language, message position, cache status, similarity score and whether the answer was declined. It forwards the IP address, user agent and browser language with that event, but no question or answer text. The browser opt-out below does not control this server request.",
               "Turning analytics off (GDPR Art. 21): The site's browser code and hook automatically drop every tracker request (page views and events) when your browser sends Global Privacy Control or Do Not Track, or when browser storage cannot be read. You can also open your browser's developer console on this site and run localStorage.setItem('umami:disabled', 'true') or localStorage.setItem('umami.disabled', '1'). The site's browser hook then drops tracker requests, including page views, outbound clicks, install-copy events and AI-referral events. This does not stop the docs assistant's server analytics. To turn browser analytics back on, run localStorage.removeItem('umami:disabled') and localStorage.removeItem('umami.disabled'). Opting out does not stop the browser from downloading the tracker script itself from analytics.bernstein.run, which that host sees like any file request. Blocking analytics.bernstein.run in your browser blocks browser requests to that host; it does not block requests made by the site's server."
             ]

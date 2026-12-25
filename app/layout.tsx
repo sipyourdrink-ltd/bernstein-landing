@@ -194,7 +194,7 @@ export default function RootLayout({
         <link rel="me" href="https://alexchernysh.com" />
         <link rel="me" href="https://github.com/chernistry" />
         <link rel="me" href="https://x.com/alex_chernysh" />
-        {/* Analytics before-send hook (opt-out, GPC/DNT, UTM-only URL scrub) -
+        {/* Analytics before-send hook (opt-out, GPC/DNT, query-free URL scrub) -
               the tracker below calls it before every request. Setting
               `umami:disabled` or `umami.disabled` in localStorage (or
               sending Global Privacy Control / Do Not Track) causes the hook

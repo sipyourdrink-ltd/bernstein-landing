@@ -119,9 +119,7 @@ export default function PrivacyPage() {
               <li data-browser-event>
                 <code>outbound-click</code>, for clicks on links to other
                 sites. The event&rsquo;s only custom property is{' '}
-                <code>destination</code>, the bare host name of the site the
-                link points to (for example <code>github.com</code>), without
-                the link&rsquo;s path, query or fragment.
+                <code>destination</code>, a fixed category for known destinations (for example <code>github.com</code>), or <code>other</code>; the link&rsquo;s path, query and fragment are omitted.
               </li>
               <li data-browser-event>
                 <code>install-snippet-copy</code>, when you press an install
@@ -149,23 +147,19 @@ export default function PrivacyPage() {
             <h2>5. Payload scrubbing, server analytics, and turning analytics off</h2>
             <p>
               Before the browser tracker sends a request, the site&rsquo;s hook
-              strips any URL fragment and keeps only the{' '}
-              <code>utm_source</code>, <code>utm_medium</code>,{' '}
-              <code>utm_campaign</code>, <code>utm_content</code> and{' '}
-              <code>utm_term</code> query parameters on the page and referrer
-              addresses. Referrer values without an explicit HTTP or HTTPS
-              scheme are cleared rather than resolved against this site, every
-              other query parameter (including assistant questions, tokens and
-              ad-click identifiers) is removed before sending, and the hook
-              drops a page view when its cleaned address matches the previous
-              one. Some outbound project links append static UTM parameters
-              naming the page section on bernstein.run, with no visitor
-              identifier.
+              removes all query parameters and fragments from page and referrer
+              addresses. Page paths become fixed public route categories; unknown
+              paths become /other and individual blog and question paths become
+              /blog or /q. A small fixed set of known HTTPS referrers becomes fixed
+              source addresses; other referrers are omitted. The hook drops a page
+              view when its cleaned address matches the previous one. Some outbound
+              project links append static UTM parameters naming the page section
+              on bernstein.run, with no visitor identifier.
             </p>
             <p>
               Each browser request sent by the Umami tracker includes the
               configured website identifier, this site&rsquo;s host name, the
-              cleaned page and referrer addresses, the document title, your
+              cleaned page and referrer addresses, an empty document title, your
               browser language and screen dimensions, together with any custom
               event name and property listed above. Like any web request, the
               request also exposes your IP address and browser&rsquo;s user

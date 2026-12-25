@@ -24,7 +24,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { UTM_PARAM_KEYS, withUtm } from '../lib/utm.ts';
-import { ALLOWED_URL_PARAMS } from '../lib/analytics/disable.ts';
 
 const BASE_OPTS = {
   source: 'bernstein.run',
@@ -159,7 +158,7 @@ test('snapshot — footer href with hash + utm round-trip is stable', () => {
   );
 });
 
-test('UTM parameter list stays locked in sync with analytics URL allowlist', () => {
+test('outbound UTM parameter list contains the five supported keys', () => {
   assert.deepEqual(UTM_PARAM_KEYS, [
     'utm_source',
     'utm_medium',
@@ -167,7 +166,6 @@ test('UTM parameter list stays locked in sync with analytics URL allowlist', () 
     'utm_content',
     'utm_term',
   ]);
-  assert.deepEqual(ALLOWED_URL_PARAMS, UTM_PARAM_KEYS);
 });
 
 test('skips whitespace-only optional fields and fills empty existing UTM params', () => {

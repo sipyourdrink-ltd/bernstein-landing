@@ -238,16 +238,14 @@ test('reports script, hook, endpoint and service drift at the changed source', (
     ['app/layout.tsx', 'data-exclude-hash="true"', 'data-exclude-hash="false"', /data-exclude-hash/],
     ['app/layout.tsx', 'data-before-send={UMAMI_BEFORE_SEND}', "data-before-send='anotherHook'", /before-send/],
     ['app/layout.tsx', 'data-before-send={UMAMI_BEFORE_SEND}', 'data-performance="true" data-before-send={UMAMI_BEFORE_SEND}', /analytics measurements/],
-    ['lib/analytics/disable.ts', "[\n  'utm_source',", "[\n  'q',", /allowed query parameters/],
-    ['lib/analytics/disable.ts', "x.hash = '';", "x.hash = x.hash;", /strip the hash/],
-    ['lib/analytics/disable.ts', "function cleanRef(r) {\n    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(r)) return '';", "function cleanRef(r) {\n    if (false) return '';", /referrer cleaner/],
+    ['lib/analytics/disable.ts', "function clean(u) {", "function clean(u) { return u;", /URL cleaner/],
+    ['lib/analytics/disable.ts', "function cleanRef(r) {", "function cleanRef(r) { return r;", /referrer cleaner/],
     ['lib/analytics/disable.ts', 'out.referrer = cleanRef(out.referrer)', 'out.referrer = clean(out.referrer)', /strip query parameters from the referrer/],
     ['lib/analytics/disable.ts', 'window.navigator.globalPrivacyControl === true', 'window.navigator.globalPrivacyControl === false', /GPC, DNT/],
     ['lib/analytics/disable.ts', '} catch (_) { return null; }', '} catch (_) { }', /storage error/],
     ['lib/analytics/disable.ts', 'out.url === lastView', 'out.url !== lastView', /duplicate page views/],
     ['lib/analytics/disable.ts', 'out.url = clean(out.url)', 'clean(out.url)', /strip query parameters/],
-    ['lib/analytics/disable.ts', 'return out;', 'return payload;', /return the cleaned payload/],
-    ['lib/analytics/disable.ts', 'return x.toString();', 'return u;', /return the cleaned address/],
+    ['lib/analytics/disable.ts', 'return result;', 'return payload;', /return the cleaned payload/],
     ['lib/analytics/events.ts', "AI_REFERRER_HOSTS = [\n  'claude.ai',", "AI_REFERRER_HOSTS = [\n  'example.ai',", /AI_REFERRER_HOSTS enum values disagree/],
     ['components/docs-bot/useSseStream.ts', "'/api/ask'", "'/api/questions'", /\/api\/questions.*not documented/],
     ['components/landing/EmailCapture.tsx', "'/api/notify'", "'/api/ask'", /does not match \/api\/notify/],
@@ -276,7 +274,7 @@ test('reports deduplication moved before URL cleaning', () => {
   const urlLine = lines.findIndex((line) => line.includes('if (out.url) out.url'));
   assert.ok(urlLine >= 0);
   const cleaning = lines.splice(urlLine, 2);
-  const returnLine = lines.findIndex((line) => line.includes('return out;'));
+  const returnLine = lines.findIndex((line) => line.includes('return result;'));
   assert.ok(returnLine > urlLine);
   lines.splice(returnLine, 0, ...cleaning);
   const issues = checkPublishedPrivacySurfaces(new Map(surfaceFixture).set(filename, lines.join('\n')));
