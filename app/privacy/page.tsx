@@ -4,8 +4,8 @@ import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
 const SITE_URL = 'https://bernstein.run';
-const LAST_UPDATED = '2026-12-02';
-const EFFECTIVE_DATE = '2026-12-02';
+const LAST_UPDATED = '2026-12-25';
+const EFFECTIVE_DATE = '2026-12-25';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -164,21 +164,17 @@ export default function PrivacyPage() {
               screen dimensions, together with any custom
               event name and property listed above. Like any web request, the
               request also exposes your IP address and browser&rsquo;s user
-              agent to that server. Its storage, location lookup, session
-              identification and deletion schedule are not defined by this
-              site&rsquo;s published code; no retention period is confirmed
-              here.
+              agent to that server. Umami event and session-related records
+              older than 24 months are scheduled for deletion by a daily job.
+              Retention of backup copies is not verified. Location lookup and
+              session identification are not established by this site&rsquo;s
+              published code.
             </p>
             <p>
-              The docs assistant&rsquo;s server proxy also has a separate
-              analytics path, enabled when an analytics website ID is
-              configured. After a completed answer it sends a{' '}
-              <code>chat.message</code> event with the model, timing, question
-              and answer lengths, token counts, language, message position,
-              cache status, similarity score and whether the answer was
-              declined. It forwards the IP address, user agent and browser
-              language with that event, but no question or answer text.
-              The browser opt-out below does not control this server request.
+              The docs assistant&rsquo;s site proxy does not send optional
+              completion records or server-side <code>chat.message</code> analytics.
+              This change does not delete previously collected records; their
+              downstream retention is not established by the proxy code.
             </p>
             <p>
               Turning analytics off (GDPR Art. 21): The site&rsquo;s browser
@@ -191,8 +187,7 @@ export default function PrivacyPage() {
               <code>localStorage.setItem(&apos;umami.disabled&apos;, &apos;1&apos;)</code>
               . The site&rsquo;s browser hook then drops tracker requests,
               including page views, outbound clicks, install-copy events and
-              AI-referral events. This does not stop the docs
-              assistant&rsquo;s server analytics. To turn browser analytics
+              AI-referral events. To turn browser analytics
               back on, run{' '}
               <code>localStorage.removeItem(&apos;umami:disabled&apos;)</code>
               {' '}and{' '}
@@ -218,10 +213,7 @@ export default function PrivacyPage() {
               The site&rsquo;s proxy forwards the question (trimmed to 500
               characters), up to eight earlier messages (each capped at 2,000
               characters), and the locale <code>en</code> to the answering
-              service. When completion logging is configured, it also sends
-              the question, response identifier, model, timing, locale and
-              whether the answer was declined to that service in a completion
-              record. The proxy&rsquo;s separate full-text conversation log
+              service. The site proxy does not send an optional completion record. The proxy&rsquo;s separate full-text conversation log
               writer is disabled. Cache duration and record deletion periods are
               not established by this proxy code.
             </p>
@@ -231,18 +223,14 @@ export default function PrivacyPage() {
             </p>
             <ul>
               <li>
-                Groq receives the question, the earlier messages and the
-                documentation passages found for it, and runs the model that
-                writes the answer. Groq&apos;s terms say that it does not use
-                this text to train models. Groq may keep the text for up to 30
-                days to fix failures or look into abuse, and longer if the law
-                requires it.
+                The answering service forwards question text and conversation
+                context to an AI provider selected by its configured routing.
+                The provider&rsquo;s identity, location, training practices and
+                retention for the current route have not been verified.
               </li>
             </ul>
             <p>
-              Groq handles the text under its own terms, which this site does
-              not control. Do not put personal or confidential information into
-              a question.
+              Do not put personal or confidential information into a question.
             </p>
             <p>
               Until 19 September 2026 the docs assistant wrote the full text
@@ -337,13 +325,13 @@ export default function PrivacyPage() {
                 The newsletter uses that list.
               </li>
               <li>
-                The docs assistant&apos;s answering service sends questions and
-                conversation history to Groq (US and other countries where Groq
-                or its subprocessors operate; Standard Contractual Clauses
-                under Groq&apos;s Data Processing Addendum), as described above.
-                This list shows the configuration on the date at the top of
-                this page. Pressing Play on MaestroRadioCard streams directly
-                from patefona.com (operated by Alex Chernysh on Netcup EU).
+                The docs assistant&apos;s answering service forwards questions
+                and conversation context to an AI provider selected by its
+                configured routing. The provider&rsquo;s identity, location,
+                applicable transfer safeguards and retention for the current
+                route have not been verified. Pressing Play on MaestroRadioCard
+                streams directly from patefona.com (operated by Alex Chernysh
+                on Netcup EU).
               </li>
             </ul>
 
