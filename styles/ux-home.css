@@ -129,7 +129,7 @@ main:has(> .v2-hero) + footer :is(.footer-brand, .footer-links) { margin-bottom:
 
 /* A quiet sister-product link follows the primary demo action. */
 .v2-sister { grid-column: 1 / -1; margin-top: var(--space-4); }
-.v2-sister a { display: flex; align-items: center; gap: var(--space-2); width: fit-content; max-width: 100%; padding: var(--space-2) var(--space-1); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
+.v2-sister a { scroll-margin-block-end: var(--space-5); display: flex; align-items: center; gap: var(--space-2); width: fit-content; max-width: 100%; padding: var(--space-2) var(--space-1); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); font-size: var(--text-sm); line-height: 1.5; color: var(--ink-soft); }
 .v2-sister-mark { flex: none; width: 1.5rem; height: 1.5rem; color: var(--accent); }
 .v2-sister-words { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 .v2-sister-ask { color: var(--ink); }
