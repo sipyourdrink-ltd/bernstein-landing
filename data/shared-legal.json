@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "f43230805f2748686411f66ed188a2ff4e7b956d",
+  "ref": "9865bda7e4cc22066a9deed64a68f88f1a157aaa",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -563,7 +563,8 @@
               "Если политика изменится, даты вступления в силу и последнего обновления вверху страницы будут изменены."
             ]
           }
-        ]
+        ],
+        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
       },
       "hi": {
         "lang": "hi",
@@ -662,7 +663,8 @@
               "अगर इस नीति में बदलाव होता है, तो ऊपर दी गई प्रभावी और अंतिम अपडेट की तिथियाँ बदल जाएँगी।"
             ]
           }
-        ]
+        ],
+        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
       },
       "zh-Hans": {
         "lang": "zh-Hans",
@@ -761,7 +763,8 @@
               "如果本政策变更，页面顶部的生效日期和最后更新日期将随之更新。"
             ]
           }
-        ]
+        ],
+        "sourceHash": "9cbfcfff5f381db6d5a6d155c498f5dba2666ab73db46ae4315acb8b08a70983"
       }
     }
   }

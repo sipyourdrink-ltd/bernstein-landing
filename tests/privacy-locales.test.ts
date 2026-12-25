@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 test('privacy translations keep every section and paragraph and have live routes', () => {
@@ -13,6 +14,7 @@ test('privacy translations keep every section and paragraph and have live routes
     assert.equal(loc.sections.length, doc.locales.en.sections.length);
     assert.equal(loc.operatorDisclosure, loc.sections[0].paragraphs[1]);
     assert.ok(loc.updatedLabel.includes(doc.updatedAt));
+    if (locale !== 'en') assert.equal(loc.sourceHash, createHash('sha256').update(JSON.stringify(doc.locales.en)).digest('hex'), `${locale}: English source changed; review translation`);
     for (const [i, section] of loc.sections.entries()) {
       const source = doc.locales.en.sections[i];
       assert.equal(section.id, source.id);
