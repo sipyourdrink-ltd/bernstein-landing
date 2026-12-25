@@ -4,8 +4,8 @@ import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
 const SITE_URL = 'https://bernstein.run';
-const LAST_UPDATED = '2026-12-02';
-const EFFECTIVE_DATE = '2026-12-02';
+const LAST_UPDATED = '2026-12-25';
+const EFFECTIVE_DATE = '2026-12-25';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -164,10 +164,11 @@ export default function PrivacyPage() {
               screen dimensions, together with any custom
               event name and property listed above. Like any web request, the
               request also exposes your IP address and browser&rsquo;s user
-              agent to that server. Its storage, location lookup, session
-              identification and deletion schedule are not defined by this
-              site&rsquo;s published code; no retention period is confirmed
-              here.
+              agent to that server. Umami event and session-related records
+              older than 24 months are scheduled for deletion by a daily job.
+              Retention of backup copies is not verified. Location lookup and
+              session identification are not established by this site&rsquo;s
+              published code.
             </p>
             <p>
               The docs assistant&rsquo;s site proxy does not send optional

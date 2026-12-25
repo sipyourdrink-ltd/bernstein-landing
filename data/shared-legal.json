@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "7f10c4c5cb3422fe9ab9f024db4ba9aa8b804b3c",
+  "ref": "e69419ce3b8c702e206a2e9462528947ba695187",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -346,8 +346,8 @@
     "site": "bernstein.run",
     "docType": "privacy",
     "version": "1.0.0",
-    "effectiveDate": "2026-12-02",
-    "updatedAt": "2026-12-02",
+    "effectiveDate": "2026-12-25",
+    "updatedAt": "2026-12-25",
     "operator": {
       "name": "Alex Chernysh",
       "studioName": "Sip Your Drink",
@@ -369,7 +369,7 @@
         "dir": "ltr",
         "eyebrow": "Privacy · bernstein.run",
         "title": "Privacy",
-        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-12-02",
+        "updatedLabel": "Effective date: 2026-12-25 · Last updated: 2026-12-25",
         "summary": "What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.",
         "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
         "sections": [
@@ -418,7 +418,7 @@
             "heading": "5. Payload scrubbing, server analytics, and turning analytics off",
             "paragraphs": [
               "Before the browser tracker sends a request, the site's hook removes all query parameters and fragments from page and referrer addresses. It replaces the page path with a fixed public route category; unknown paths become /other and individual blog and question paths become /blog or /q. Referrers from a small fixed set of known HTTPS hosts are replaced with fixed source addresses; other referrers are omitted. The hook drops a page view when its cleaned address matches the previous one. Some outbound project links append static UTM parameters naming the page section on bernstein.run, with no visitor identifier.",
-              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, an empty document title, a browser language category (en, ru, hi, zh, he or other) and bounded browser screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Its storage, location lookup, session identification and deletion schedule are not defined by this site's published code; no retention period is confirmed here.",
+              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, an empty document title, a browser language category (en, ru, hi, zh, he or other) and bounded browser screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Umami event and session-related records older than 24 months are scheduled for deletion by a daily job. Retention of backup copies is not verified. Location lookup and session identification are not established by this site's published code.",
               "The docs assistant's site proxy does not send optional completion records or server-side chat.message analytics. This change does not delete previously collected records; their downstream retention is not established by the proxy code.",
               "Turning analytics off (GDPR Art. 21): The site's browser code and hook automatically drop every tracker request (page views and events) when your browser sends Global Privacy Control or Do Not Track, or when browser storage cannot be read. You can also open your browser's developer console on this site and run localStorage.setItem('umami:disabled', 'true') or localStorage.setItem('umami.disabled', '1'). The site's browser hook then drops tracker requests, including page views, outbound clicks, install-copy events and AI-referral events. To turn browser analytics back on, run localStorage.removeItem('umami:disabled') and localStorage.removeItem('umami.disabled'). Opting out does not stop the browser from downloading the tracker script itself from analytics.bernstein.run, which that host sees like any file request. Blocking analytics.bernstein.run in your browser blocks browser requests to that host; it does not block requests made by the site's server."
             ]
