@@ -146,7 +146,7 @@ function checkHook(
   }
   const pageText = paragraphs.map(jsxText).join(' ');
   for (const wording of [
-    'The browser opt-out below does not control this server request',
+    'site proxy does not send optional completion records',
     'Global Privacy Control',
     'Do Not Track',
     'document title',
