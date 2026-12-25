@@ -1,19 +1,13 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
+import { PrivacyLanguages, privacyMetadata } from './PrivacyDocument';
 import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
-const SITE_URL = 'https://bernstein.run';
 const LAST_UPDATED = '2026-12-25';
 const EFFECTIVE_DATE = '2026-12-25';
 
-export const metadata: Metadata = {
-  title: 'Privacy',
-  description:
-    'What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.',
-  alternates: { canonical: `${SITE_URL}/privacy` },
-  robots: { index: true, follow: true },
-};
+export const metadata: Metadata = privacyMetadata('en');
 
 export default function PrivacyPage() {
   return (
@@ -29,6 +23,8 @@ export default function PrivacyPage() {
               </time>
             </p>
           </header>
+
+          <PrivacyLanguages locale="en" />
 
           <div className="prose">
             <h2>1. Who runs this site and voluntary provision</h2>
