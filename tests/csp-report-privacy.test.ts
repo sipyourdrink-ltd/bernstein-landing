@@ -8,10 +8,11 @@ async function capture(payload: unknown, contentType: string) {
   console.warn = (...args: unknown[]) => { messages.push(args); };
   try {
     const response = await POST(new Request('https://bernstein.run/api/csp-report', {
-      method: 'POST', headers: { 'content-type': contentType }, body: JSON.stringify(payload),
+      method: 'POST', headers: { 'content-type': contentType, 'x-forwarded-for': '203.0.113.45', 'user-agent': 'synthetic_private_marker' }, body: JSON.stringify(payload),
     }));
     assert.equal(response.status, 204);
     assert.equal(await response.text(), '');
+    assert.ok(!JSON.stringify(messages).includes('203.0.113.45'));
     return messages;
   } finally { console.warn = warn; }
 }
