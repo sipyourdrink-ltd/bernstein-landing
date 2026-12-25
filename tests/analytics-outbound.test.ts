@@ -14,7 +14,6 @@ import {
 } from '../lib/analytics/events.ts';
 import { OUTBOUND_CLICK_EVENT, outboundDestination } from '../lib/analytics/outbound.ts';
 import {
-  ALLOWED_URL_PARAMS,
   OPERATOR_EXCLUDE_INLINE_SCRIPT,
   UMAMI_BEFORE_SEND,
   UMAMI_DISABLED_KEY,
@@ -137,6 +136,8 @@ function runOptOut(flagOrEnv: string | null | HookEnv): (type: string, payload: 
   if (env.disabled != null) store.set(UMAMI_DISABLED_KEY, env.disabled);
   if (env.standardDisabled != null) store.set(UMAMI_STANDARD_DISABLED_KEY, env.standardDisabled);
   const window: Record<string, unknown> = {
+    screen: { width: 1440, height: 900 },
+    document: { querySelector: () => ({ getAttribute: () => 'a6707220-5f7f-4efd-96be-f8b48ccc829e' }) },
     localStorage: env.storageThrows
       ? {
           getItem: () => {
@@ -145,6 +146,7 @@ function runOptOut(flagOrEnv: string | null | HookEnv): (type: string, payload: 
         }
       : { getItem: (k: string) => store.get(k) ?? null },
     navigator: {
+      language: 'en-US',
       ...(env.gpc !== undefined ? { globalPrivacyControl: env.gpc } : {}),
       ...(env.navigatorDnt != null ? { doNotTrack: env.navigatorDnt } : {}),
     },
@@ -238,32 +240,25 @@ test('isAnalyticsOptedOut guards direct umami.track calls across GPC, DNT, local
 });
 
 test('without opt-out flags or privacy signals the hook passes page views and events through', () => {
-  const view = { url: 'https://bernstein.run/blog?utm_source=x', referrer: 'https://example.com/' };
-  assert.equal(JSON.stringify(runOptOut(null)('event', view)), JSON.stringify(view));
+  const view = { url: 'https://bernstein.run/blog', referrer: '' };
+  assert.deepEqual(JSON.parse(JSON.stringify(runOptOut(null)('event', view))), {...view, website: 'a6707220-5f7f-4efd-96be-f8b48ccc829e', hostname: 'bernstein.run', title: '', screen: '1440x900', language: 'en'});
   const click = {
     url: 'https://bernstein.run/',
     name: 'outbound-click',
     data: { destination: 'github.com' },
   };
-  assert.equal(
-    JSON.stringify(
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(
       runOptOut({ disabled: 'false', standardDisabled: '0', gpc: false, navigatorDnt: '0' })(
         'event',
         click,
       ),
-    ),
-    JSON.stringify(click),
+    )),
+    {...click, website: 'a6707220-5f7f-4efd-96be-f8b48ccc829e', hostname: 'bernstein.run', referrer: '', title: '', screen: '1440x900', language: 'en'},
   );
 });
 
-test('strips every non-UTM query parameter and URL hash while preserving the 5 UTM keys', () => {
-  assert.deepEqual(ALLOWED_URL_PARAMS, [
-    'utm_source',
-    'utm_medium',
-    'utm_campaign',
-    'utm_content',
-    'utm_term',
-  ]);
+test('strips all query parameters and URL fragments and coarsens referrers', () => {
   const hook = runOptOut(null);
   const first = hook('event', { url: 'https://bernstein.run/', referrer: '' }) as { url: string };
   assert.equal(first.url, 'https://bernstein.run/');
@@ -280,10 +275,17 @@ test('strips every non-UTM query parameter and URL hash while preserving the 5 U
   }) as { url: string; referrer: string };
   assert.equal(
     next.url,
-    'https://bernstein.run/blog?utm_source=hn&utm_medium=referral&utm_campaign=launch&utm_content=top&utm_term=agents',
+    'https://bernstein.run/blog',
   );
-  assert.equal(next.referrer, 'https://bernstein.run/');
+  assert.equal(next.referrer, '');
 
+  const known = hook('event', { url: '/', name: 'ai-referral', data: {source: 'claude.ai'}, referrer: 'https://www.google.com/private?utm_term=secret#fragment' }) as { referrer: string };
+  assert.equal(known.referrer, 'https://google.com/');
+  const lookalike = hook('event', { url: '/', name: 'ai-referral', data: {source: 'claude.ai'}, referrer: 'https://google.com.evil.invalid/path' }) as { referrer: string };
+  assert.equal(lookalike.referrer, '');
+
+  const privatePath = hook('event', {url: 'https://bernstein.run/unknown-private-path?token=secret', name: 'outbound-click'}) as {url: string};
+  assert.equal(privatePath.url, 'https://bernstein.run/other');
   const click = hook('event', {
     url: 'https://bernstein.run/?q=x&token=secret#ask',
     name: 'outbound-click',
@@ -300,5 +302,26 @@ test('strips every non-UTM query parameter and URL hash while preserving the 5 U
       data: { source: 'claude.ai' },
     }) as { referrer: string };
     assert.equal(cleaned.referrer, '', `expected empty referrer for "${badRef}"`);
+  }
+});
+
+test('custom payloads use only fixed event names and bounded properties', () => {
+  const hook = runOptOut(null);
+  const clean = hook('event', {url: '/', title: 'private', name: 'outbound-click', data: {destination: 'private.example', extra: 'secret'}, extra: 'secret', screen: 'secret', language: 'secret', website: 'secret'}) as Record<string, unknown>;
+  assert.equal(clean.title, '');
+  assert.equal(clean.screen, '1440x900');
+  assert.equal(clean.language, 'en');
+  assert.equal(clean.website, 'a6707220-5f7f-4efd-96be-f8b48ccc829e');
+  assert.equal(JSON.stringify(clean.data), JSON.stringify({destination: 'other'}));
+  assert.equal('extra' in clean, false);
+  assert.equal(hook('event', {url: '/', name: 'unknown', data: {value: 'secret'}}), null);
+  assert.equal(hook('event', {url: '/', name: 'install-snippet-copy', data: {method: 'secret'}}), null);
+  assert.equal(hook('event', {url: '/', name: 'ai-referral', data: {source: 'secret'}}), null);
+  assert.equal(hook('identify', {url: '/', data: {secret: 'private'}}), null);
+});
+
+test('invalid envelopes fail closed before sanitization', () => {
+  for (const payload of [null, undefined, false, 0, 1, 'synthetic_primitive_marker', [], ['synthetic']]) {
+    assert.equal(runOptOut(null)('event', payload), null);
   }
 });
