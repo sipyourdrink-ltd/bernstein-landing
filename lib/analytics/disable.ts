@@ -109,7 +109,7 @@ export const OPERATOR_EXCLUDE_INLINE_SCRIPT = `(() => {
         return null;
       }
     } catch (_) { return null; }
-    if (!payload || typeof payload !== 'object') return payload;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
     var out = Object.assign({}, payload);
     if (type !== 'event') return null;
     if (out.name) {
@@ -131,7 +131,15 @@ export const OPERATOR_EXCLUDE_INLINE_SCRIPT = `(() => {
       if (out.url === lastView) return null;
       lastView = out.url;
     }
-    var result = {website: out.website, hostname: 'bernstein.run', url: out.url || '', referrer: out.referrer || '', title: '', screen: out.screen, language: out.language};
+    var tracker = window.document && window.document.querySelector('script[data-before-send="umamiBeforeSend"]');
+    var website = tracker && tracker.getAttribute('data-website-id');
+    if (!website || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(website)) return null;
+    var w = Number(window.screen && window.screen.width);
+    var h = Number(window.screen && window.screen.height);
+    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 0 || h < 0 || w > 10000 || h > 10000) return null;
+    var language = String(window.navigator.language || '').toLowerCase().split('-')[0];
+    if (['en', 'ru', 'hi', 'zh', 'he'].indexOf(language) === -1) language = 'other';
+    var result = {website: website, hostname: 'bernstein.run', url: out.url || '', referrer: out.referrer || '', title: '', screen: w + 'x' + h, language: language};
     if (out.name) { result.name = out.name; result.data = out.data; }
     return result;
   };

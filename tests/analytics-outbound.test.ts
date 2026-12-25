@@ -136,6 +136,8 @@ function runOptOut(flagOrEnv: string | null | HookEnv): (type: string, payload: 
   if (env.disabled != null) store.set(UMAMI_DISABLED_KEY, env.disabled);
   if (env.standardDisabled != null) store.set(UMAMI_STANDARD_DISABLED_KEY, env.standardDisabled);
   const window: Record<string, unknown> = {
+    screen: { width: 1440, height: 900 },
+    document: { querySelector: () => ({ getAttribute: () => 'a6707220-5f7f-4efd-96be-f8b48ccc829e' }) },
     localStorage: env.storageThrows
       ? {
           getItem: () => {
@@ -144,6 +146,7 @@ function runOptOut(flagOrEnv: string | null | HookEnv): (type: string, payload: 
         }
       : { getItem: (k: string) => store.get(k) ?? null },
     navigator: {
+      language: 'en-US',
       ...(env.gpc !== undefined ? { globalPrivacyControl: env.gpc } : {}),
       ...(env.navigatorDnt != null ? { doNotTrack: env.navigatorDnt } : {}),
     },
@@ -238,7 +241,7 @@ test('isAnalyticsOptedOut guards direct umami.track calls across GPC, DNT, local
 
 test('without opt-out flags or privacy signals the hook passes page views and events through', () => {
   const view = { url: 'https://bernstein.run/blog', referrer: '' };
-  assert.deepEqual(JSON.parse(JSON.stringify(runOptOut(null)('event', view))), {...view, hostname: 'bernstein.run', title: ''});
+  assert.deepEqual(JSON.parse(JSON.stringify(runOptOut(null)('event', view))), {...view, website: 'a6707220-5f7f-4efd-96be-f8b48ccc829e', hostname: 'bernstein.run', title: '', screen: '1440x900', language: 'en'});
   const click = {
     url: 'https://bernstein.run/',
     name: 'outbound-click',
@@ -251,7 +254,7 @@ test('without opt-out flags or privacy signals the hook passes page views and ev
         click,
       ),
     )),
-    {...click, hostname: 'bernstein.run', referrer: '', title: ''},
+    {...click, website: 'a6707220-5f7f-4efd-96be-f8b48ccc829e', hostname: 'bernstein.run', referrer: '', title: '', screen: '1440x900', language: 'en'},
   );
 });
 
@@ -304,12 +307,21 @@ test('strips all query parameters and URL fragments and coarsens referrers', () 
 
 test('custom payloads use only fixed event names and bounded properties', () => {
   const hook = runOptOut(null);
-  const clean = hook('event', {url: '/', title: 'private', name: 'outbound-click', data: {destination: 'private.example', extra: 'secret'}, extra: 'secret'}) as Record<string, unknown>;
+  const clean = hook('event', {url: '/', title: 'private', name: 'outbound-click', data: {destination: 'private.example', extra: 'secret'}, extra: 'secret', screen: 'secret', language: 'secret', website: 'secret'}) as Record<string, unknown>;
   assert.equal(clean.title, '');
+  assert.equal(clean.screen, '1440x900');
+  assert.equal(clean.language, 'en');
+  assert.equal(clean.website, 'a6707220-5f7f-4efd-96be-f8b48ccc829e');
   assert.equal(JSON.stringify(clean.data), JSON.stringify({destination: 'other'}));
   assert.equal('extra' in clean, false);
   assert.equal(hook('event', {url: '/', name: 'unknown', data: {value: 'secret'}}), null);
   assert.equal(hook('event', {url: '/', name: 'install-snippet-copy', data: {method: 'secret'}}), null);
   assert.equal(hook('event', {url: '/', name: 'ai-referral', data: {source: 'secret'}}), null);
   assert.equal(hook('identify', {url: '/', data: {secret: 'private'}}), null);
+});
+
+test('invalid envelopes fail closed before sanitization', () => {
+  for (const payload of [null, undefined, false, 0, 1, 'synthetic_primitive_marker', [], ['synthetic']]) {
+    assert.equal(runOptOut(null)('event', payload), null);
+  }
 });

@@ -62,15 +62,15 @@ function checkCallbackFlow(script: InlineScript, callback: ts.FunctionExpression
   const [, guard, clone] = flow;
   const rejected = guard && ts.isIfStatement(guard) ? guard.thenStatement : undefined;
   const earlyReturn = rejected && ts.isBlock(rejected) && rejected.statements.length === 1 ? rejected.statements[0] : rejected;
-  if (!guard || !ts.isIfStatement(guard) || !/^!payload\|\|typeofpayload!==(['"])object\1$/.test(compact(guard.expression))
-    || guard.elseStatement || !earlyReturn || !ts.isReturnStatement(earlyReturn) || compact(earlyReturn.expression) !== 'payload') {
+  if (!guard || !ts.isIfStatement(guard) || !/^!payload\|\|typeofpayload!==(['"])object\1\|\|Array\.isArray\(payload\)$/.test(compact(guard.expression))
+    || guard.elseStatement || !earlyReturn || !ts.isReturnStatement(earlyReturn) || compact(earlyReturn.expression) !== 'null') {
     issues.push(`${script.location(guard ?? callback)}: the hook must clean the payload before returning it`);
   }
   const out = clone && ts.isVariableStatement(clone) ? clone.declarationList.declarations[0] : undefined;
   const returned = flow.at(-1);
-  if (flow.length !== 11 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
+  if (flow.length !== 19 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
     || JSON.stringify(flow.slice(3, 5).map(compact)) !== "[\"if(type!=='event')returnnull;\",\"if(out.name){vardata=out.data&&typeofout.data==='object'?out.data:{};if(out.name==='install-snippet-copy'){if(['pipx','brew','uv','docker','init'].indexOf(data.method)===-1)returnnull;out.data={method:data.method};}elseif(out.name==='ai-referral'){if(['claude.ai','chatgpt.com','perplexity.ai','gemini.google.com','copilot.microsoft.com','meta.ai','grok.com','x.ai','kagi.com','phind.com','you.com','chat.mistral.ai','chat.deepseek.com','poe.com'].indexOf(data.source)===-1)returnnull;out.data={source:data.source};}elseif(out.name==='outbound-click'){vardestinations=['github.com','pypi.org','docs.bernstein.run','yople.org','roplu.com','claude.com'];out.data={destination:destinations.indexOf(data.destination)===-1?'other':data.destination};}else{returnnull;}}\"]"
-    || JSON.stringify(flow.slice(-3).map(compact)) !== "[\"varresult={website:out.website,hostname:'bernstein.run',url:out.url||'',referrer:out.referrer||'',title:'',screen:out.screen,language:out.language};\",\"if(out.name){result.name=out.name;result.data=out.data;}\",\"returnresult;\"]"
+    || JSON.stringify(flow.slice(-11).map(compact)) !== "[\"vartracker=window.document&&window.document.querySelector('script[data-before-send=\\\"umamiBeforeSend\\\"]');\",\"varwebsite=tracker&&tracker.getAttribute('data-website-id');\",\"if(!website||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(website))returnnull;\",\"varw=Number(window.screen&&window.screen.width);\",\"varh=Number(window.screen&&window.screen.height);\",\"if(!Number.isInteger(w)||!Number.isInteger(h)||w<0||h<0||w>10000||h>10000)returnnull;\",\"varlanguage=String(window.navigator.language||'').toLowerCase().split('-')[0];\",\"if(['en','ru','hi','zh','he'].indexOf(language)===-1)language='other';\",\"varresult={website:website,hostname:'bernstein.run',url:out.url||'',referrer:out.referrer||'',title:'',screen:w+'x'+h,language:language};\",\"if(out.name){result.name=out.name;result.data=out.data;}\",\"returnresult;\"]"
     || !returned || !ts.isReturnStatement(returned) || compact(returned.expression) !== 'result') {
     issues.push(`${script.location(returned ?? callback)}: the hook must return the cleaned payload`);
   }

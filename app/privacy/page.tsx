@@ -160,7 +160,8 @@ export default function PrivacyPage() {
               Each browser request sent by the Umami tracker includes the
               configured website identifier, this site&rsquo;s host name, the
               cleaned page and referrer addresses, an empty document title, your
-              browser language and screen dimensions, together with any custom
+              browser language category (en, ru, hi, zh, he or other) and bounded
+              screen dimensions, together with any custom
               event name and property listed above. Like any web request, the
               request also exposes your IP address and browser&rsquo;s user
               agent to that server. Its storage, location lookup, session
