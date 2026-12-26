@@ -10,6 +10,7 @@ import { HeroIllustration } from '@/components/design/Illustrations';
 import { homeAssetUrl } from '@/lib/home-asset-url';
 import { RightRail } from './RightRail';
 import { QuickInstall } from './QuickInstall';
+import { Mahler2Link } from './Mahler2Link';
 /* Both figures are baked at build time by the prebuild step - the
    adapter count from the bernstein registry, the version from the
    latest release tag. They are the fallbacks used when the
@@ -159,6 +160,7 @@ export async function HeroV2({
             <span>read-only · no sign-in</span>
           </p>
         </div>
+        <Mahler2Link />
       </div>
 
       <QuickInstall scriptUrl={homeAssetUrl('quick-install.js')} />

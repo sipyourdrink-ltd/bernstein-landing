@@ -3,6 +3,7 @@ import { introAlternates, introLanguages, type TranslatedIntro } from './intro-l
 import { homeCopy } from './home-copy.ts';
 import { homeAssetUrl } from './home-asset-url.ts';
 import { homeInstall } from './home-install.ts';
+import { mahler2 } from './mahler2.ts';
 import { homeDemo, homeEvidence, homeHeader, homeMentions } from './home-chrome.ts';
 import { homeSections, type FeaturedPost } from './home-sections.ts';
 import type { HomeStats } from './home-facts.ts';
@@ -29,6 +30,7 @@ export function localizedHomeResponse(
   const locale = introLanguages.find((item): item is TranslatedIntro => item.id === id)!;
   const copy = homeCopy[id];
   const intro = introCopy[id];
+  const item = mahler2(id);
   const canonical = origin + locale.path;
   const title = `${intro.title} | Bernstein`;
   const targets = Object.fromEntries(ecosystem.map(item => [item.id, item.href]));
@@ -63,6 +65,7 @@ ${homeHeader(locale, stats.stars, languageLinks(id))}
         <img src="/illustrations/lion-unicorn.svg" width="1448" height="1086" fetchpriority="high" alt="${escape(copy.heroAlt)}">
       </figure>
       <div><p class="v2-sub">${escape(copy.lede)}</p>${homeDemo(id)}</div>
+      ${item ? `<p id="mahler2" class="v2-sister"><a href="${escape(item.href)}"><svg class="v2-sister-mark" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10 25V7l8 8 9-12v18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"></path><ellipse cx="6.5" cy="25" rx="5" ry="3.6" transform="rotate(-22 6.5 25)"></ellipse><ellipse cx="23.5" cy="21" rx="5" ry="3.6" transform="rotate(-22 23.5 21)"></ellipse></svg><span class="v2-sister-words"><span class="v2-sister-ask">${escape(item.question)} <span class="v2-sister-go"><span class="v2-sister-name">${escape(item.state === 'released' ? item.download : item.see)}</span> <span aria-hidden="true">↗</span></span></span><span class="v2-sister-fact">${item.state === 'expected' ? `${escape(item.free)} · ${escape(item.expected)} <time datetime="${escape(item.date)}">${escape(item.dateLabel)}</time>` : escape(item.released)}</span></span></a></p>` : ''}
     </div>
     ${homeInstall(id)}
     ${homeEvidence(id, stats)}
