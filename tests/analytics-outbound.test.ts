@@ -6,10 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 import {
-  AI_REFERRAL_EVENT,
-  AI_REFERRER_HOSTS,
   INSTALL_COPY_EVENT,
-  aiReferralSource,
   installCopyMethod,
 } from '../lib/analytics/events.ts';
 import { OUTBOUND_CLICK_EVENT, outboundDestination } from '../lib/analytics/outbound.ts';
@@ -18,7 +15,11 @@ import {
   UMAMI_BEFORE_SEND,
   UMAMI_DISABLED_KEY,
   UMAMI_STANDARD_DISABLED_KEY,
+  allowStatistics,
+  analyticsLocale,
   isAnalyticsOptedOut,
+  isAnalyticsWebsiteId,
+  stopStatistics,
 } from '../lib/analytics/disable.ts';
 
 test('the event name is outbound-click', () => {
@@ -61,47 +62,6 @@ test('the install copy event matches the Umami goal name and maps only known slo
   assert.equal(installCopyMethod(unrelatedButton), null);
 });
 
-test('aiReferralSource matches only the 14 closed-enum AI assistant hosts from referrer or utm_source', () => {
-  assert.equal(AI_REFERRAL_EVENT, 'ai-referral');
-  assert.deepEqual(AI_REFERRER_HOSTS, [
-    'claude.ai',
-    'chatgpt.com',
-    'perplexity.ai',
-    'gemini.google.com',
-    'copilot.microsoft.com',
-    'meta.ai',
-    'grok.com',
-    'x.ai',
-    'kagi.com',
-    'phind.com',
-    'you.com',
-    'chat.mistral.ai',
-    'chat.deepseek.com',
-    'poe.com',
-  ]);
-
-  for (const host of AI_REFERRER_HOSTS) {
-    assert.equal(aiReferralSource(`https://${host}/c/123?q=secret#msg`, ''), host);
-    assert.equal(aiReferralSource('', `?utm_source=${host}&utm_medium=referral`), host);
-  }
-  assert.equal(aiReferralSource('https://www.perplexity.ai/search/abc', ''), 'perplexity.ai');
-  assert.equal(aiReferralSource('', '?utm_source=WWW.CLAUDE.AI'), 'claude.ai');
-
-  /* Non-AI referrers, scheme-less strings, and non-AI utm_source values return null */
-  for (const [ref, search] of [
-    ['', ''],
-    ['https://www.google.com/search?q=bernstein', ''],
-    ['https://github.com/sipyourdrink-ltd/bernstein', ''],
-    ['https://bernstein.run/blog', ''],
-    ['claude.ai/chat/123', ''],
-    ['javascript:alert(1)', ''],
-    ['', '?utm_source=hn&utm_medium=referral'],
-    ['', '?utm_source=getbernstein&utm_medium=email'],
-  ] as const) {
-    assert.equal(aiReferralSource(ref, search), null, `expected null for ref=${ref} search=${search}`);
-  }
-});
-
 test('a link to another host records the bare host name only', () => {
   assert.equal(
     outboundDestination('https://www.github.com/sipyourdrink-ltd/bernstein?utm_source=x#readme', 'bernstein.run'),
@@ -125,38 +85,53 @@ interface HookEnv {
   navigatorDnt?: string | null;
   windowDnt?: string | null;
   storageThrows?: boolean;
+  location?: string;
+  websiteId?: string | null;
 }
 
-function runOptOut(flagOrEnv: string | null | HookEnv): (type: string, payload: unknown) => unknown {
-  const env: HookEnv =
-    typeof flagOrEnv === 'object' && flagOrEnv !== null
-      ? flagOrEnv
-      : { disabled: flagOrEnv };
+const websiteId = 'a6707220-5f7f-4efd-96be-f8b48ccc829e';
+
+function browser(env: HookEnv = {}, consent = false) {
   const store = new Map<string, string>();
   if (env.disabled != null) store.set(UMAMI_DISABLED_KEY, env.disabled);
   if (env.standardDisabled != null) store.set(UMAMI_STANDARD_DISABLED_KEY, env.standardDisabled);
+  const events = new EventTarget();
+  const location = new URL(env.location ?? 'https://bernstein.run/');
   const window: Record<string, unknown> = {
+    location,
+    document: { getElementById: () => ({
+      getAttribute: () => env.websiteId === undefined ? websiteId : env.websiteId,
+    }) },
     screen: { width: 1440, height: 900 },
-    document: { querySelector: () => ({ getAttribute: () => 'a6707220-5f7f-4efd-96be-f8b48ccc829e' }) },
-    localStorage: env.storageThrows
-      ? {
-          getItem: () => {
-            throw new Error('SecurityError');
-          },
-        }
-      : { getItem: (k: string) => store.get(k) ?? null },
-    navigator: {
-      language: 'en-US',
-      ...(env.gpc !== undefined ? { globalPrivacyControl: env.gpc } : {}),
-      ...(env.navigatorDnt != null ? { doNotTrack: env.navigatorDnt } : {}),
+    addEventListener: events.addEventListener.bind(events),
+    localStorage: {
+      getItem: (key: string) => {
+        if (env.storageThrows) throw new Error('SecurityError');
+        return store.get(key) ?? null;
+      },
     },
-    ...(env.windowDnt != null ? { doNotTrack: env.windowDnt } : {}),
+    navigator: { language: 'en-US', globalPrivacyControl: env.gpc, doNotTrack: env.navigatorDnt },
+    doNotTrack: env.windowDnt,
+    bernsteinStatisticsConsent: consent ? { locale: analyticsLocale(location.pathname), diagnostic: false } : undefined,
   };
-  window.location = { href: 'https://bernstein.run/' };
   vm.runInNewContext(OPERATOR_EXCLUDE_INLINE_SCRIPT, { window, URL });
+  function withWindow<T>(run: () => T): T {
+    const prev = globalThis.window;
+    Object.assign(globalThis, { window });
+    try {
+      return run();
+    } finally {
+      if (prev === undefined) delete (globalThis as Record<string, unknown>).window;
+      else globalThis.window = prev;
+    }
+  }
   const hook = window[UMAMI_BEFORE_SEND];
   assert.equal(typeof hook, 'function');
-  return hook as (type: string, payload: unknown) => unknown;
+  return { window, location, store, events, withWindow, hook: hook as (type: string, payload: unknown) => unknown };
+}
+
+function runOptOut(env: HookEnv | null) {
+  return browser(env ?? {}, true).hook;
 }
 
 test('with any opt-out key, browser privacy signal, or storage read error the hook drops every request', () => {
@@ -178,65 +153,106 @@ test('with any opt-out key, browser privacy signal, or storage read error the ho
   }
 });
 
-test('isAnalyticsOptedOut guards direct umami.track calls across GPC, DNT, localStorage flags, and storage errors', () => {
-  const prevWindow = (globalThis as Record<string, unknown>).window;
-  try {
-    delete (globalThis as Record<string, unknown>).window;
-    assert.equal(isAnalyticsOptedOut(), true, 'SSR / missing window fails closed');
+test('explicit Allow is required for both gates, and Stop revokes pending payloads', () => {
+  assert.equal(isAnalyticsOptedOut(), true, 'missing window fails closed');
+  const current = browser();
+  const payload = { url: 'https://bernstein.run/blog' };
+  current.withWindow(() => {
+    assert.ok(isAnalyticsOptedOut());
+    assert.equal(current.hook('event', payload), null);
+    assert.ok(allowStatistics('en'));
+    assert.equal(isAnalyticsOptedOut(), false);
+    const pending = current.hook('event', payload);
+    assert.ok(pending);
+    stopStatistics('en');
+    assert.ok(isAnalyticsOptedOut());
+    assert.equal(current.hook('event', payload), null);
+    assert.throws(() => JSON.stringify(pending), /permission ended/);
 
-    const withEnv = (w: Record<string, unknown>) => {
-      (globalThis as Record<string, unknown>).window = w;
-      return isAnalyticsOptedOut();
-    };
+    assert.ok(allowStatistics('en'));
+    assert.throws(() => JSON.stringify(pending), /permission ended/);
+    assert.ok(current.hook('event', payload), 'a new Allow can measure the current page once');
+  });
+  const reloaded = browser();
+  assert.ok(reloaded.withWindow(isAnalyticsOptedOut));
+  assert.equal(reloaded.hook('event', payload), null);
+});
 
-    assert.equal(
-      withEnv({ navigator: {}, localStorage: { getItem: () => null } }),
-      false,
-    );
-    assert.equal(
-      withEnv({ navigator: { globalPrivacyControl: true }, localStorage: { getItem: () => null } }),
-      true,
-    );
-    assert.equal(
-      withEnv({ navigator: { doNotTrack: '1' }, localStorage: { getItem: () => null } }),
-      true,
-    );
-    assert.equal(
-      withEnv({ doNotTrack: '1', navigator: {}, localStorage: { getItem: () => null } }),
-      true,
-    );
-    assert.equal(
-      withEnv({
-        navigator: {},
-        localStorage: { getItem: (k: string) => (k === UMAMI_DISABLED_KEY ? 'true' : null) },
-      }),
-      true,
-    );
-    assert.equal(
-      withEnv({
-        navigator: {},
-        localStorage: { getItem: (k: string) => (k === UMAMI_STANDARD_DISABLED_KEY ? '1' : null) },
-      }),
-      true,
-    );
-    assert.equal(
-      withEnv({
-        navigator: {},
-        localStorage: {
-          getItem: () => {
-            throw new Error('SecurityError');
-          },
-        },
-      }),
-      true,
-    );
-  } finally {
-    if (prevWindow === undefined) {
-      delete (globalThis as Record<string, unknown>).window;
-    } else {
-      (globalThis as Record<string, unknown>).window = prevWindow;
-    }
+test('both gates respect GPC, both DNT sources, both refusal keys, failures and foreign origins', () => {
+  const blocked = [
+    { gpc: true }, { navigatorDnt: '1' }, { navigatorDnt: 'yes' }, { windowDnt: '1' },
+    { disabled: 'true' }, { disabled: '1' }, { standardDisabled: 'true' }, { standardDisabled: '1' },
+    { storageThrows: true }, { location: 'https://preview.invalid/' },
+  ];
+  for (const env of blocked) {
+    const current = browser(env, true);
+    current.withWindow(() => {
+      assert.equal(current.hook('event', { url: '/' }), null);
+      assert.ok(isAnalyticsOptedOut());
+      assert.equal(allowStatistics('en'), false);
+    });
   }
+
+  for (const id of [undefined, '', 'not-a-uuid']) assert.equal(isAnalyticsWebsiteId(id), false);
+  assert.ok(isAnalyticsWebsiteId(websiteId));
+  for (const id of [null, 'not-a-uuid']) assert.equal(browser({ websiteId: id }, true).hook('event', { url: '/' }), null);
+});
+
+test('changing locale and leaving the page revoke consent, including for pending payloads', () => {
+  const current = browser();
+  const click = { url: '/', name: 'outbound-click', data: { destination: 'github.com' } };
+  current.withWindow(() => {
+    assert.ok(allowStatistics('en'));
+    const pending = current.hook('event', click);
+    current.location.pathname = '/ru/privacy';
+    assert.ok(pending);
+    assert.throws(() => JSON.stringify(pending), /permission ended/);
+    assert.ok(isAnalyticsOptedOut());
+    current.location.pathname = '/privacy';
+    assert.ok(isAnalyticsOptedOut(), 'returning to the old locale cannot revive consent');
+    assert.ok(allowStatistics('en'));
+    current.events.dispatchEvent(new Event('pagehide'));
+    assert.ok(isAnalyticsOptedOut());
+    assert.equal(current.hook('event', click), null);
+  });
+});
+
+test('a refusal observed at transport time revokes the grant and requires a new Allow', () => {
+  const current = browser();
+  current.withWindow(() => {
+    assert.ok(allowStatistics('en'));
+    const pending = current.hook('event', { url: '/' });
+    assert.ok(pending);
+    current.store.set(UMAMI_STANDARD_DISABLED_KEY, '1');
+    assert.throws(() => JSON.stringify(pending), /permission ended/);
+    current.store.delete(UMAMI_STANDARD_DISABLED_KEY);
+    assert.ok(isAnalyticsOptedOut());
+    assert.equal(current.hook('event', { url: '/' }), null);
+  });
+});
+
+test('only the fixed fragment at Allow enables the fixed diagnostic tag', () => {
+  const click = { url: '/?demo=private#arbitrary-tag', name: 'outbound-click', data: { destination: 'github.com', tag: 'outside' }, tag: 'forged' };
+  const current = browser({ location: 'https://bernstein.run/#arbitrary-tag' });
+  current.withWindow(() => {
+    assert.ok(allowStatistics('en'));
+    current.location.hash = '#syd-analytics-test';
+    const ordinary = JSON.parse(JSON.stringify(current.hook('event', click)));
+    assert.equal(ordinary.tag, undefined);
+    assert.deepEqual(ordinary.data, { destination: 'github.com' });
+    stopStatistics('en');
+    assert.equal(current.hook('event', click), null);
+
+    assert.ok(allowStatistics('en'));
+    current.location.hash = '#arbitrary-tag';
+    const diagnostic = JSON.parse(JSON.stringify(current.hook('event', click)));
+    assert.equal(diagnostic.tag, 'syd-synthetic');
+    assert.equal(diagnostic.url, 'https://bernstein.run/');
+    assert.deepEqual(diagnostic.data, { destination: 'github.com' });
+    stopStatistics('en');
+    assert.ok(allowStatistics('en'));
+    assert.equal(JSON.parse(JSON.stringify(current.hook('event', click))).tag, undefined);
+  });
 });
 
 test('without opt-out flags or privacy signals the hook passes page views and events through', () => {
@@ -279,9 +295,9 @@ test('strips all query parameters and URL fragments and coarsens referrers', () 
   );
   assert.equal(next.referrer, '');
 
-  const known = hook('event', { url: '/', name: 'ai-referral', data: {source: 'claude.ai'}, referrer: 'https://www.google.com/private?utm_term=secret#fragment' }) as { referrer: string };
+  const known = hook('event', { url: '/', name: 'install-snippet-copy', data: {method: 'pipx'}, referrer: 'https://www.google.com/private?utm_term=secret#fragment' }) as { referrer: string };
   assert.equal(known.referrer, 'https://google.com/');
-  const lookalike = hook('event', { url: '/', name: 'ai-referral', data: {source: 'claude.ai'}, referrer: 'https://google.com.evil.invalid/path' }) as { referrer: string };
+  const lookalike = hook('event', { url: '/', name: 'install-snippet-copy', data: {method: 'pipx'}, referrer: 'https://google.com.evil.invalid/path' }) as { referrer: string };
   assert.equal(lookalike.referrer, '');
 
   const privatePath = hook('event', {url: 'https://bernstein.run/unknown-private-path?token=secret', name: 'outbound-click'}) as {url: string};
@@ -298,8 +314,8 @@ test('strips all query parameters and URL fragments and coarsens referrers', () 
     const cleaned = hook('event', {
       url: 'https://bernstein.run/',
       referrer: badRef,
-      name: 'ai-referral',
-      data: { source: 'claude.ai' },
+      name: 'install-snippet-copy',
+      data: { method: 'pipx' },
     }) as { referrer: string };
     assert.equal(cleaned.referrer, '', `expected empty referrer for "${badRef}"`);
   }
@@ -316,7 +332,7 @@ test('custom payloads use only fixed event names and bounded properties', () => 
   assert.equal('extra' in clean, false);
   assert.equal(hook('event', {url: '/', name: 'unknown', data: {value: 'secret'}}), null);
   assert.equal(hook('event', {url: '/', name: 'install-snippet-copy', data: {method: 'secret'}}), null);
-  assert.equal(hook('event', {url: '/', name: 'ai-referral', data: {source: 'secret'}}), null);
+  assert.equal(hook('event', {url: '/', name: 'ai-referral', data: {source: 'claude.ai'}}), null);
   assert.equal(hook('identify', {url: '/', data: {secret: 'private'}}), null);
 });
 

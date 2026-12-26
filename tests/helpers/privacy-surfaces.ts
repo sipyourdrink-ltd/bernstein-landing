@@ -7,6 +7,7 @@ import {
 
 const privacyPath = 'app/privacy/page.tsx';
 const layoutPath = 'app/layout.tsx';
+const consentPath = 'components/site/AnalyticsConsent.tsx';
 const configPath = 'next.config.mjs';
 const humansPath = 'app/humans.txt/route.ts';
 
@@ -59,7 +60,12 @@ function checkCleaner(script: InlineScript, callback: ts.FunctionExpression | ts
 
 function checkCallbackFlow(script: InlineScript, callback: ts.FunctionExpression | ts.ArrowFunction, issues: string[]) {
   const flow: readonly ts.Statement[] = ts.isBlock(callback.body) ? callback.body.statements : [];
-  const [, guard, clone] = flow;
+  const [consent, permission, guard, clone] = flow;
+  if (compact(consent) !== 'varconsent=window.bernsteinStatisticsConsent;'
+    || !permission || !ts.isIfStatement(permission) || compact(permission.expression) !== '!canSend(consent)'
+    || !dropsRequest(permission.thenStatement)) {
+    issues.push(`${script.location(permission ?? callback)}: current document permission must gate the request`);
+  }
   const rejected = guard && ts.isIfStatement(guard) ? guard.thenStatement : undefined;
   const earlyReturn = rejected && ts.isBlock(rejected) && rejected.statements.length === 1 ? rejected.statements[0] : rejected;
   if (!guard || !ts.isIfStatement(guard) || !/^!payload\|\|typeofpayload!==(['"])object\1\|\|Array\.isArray\(payload\)$/.test(compact(guard.expression))
@@ -68,11 +74,30 @@ function checkCallbackFlow(script: InlineScript, callback: ts.FunctionExpression
   }
   const out = clone && ts.isVariableStatement(clone) ? clone.declarationList.declarations[0] : undefined;
   const returned = flow.at(-1);
-  if (flow.length !== 19 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
-    || JSON.stringify(flow.slice(3, 5).map(compact)) !== "[\"if(type!=='event')returnnull;\",\"if(out.name){vardata=out.data&&typeofout.data==='object'?out.data:{};if(out.name==='install-snippet-copy'){if(['pipx','brew','uv','docker','init'].indexOf(data.method)===-1)returnnull;out.data={method:data.method};}elseif(out.name==='ai-referral'){if(['claude.ai','chatgpt.com','perplexity.ai','gemini.google.com','copilot.microsoft.com','meta.ai','grok.com','x.ai','kagi.com','phind.com','you.com','chat.mistral.ai','chat.deepseek.com','poe.com'].indexOf(data.source)===-1)returnnull;out.data={source:data.source};}elseif(out.name==='outbound-click'){vardestinations=['github.com','pypi.org','docs.bernstein.run','yople.org','roplu.com','claude.com'];out.data={destination:destinations.indexOf(data.destination)===-1?'other':data.destination};}else{returnnull;}}\"]"
-    || JSON.stringify(flow.slice(-11).map(compact)) !== "[\"vartracker=window.document&&window.document.querySelector('script[data-before-send=\\\"umamiBeforeSend\\\"]');\",\"varwebsite=tracker&&tracker.getAttribute('data-website-id');\",\"if(!website||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(website))returnnull;\",\"varw=Number(window.screen&&window.screen.width);\",\"varh=Number(window.screen&&window.screen.height);\",\"if(!Number.isInteger(w)||!Number.isInteger(h)||w<0||h<0||w>10000||h>10000)returnnull;\",\"varlanguage=String(window.navigator.language||'').toLowerCase().split('-')[0];\",\"if(['en','ru','hi','zh','he'].indexOf(language)===-1)language='other';\",\"varresult={website:website,hostname:'bernstein.run',url:out.url||'',referrer:out.referrer||'',title:'',screen:w+'x'+h,language:language};\",\"if(out.name){result.name=out.name;result.data=out.data;}\",\"returnresult;\"]"
+  if (flow.length !== 22 || out?.name.getText() !== 'out' || compact(out.initializer) !== 'Object.assign({},payload)'
+    || compact(flow[4]) !== "if(type!=='event')returnnull;"
+    || compact(flow[5]) !== "if(out.name){vardata=out.data&&typeofout.data==='object'?out.data:{};if(out.name==='install-snippet-copy'){if(['pipx','brew','uv','docker','init'].indexOf(data.method)===-1)returnnull;out.data={method:data.method};}elseif(out.name==='outbound-click'){vardestinations=['github.com','pypi.org','docs.bernstein.run','yople.org','roplu.com','claude.com'];out.data={destination:destinations.indexOf(data.destination)===-1?'other':data.destination};}else{returnnull;}}"
+    || JSON.stringify(flow.slice(9, 19).map(compact)) !== JSON.stringify([
+      "vartracker=window.document&&window.document.getElementById('bernstein-statistics-tracker');",
+      "varwebsite=tracker&&tracker.getAttribute('data-website-id');",
+      'if(!website||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(website))returnnull;',
+      'varw=Number(window.screen&&window.screen.width);',
+      'varh=Number(window.screen&&window.screen.height);',
+      'if(!Number.isInteger(w)||!Number.isInteger(h)||w<0||h<0||w>10000||h>10000)returnnull;',
+      "varlanguage=String(window.navigator.language||'').toLowerCase().split('-')[0];",
+      "if(['en','ru','hi','zh','he'].indexOf(language)===-1)language='other';",
+      "varresult={website:website,hostname:'bernstein.run',url:out.url||'',referrer:out.referrer||'',title:'',screen:w+'x'+h,language:language};",
+      'if(out.name){result.name=out.name;result.data=out.data;}',
+    ])
     || !returned || !ts.isReturnStatement(returned) || compact(returned.expression) !== 'result') {
     issues.push(`${script.location(returned ?? callback)}: the hook must return the cleaned payload`);
+  }
+  const [diagnostic, serialize] = flow.slice(-3);
+  if (compact(diagnostic) !== "if(consent.diagnostic===true)result.tag='syd-synthetic';") {
+    issues.push(`${script.location(diagnostic ?? callback)}: only the fixed diagnostic tag may be emitted with permission`);
+  }
+  if (compact(serialize) !== "Object.defineProperty(result,'toJSON',{value:function(){if(!canSend(consent))thrownewError('Statistics permission ended');returnresult;}});") {
+    issues.push(`${script.location(serialize ?? callback)}: permission must be checked again at transport serialization`);
   }
   const guards = flow.filter(ts.isIfStatement);
   const cleaned = (
@@ -96,12 +121,13 @@ function checkCallbackFlow(script: InlineScript, callback: ts.FunctionExpression
   const pageViews = guards.find((node) => /^type===(['"])event\1&&!out\.name$/.test(compact(node.expression)));
   const pageViewBody = pageViews?.thenStatement;
   const steps = pageViewBody && ts.isBlock(pageViewBody) ? pageViewBody.statements : [];
-  const [comparison, update] = steps;
+  const [comparison, update, scope] = steps;
   const ordered = pageViews && cleaned.every((step) => step && clone && clone.getStart() < step.getStart()
     && step.getStart() < pageViews.getStart());
-  if (!ordered || steps.length !== 2 || !comparison || !ts.isIfStatement(comparison)
-    || compact(comparison.expression) !== 'out.url===lastView' || !dropsRequest(comparison.thenStatement)
-    || !update || !ts.isExpressionStatement(update) || compact(update.expression) !== 'lastView=out.url') {
+  if (!ordered || steps.length !== 3 || !comparison || !ts.isIfStatement(comparison)
+    || compact(comparison.expression) !== 'consent===lastConsent&&out.url===lastView' || !dropsRequest(comparison.thenStatement)
+    || !update || !ts.isExpressionStatement(update) || compact(update.expression) !== 'lastView=out.url'
+    || compact(scope) !== 'lastConsent=consent;') {
     issues.push(`${script.location((ordered ? comparison : pageViews) ?? callback)}: the hook must drop duplicate page views after cleaning the URL`);
   }
 }
@@ -115,39 +141,35 @@ function checkHook(
   const hookDoc = paragraphs.find((node) => jsxText(node).includes('removes all query parameters and fragments'));
   checkCleaner(script, callback, issues);
   checkCallbackFlow(script, callback, issues);
-  const attempt = ts.isBlock(callback.body) ? callback.body.statements[0] : undefined;
-  const [privacySignal, optOut] = attempt && ts.isTryStatement(attempt) ? attempt.tryBlock.statements : [];
-  const catchFailsClosed = !!attempt && ts.isTryStatement(attempt)
-    && !!attempt.catchClause && attempt.catchClause.block.statements.length === 1
-    && dropsRequest(attempt.catchClause.block);
-  if (!attempt || !ts.isTryStatement(attempt) || attempt.tryBlock.statements.length !== 2
-    || !catchFailsClosed || attempt.finallyBlock
-    || !privacySignal || !ts.isIfStatement(privacySignal)
-    || !/^\(window\.navigator&&\(window\.navigator\.globalPrivacyControl===true\|\|window\.navigator\.doNotTrack===(['"])1\1\)\)\|\|window\.doNotTrack===(['"])1\2$/.test(compact(privacySignal.expression))
-    || privacySignal.elseStatement || !dropsRequest(privacySignal.thenStatement)
-    || !optOut || !ts.isIfStatement(optOut)
-    || !/^window\.localStorage&&\(optedOut\(window\.localStorage\.getItem\((['"])umami:disabled\1\)\)\|\|optedOut\(window\.localStorage\.getItem\((['"])umami\.disabled\2\)\)\)$/.test(compact(optOut.expression))
-    || optOut.elseStatement || !dropsRequest(optOut.thenStatement)) {
-    const locNode = !catchFailsClosed
-      ? (attempt && ts.isTryStatement(attempt) ? attempt.catchClause ?? attempt : callback)
-      : (optOut ?? privacySignal ?? attempt ?? callback);
-    issues.push(`${script.location(locNode)}: opt-out must drop requests on GPC, DNT, storage error, or either documented opt-out storage flag`);
+  const gate = [...nodes(script.source)].find((node): node is ts.FunctionDeclaration =>
+    ts.isFunctionDeclaration(node) && node.name?.text === 'canSend');
+  const [permission, attempt, revoke, reject] = gate?.body?.statements ?? [];
+  const [, allow] = attempt && ts.isTryStatement(attempt) ? attempt.tryBlock.statements : [];
+  const gpc = allow && [...nodes(allow)].find((node) => compact(node) === 'window.navigator.globalPrivacyControl');
+  if (!gate || gate.body?.statements.length !== 4
+    || compact(permission) !== 'if(!consent||consent!==window.bernsteinStatisticsConsent)returnfalse;'
+    || !allow || !ts.isIfStatement(allow)
+    || compact(allow.expression) !== "consent.locale===locale&&window.location.origin==='https://bernstein.run'&&window.navigator.globalPrivacyControl!==true&&!isDnt(window.navigator.doNotTrack)&&!isDnt(window.doNotTrack)&&!optedOut(window.localStorage.getItem('umami:disabled'))&&!optedOut(window.localStorage.getItem('umami.disabled'))"
+    || compact(allow.thenStatement) !== 'returntrue;'
+    || compact(revoke) !== 'window.bernsteinStatisticsConsent=undefined;' || compact(reject) !== 'returnfalse;') {
+    issues.push(`${script.location(gpc ?? allow ?? gate ?? callback)}: opt-out must drop requests on GPC, DNT or either documented opt-out storage flag`);
   }
-  const optOutCode = codeEntries(privacy);
-  for (const command of [
-    'localStorage.setItem(&apos;umami:disabled&apos;, &apos;true&apos;)',
-    'localStorage.setItem(&apos;umami.disabled&apos;, &apos;1&apos;)',
-    'localStorage.removeItem(&apos;umami:disabled&apos;)',
-  ]) {
-    if (!optOutCode.has(command)) issues.push(`${location(privacy)}: missing browser opt-out instruction ${command}`);
+  if (!attempt || !ts.isTryStatement(attempt) || !attempt.catchClause || attempt.finallyBlock
+    || attempt.catchClause.block.statements.length !== 0) {
+    issues.push(`${script.location((attempt && ts.isTryStatement(attempt) ? attempt.catchClause : undefined) ?? callback)}: the hook must fail closed after a storage error`);
   }
   if (!hookDoc || !jsxText(hookDoc).includes('drops a page view when its cleaned address matches the previous one')) {
     issues.push(`${location(hookDoc ?? privacy)}: missing statement about duplicate page views`);
   }
-  const pageText = paragraphs.map(jsxText).join(' ');
+  const pageText = [...nodes(privacy)].filter((node): node is ts.JsxElement =>
+    ts.isJsxElement(node) && ['p', 'li'].includes(jsxTag(node) ?? '')).map(jsxText).join(' ');
   for (const wording of [
     'site proxy does not send optional completion records',
     'Global Privacy Control',
+    'Browser statistics are off by default',
+    'current document only',
+    'Clearing a local refusal setting does not give permission',
+    'fixed test label',
     'Do Not Track',
     'document title',
     'screen dimensions',
@@ -160,68 +182,95 @@ function checkHook(
   }
 }
 
+function trackerOrigin(privacy: ts.SourceFile): string | undefined {
+  const host = [...nodes(privacy)].find((node): node is ts.JsxElement =>
+    ts.isJsxElement(node) && jsxTag(node) === 'code' && !!jsxAttribute(node.openingElement, 'data-tracker-origin'));
+  return host && jsxText(host);
+}
+
 function checkTrackerSettings(program: ts.Program, privacy: ts.SourceFile, issues: string[]) {
   const checker = program.getTypeChecker();
   const layout = program.getSourceFile('/' + layoutPath);
-  const scripts = layout ? [...nodes(layout)].filter((node): node is ts.JsxOpeningLikeElement =>
-    (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && jsxTag(node) === 'script') : [];
-  const trackers = scripts.filter((script) => jsxAttribute(script, 'data-website-id') || jsxAttribute(script, 'data-before-send'));
-  if (trackers.length !== 1) {
-    issues.push(`${layoutPath}:1: expected one configured analytics script`);
+  const loader = program.getSourceFile('/' + consentPath);
+  const host = trackerOrigin(privacy);
+  if (!layout || !loader || !host) {
+    issues.push(`${layoutPath}:1: the statistics control, inline hook, or documented tracker origin is missing`);
     return;
   }
-  const [tracker] = trackers;
-  const src = attributeValue(jsxAttribute(tracker, 'src'));
-  const url = src && staticString(src, checker);
-  const host = /^https:\/\/([^/?#]+)(?:[/?#]|$)/.exec(url ?? '')?.[1];
-  const links = [...nodes(privacy)].filter((node): node is ts.JsxElement => ts.isJsxElement(node) && jsxTag(node) === 'a');
-  if (!host || !links.some((link) => {
-    const href = attributeValue(jsxAttribute(link.openingElement, 'href'));
-    return jsxText(link) === host && href && staticString(href, checker) === `https://${host}`;
-  })) {
-    issues.push(`${location(src ?? tracker)}: analytics script host ${host ?? '(unknown)'} disagrees with /privacy`);
-  }
-  const domainsAttr = jsxAttribute(tracker, 'data-domains');
-  const domainsVal = domainsAttr && attributeValue(domainsAttr);
-  const configuredDomains = (domainsVal ? staticString(domainsVal, checker) ?? '' : '')
-    .split(',')
-    .map((d) => d.trim())
-    .filter(Boolean)
-    .sort();
-  const documentedDomains = [...nodes(privacy)]
-    .filter((node): node is ts.JsxElement =>
-      ts.isJsxElement(node) && jsxTag(node) === 'code' && !!jsxAttribute(node.openingElement, 'data-tracker-domain'))
-    .map((node) => jsxText(node))
-    .sort();
-  if (!configuredDomains.length || JSON.stringify(configuredDomains) !== JSON.stringify(documentedDomains)) {
-    issues.push(`${location(domainsAttr ?? tracker)}: tracker data-domains disagrees with /privacy`);
-  }
-  const documentedSettings = new Set(
-    [...nodes(privacy)]
-      .filter((node): node is ts.JsxElement =>
-        ts.isJsxElement(node) && jsxTag(node) === 'code' && !!jsxAttribute(node.openingElement, 'data-tracker-setting'))
-      .map((node) => jsxText(node)),
-  );
-  for (const requiredSetting of ['data-do-not-track', 'data-exclude-hash']) {
-    const attr = jsxAttribute(tracker, requiredSetting);
-    const val = attr && attributeValue(attr);
-    if (!attr || !val || staticString(val, checker) !== 'true' || !documentedSettings.has(requiredSetting)) {
-      issues.push(`${location(attr ?? tracker)}: tracker privacy setting ${requiredSetting} disagrees with /privacy`);
+
+  const openingTags = (file: ts.SourceFile) => [...nodes(file)].filter((node): node is ts.JsxOpeningLikeElement =>
+    ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node));
+  for (const file of program.getSourceFiles()) {
+    for (const node of openingTags(file)) {
+      if (!['script', 'Script', 'link'].includes(jsxTag(node) ?? '')) continue;
+      const target = attributeValue(jsxAttribute(node, 'src') ?? jsxAttribute(node, 'href'));
+      if ((target && (staticString(target, checker) ?? '').includes('://' + host))
+        || jsxAttribute(node, 'data-website-id') || jsxAttribute(node, 'data-before-send')) {
+        issues.push(`${location(node)}: statistics must not emit a tracker or resource hint in HTML`);
+      }
     }
   }
-  for (const name of ['data-performance', 'data-tag', 'data-auto-track']) {
-    const attribute = jsxAttribute(tracker, name);
-    if (!attribute) continue;
-    const value = attributeValue(attribute);
-    if (name !== 'data-auto-track' || !value || staticString(value, checker) !== 'true') {
-      issues.push(`${location(attribute)}: ${name} changes the documented analytics measurements`);
+
+  const allCalls = [...nodes(loader)].filter(ts.isCallExpression);
+  const trackerCreates = allCalls.filter((node) => compact(node) === "document.createElement('script')");
+  const allow = [...nodes(loader)].find((node): node is ts.FunctionDeclaration =>
+    ts.isFunctionDeclaration(node) && node.name?.text === 'allow');
+  const permission = allow?.body?.statements[0];
+  const appends = allCalls.filter((node) => compact(node) === 'document.body.append(tracker)');
+  const blocked = permission && ts.isIfStatement(permission) ? permission.thenStatement : undefined;
+  const stop = blocked && ts.isBlock(blocked) ? blocked.statements.at(-1) : undefined;
+  if (trackerCreates.length !== 1 || appends.length !== 1 || !permission || !ts.isIfStatement(permission)
+    || compact(permission.expression) !== '!allowStatistics(locale)'
+    || !stop || !ts.isReturnStatement(stop)
+    || !(allow && trackerCreates[0]!.getStart() > permission.getEnd() && appends[0]!.getEnd() < allow.getEnd())) {
+    issues.push(`${location(permission ?? loader)}: expected one tracker load after a successful explicit Allow`);
+  }
+
+  const assignments = [...nodes(loader)].filter((node): node is ts.BinaryExpression =>
+    ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken);
+  const sourceAssignments = assignments.filter((node) => compact(node.left) === 'tracker.src');
+  const [source] = sourceAssignments;
+  const url = source && staticString(source.right, checker);
+  if (sourceAssignments.length !== 1 || url !== `https://${host}/script.js`) {
+    issues.push(`${location(source ?? loader)}: analytics script host ${url ?? '(unknown)'} disagrees with /privacy`);
+  }
+  const referrer = assignments.find((node) => compact(node.left) === 'tracker.referrerPolicy');
+  if (!referrer || staticString(referrer.right, checker) !== 'no-referrer') {
+    issues.push(`${location(referrer ?? loader)}: tracker download must omit the referrer`);
+  }
+
+  const settings = allCalls.filter((node) => compact(node.expression) === 'tracker.setAttribute');
+  const attr = (name: string) => settings.find((node) => node.arguments[0] && staticString(node.arguments[0], checker) === name);
+  const setting = (name: string) => {
+    const call = attr(name);
+    return call?.arguments[1] && staticString(call.arguments[1], checker);
+  };
+  const documents = (attribute: string) => [...nodes(privacy)].filter((node): node is ts.JsxElement =>
+    ts.isJsxElement(node) && jsxTag(node) === 'code' && !!jsxAttribute(node.openingElement, attribute)).map(jsxText);
+  if (JSON.stringify(documents('data-tracker-domain')) !== JSON.stringify([setting('data-domains')])) {
+    issues.push(`${location(attr('data-domains') ?? loader)}: tracker data-domains disagrees with /privacy`);
+  }
+  for (const name of ['data-do-not-track', 'data-exclude-hash']) {
+    if (setting(name) !== 'true' || !documents('data-tracker-setting').includes(name)) {
+      issues.push(`${location(attr(name) ?? loader)}: tracker privacy setting ${name} disagrees with /privacy`);
     }
   }
-  const hookAttribute = jsxAttribute(tracker, 'data-before-send');
-  const hookExpression = attributeValue(hookAttribute);
-  const hookName = hookExpression && staticString(hookExpression, checker);
-  for (const node of scripts) {
-    if (!hookName || node.getStart() >= tracker.getStart()) break;
+  const allowedSettings = new Set(['data-website-id', 'data-domains', 'data-do-not-track', 'data-exclude-hash', 'data-before-send']);
+  for (const call of settings) {
+    const name = call.arguments[0] && staticString(call.arguments[0], checker);
+    if (!name || !allowedSettings.delete(name)) {
+      issues.push(`${location(call)}: ${name ?? '(unknown)'} changes the documented analytics measurements`);
+    }
+  }
+  if (compact(attr('data-website-id')?.arguments[1]) !== 'websiteId') {
+    issues.push(`${location(attr('data-website-id') ?? loader)}: tracker must use the configured website ID`);
+  }
+
+  const controls = openingTags(layout).filter((node) => jsxTag(node) === 'AnalyticsConsent');
+  const hookName = setting('data-before-send');
+  for (const node of openingTags(layout)) {
+    if (controls.length !== 1 || node.getStart() >= controls[0]!.getStart()) break;
+    if (jsxTag(node) !== 'script' || !hookName) continue;
     const script = parseInlineScript(node, checker);
     if (!script) continue;
     for (const assignment of [...nodes(script.source)].filter(ts.isBinaryExpression)) {
@@ -234,7 +283,7 @@ function checkTrackerSettings(program: ts.Program, privacy: ts.SourceFile, issue
       }
     }
   }
-  issues.push(`${location(hookAttribute ?? tracker)}: analytics before-send must name the inline hook loaded first`);
+  issues.push(`${location(attr('data-before-send') ?? loader)}: analytics before-send must name the inline hook loaded first`);
 }
 
 function clientSources(program: ts.Program): Set<ts.SourceFile> {
@@ -396,6 +445,8 @@ function checkCspOrigins(program: ts.Program, privacy: ts.SourceFile, issues: st
       })
       .filter((val): val is string => val !== undefined),
   );
+  const analyticsHost = trackerOrigin(privacy);
+  if (analyticsHost) documentedOrigins.add('https://' + analyticsHost);
   for (const variableName of ['scriptSrc', 'connectSrc']) {
     const decl = [...nodes(config)].find(
       (node): node is ts.VariableDeclaration =>
@@ -445,7 +496,6 @@ function checkClosedEventEnums(program: ts.Program, privacy: ts.SourceFile, issu
   );
   for (const [constName, eventName] of [
     ['INSTALL_COPY_METHODS', 'install-snippet-copy'],
-    ['AI_REFERRER_HOSTS', 'ai-referral'],
   ] as const) {
     const decl = [...nodes(eventsFile)].find(
       (node): node is ts.VariableDeclaration =>

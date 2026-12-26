@@ -33,7 +33,7 @@ test('public storage and browser events match the published privacy page', () =>
   assert.ok(result.storageKeys.has('umami.disabled'));
   assert.ok(result.events.get('outbound-click')?.has('destination'));
   assert.ok(result.events.get('install-snippet-copy')?.has('method'));
-  assert.ok(result.events.get('ai-referral')?.has('source'));
+  assert.equal(result.events.has('ai-referral'), false);
 });
 
 const fixture = new Map([
@@ -42,14 +42,14 @@ const fixture = new Map([
   ...(sources.has(installEventPath) ? [[installEventPath, sources.get(installEventPath)!] as const] : []),
   [fixturePath, [
     "import { OUTBOUND_CLICK_EVENT as outboundClick } from '../lib/analytics/outbound';",
-    "import { AI_REFERRAL_EVENT as aiReferral, INSTALL_COPY_EVENT as installCopy } from '../lib/analytics/events';",
+    "import { INSTALL_COPY_EVENT as installCopy } from '../lib/analytics/events';",
     "const dismissed = 'beta-notice:dismissed';",
     "window.localStorage?.setItem(dismissed, '1');",
     "localStorage.getItem('umami:disabled');",
     "localStorage.getItem('umami.disabled');",
     "window.umami?.track(outboundClick, { destination: 'example.test' });",
     "window.umami?.track(installCopy, { method: 'pipx' });",
-    "window.umami?.track(aiReferral, { source: 'claude.ai' });",
+    "// Arrival attribution is absent.",
   ].join('\n')],
 ]);
 
@@ -153,8 +153,6 @@ test('reports an added event and an added event field with their source lines', 
 test('reports a stale documented event when removed from browser source', () => {
   const withoutInstall = replaceFixture("window.umami?.track(installCopy, { method: 'pipx' });", '');
   assert.match(issuesFor(withoutInstall), /app\/privacy\/page\.tsx:\d+: documented browser event install-snippet-copy is unused/);
-  const withoutAi = replaceFixture("window.umami?.track(aiReferral, { source: 'claude.ai' });", '');
-  assert.match(issuesFor(withoutAi), /app\/privacy\/page\.tsx:\d+: documented browser event ai-referral is unused/);
 });
 
 test('rejects both a mutable exported event and a shadowing mutable event', () => {
@@ -224,7 +222,8 @@ test('the tracker settings, input routes and service information match /privacy'
 });
 
 const surfaceFiles = [
-  privacyPath, 'app/layout.tsx', 'lib/analytics/disable.ts', 'lib/analytics/events.ts', 'next.config.mjs', 'app/humans.txt/route.ts',
+  privacyPath, 'app/layout.tsx', 'components/site/AnalyticsConsent.tsx', 'lib/analytics/disable.ts',
+  'lib/analytics/events.ts', 'next.config.mjs', 'app/humans.txt/route.ts',
   'components/docs-bot/useSseStream.ts', 'components/landing/EmailCapture.tsx',
   'components/landing/EmailStrip.tsx', 'components/blog/ArticleCompression.tsx',
 ];
@@ -232,21 +231,24 @@ const surfaceFixture = new Map(surfaceFiles.map((filename) => [filename, sources
 
 test('reports script, hook, endpoint and service drift at the changed source', () => {
   for (const [filename, before, after, diagnostic] of [
-    ['app/layout.tsx', 'https://analytics.bernstein.run/script.js', 'https://analytics.example.test/script.js', /host.*analytics\.example\.test/],
-    ['app/layout.tsx', 'data-domains="bernstein.run"', 'data-domains="bernstein.run,localhost"', /data-domains/],
-    ['app/layout.tsx', 'data-do-not-track="true"', 'data-do-not-track="false"', /data-do-not-track/],
-    ['app/layout.tsx', 'data-exclude-hash="true"', 'data-exclude-hash="false"', /data-exclude-hash/],
-    ['app/layout.tsx', 'data-before-send={UMAMI_BEFORE_SEND}', "data-before-send='anotherHook'", /before-send/],
-    ['app/layout.tsx', 'data-before-send={UMAMI_BEFORE_SEND}', 'data-performance="true" data-before-send={UMAMI_BEFORE_SEND}', /analytics measurements/],
+    ['components/site/AnalyticsConsent.tsx', 'https://analytics.bernstein.run/script.js', 'https://analytics.example.test/script.js', /host.*analytics\.example\.test/],
+    ['components/site/AnalyticsConsent.tsx', "'data-domains', 'bernstein.run'", "'data-domains', 'bernstein.run,localhost'", /data-domains/],
+    ['components/site/AnalyticsConsent.tsx', "'data-do-not-track', 'true'", "'data-do-not-track', 'false'", /data-do-not-track/],
+    ['components/site/AnalyticsConsent.tsx', "'data-exclude-hash', 'true'", "'data-exclude-hash', 'false'", /data-exclude-hash/],
+    ['components/site/AnalyticsConsent.tsx', "'data-before-send', UMAMI_BEFORE_SEND", "'data-before-send', 'anotherHook'", /before-send/],
+    ['components/site/AnalyticsConsent.tsx', "'data-before-send', UMAMI_BEFORE_SEND", "'data-performance', 'true');\n    tracker.setAttribute('data-before-send', UMAMI_BEFORE_SEND", /analytics measurements/],
+    ['components/site/AnalyticsConsent.tsx', "if (!allowStatistics(locale))", "if (false)", /after a successful explicit Allow/],
+    ['components/site/AnalyticsConsent.tsx', "tracker.referrerPolicy = 'no-referrer'", "tracker.referrerPolicy = 'unsafe-url'", /omit the referrer/],
     ['lib/analytics/disable.ts', "function clean(u) {", "function clean(u) { return u;", /URL cleaner/],
     ['lib/analytics/disable.ts', "function cleanRef(r) {", "function cleanRef(r) { return r;", /referrer cleaner/],
     ['lib/analytics/disable.ts', 'out.referrer = cleanRef(out.referrer)', 'out.referrer = clean(out.referrer)', /strip query parameters from the referrer/],
-    ['lib/analytics/disable.ts', 'window.navigator.globalPrivacyControl === true', 'window.navigator.globalPrivacyControl === false', /GPC, DNT/],
-    ['lib/analytics/disable.ts', '} catch (_) { return null; }', '} catch (_) { }', /storage error/],
+    ['lib/analytics/disable.ts', 'window.navigator.globalPrivacyControl !== true', 'window.navigator.globalPrivacyControl === true', /GPC, DNT/],
+    ['lib/analytics/disable.ts', '} catch (_) { /* Browser storage and privacy settings can be unavailable. */ }', '} catch (_) { return true; }', /storage error/],
     ['lib/analytics/disable.ts', 'out.url === lastView', 'out.url !== lastView', /duplicate page views/],
     ['lib/analytics/disable.ts', 'out.url = clean(out.url)', 'clean(out.url)', /strip query parameters/],
-    ['lib/analytics/disable.ts', 'return result;', 'return payload;', /return the cleaned payload/],
-    ['lib/analytics/events.ts', "AI_REFERRER_HOSTS = [\n  'claude.ai',", "AI_REFERRER_HOSTS = [\n  'example.ai',", /AI_REFERRER_HOSTS enum values disagree/],
+    ['lib/analytics/disable.ts', '\n    return result;\n  };', '\n    return payload;\n  };', /return the cleaned payload/],
+    ['lib/analytics/events.ts', "['pipx', 'brew', 'uv', 'docker', 'init']", "['pipx', 'brew', 'uv', 'docker', 'init', 'example']", /INSTALL_COPY_METHODS enum values disagree/],
+    ['lib/analytics/disable.ts', "Object.defineProperty(result, 'toJSON'", "Object.defineProperty(result, 'toOther'", /transport serialization/],
     ['components/docs-bot/useSseStream.ts', "'/api/ask'", "'/api/questions'", /\/api\/questions.*not documented/],
     ['components/landing/EmailCapture.tsx', "'/api/notify'", "'/api/ask'", /does not match \/api\/notify/],
     ['next.config.mjs', "'/api/csp-report'", "'/api/report'", /\/api\/report.*not documented/],
@@ -267,6 +269,17 @@ test('reports script, hook, endpoint and service drift at the changed source', (
   }
 });
 
+test('rejects a preconnect or a second tracker emitted before Allow', () => {
+  for (const markup of [
+    '<link rel="preconnect" href="https://analytics.bernstein.run" />',
+    '<script src="https://analytics.bernstein.run/script.js" />',
+  ]) {
+    const layout = surfaceFixture.get('app/layout.tsx')!;
+    const fixture = new Map(surfaceFixture).set('app/layout.tsx', layout.replace('<body>', '<body>' + markup));
+    assert.match(checkPublishedPrivacySurfaces(fixture).join('\n'), /must not emit a tracker or resource hint/);
+  }
+});
+
 test('reports deduplication moved before URL cleaning', () => {
   const filename = 'lib/analytics/disable.ts';
   const original = sources.get(filename)!;
@@ -274,7 +287,7 @@ test('reports deduplication moved before URL cleaning', () => {
   const urlLine = lines.findIndex((line) => line.includes('if (out.url) out.url'));
   assert.ok(urlLine >= 0);
   const cleaning = lines.splice(urlLine, 2);
-  const returnLine = lines.findIndex((line) => line.includes('return result;'));
+  const returnLine = lines.findIndex((line) => line === '    return result;');
   assert.ok(returnLine > urlLine);
   lines.splice(returnLine, 0, ...cleaning);
   const issues = checkPublishedPrivacySurfaces(new Map(surfaceFixture).set(filename, lines.join('\n')));

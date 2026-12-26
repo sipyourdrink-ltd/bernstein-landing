@@ -58,36 +58,19 @@ test('the tags that moved are still emitted', () => {
   /* The failure mode this guards is a future fix that satisfies the test
      above by deleting the markup rather than relocating it. */
   for (const [what, pattern] of [
-    ['the analytics preconnect', /rel="preconnect"[\s\S]{0,120}?analytics\.bernstein\.run/],
     ['the rel=me identity links', /rel="me"/],
     ['the llms.txt describedby link', /rel="describedby"[\s\S]{0,120}?href="\/llms\.txt"/],
     ['the llms-ctx.txt alternate', /rel="alternate"[\s\S]{0,160}?href="\/llms-ctx\.txt"/],
     ['the llms-full.txt alternate', /href="\/llms-full\.txt"/],
     ['the operator-exclusion inline script', /OPERATOR_EXCLUDE_INLINE_SCRIPT/],
-    ['the analytics tracker', /analytics\.bernstein\.run\/script\.js/],
+    ['the browser statistics control', /<AnalyticsConsent\s*\/>/],
   ] as const) {
     assert.match(layout, pattern, `${what} is gone from app/layout.tsx`);
   }
 });
 
-test('the tracker still follows the exclusion script', () => {
-  /* The inline script defines the before-send hook the tracker calls;
-     it only works if it parses before the deferred tracker boots. Their relative order is the whole mechanism, and moving both
-     out of <head> is exactly the kind of edit that reverses it. */
-  const exclusion = layout.indexOf('OPERATOR_EXCLUDE_INLINE_SCRIPT');
-  const tracker = layout.indexOf('analytics.bernstein.run/script.js');
-  assert.ok(exclusion > 0 && tracker > 0, 'one of the two scripts is missing');
-  assert.ok(
-    exclusion < tracker,
-    'the deferred tracker is now emitted before the exclusion script, so the ' +
-      'opt-out hook may not exist when the tracker boots',
-  );
-});
-
-test('the tracker pins bernstein.run only, honours DNT, and excludes URL hashes', () => {
-  assert.match(layout, /data-domains="bernstein\.run"/);
-  assert.doesNotMatch(layout, /data-domains="[^"]*getbernstein\.com/);
-  assert.match(layout, /data-do-not-track="true"/);
-  assert.match(layout, /data-exclude-hash="true"/);
-  assert.match(layout, /data-before-send=\{UMAMI_BEFORE_SEND\}/);
+test('statistics have no server-rendered tracker or resource hint', () => {
+  assert.doesNotMatch(code, /analytics\.bernstein\.run|data-website-id|data-before-send/);
+  assert.ok(code.indexOf('dangerouslySetInnerHTML={{ __html: OPERATOR_EXCLUDE_INLINE_SCRIPT }}')
+    < code.indexOf('<AnalyticsConsent />'));
 });

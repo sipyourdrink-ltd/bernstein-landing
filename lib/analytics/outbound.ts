@@ -1,5 +1,5 @@
 /**
- * The one custom analytics event the site sends: a click on a link that
+ * The outbound-click event records a click on a link that
  * leaves for another host. The only property is the destination host
  * name - no path, no query, no visitor identifier.
  */
@@ -9,7 +9,7 @@ export const OUTBOUND_CLICK_EVENT = 'outbound-click';
 declare global {
   interface Window {
     umami?: {
-      track: (event: string, data?: Record<string, string>) => void;
+      track: (event?: string, data?: Record<string, string>) => void;
     };
   }
 }
