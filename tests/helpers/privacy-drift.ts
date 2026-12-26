@@ -367,6 +367,12 @@ export function checkPrivacyDrift(sources: ReadonlyMap<string, string>) {
       report(node, 'use a direct umami.track call so the event and its fields can be checked');
       return;
     }
+    const guard = method.call.parent.parent;
+    if (method.call.arguments.length === 0 && node.getSourceFile().fileName === '/components/site/AnalyticsConsent.tsx'
+      && ts.isIfStatement(guard) && guard.expression.getText() === '!isAnalyticsOptedOut()'
+      && ts.isExpressionStatement(guard.thenStatement) && guard.thenStatement.expression === method.call) {
+      return;
+    }
     if (method.call.arguments.length !== 2) {
       report(method.call, 'umami.track needs two arguments: event name and event data');
       return;

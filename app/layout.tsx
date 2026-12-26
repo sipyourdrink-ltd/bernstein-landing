@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import { inter, jetbrainsMono, sourceSerif } from "@/lib/fonts";
-import { OPERATOR_EXCLUDE_INLINE_SCRIPT, UMAMI_BEFORE_SEND } from "@/lib/analytics/disable";
+import { OPERATOR_EXCLUDE_INLINE_SCRIPT } from "@/lib/analytics/disable";
+import { AnalyticsConsent } from "@/components/site/AnalyticsConsent";
 import { OutboundClicks } from "@/components/site/OutboundClicks";
 import "@/styles/syd-tokens.css";
 import "@/styles/globals.css";
@@ -148,18 +149,7 @@ export default function RootLayout({
             React lifts the <link>s into <head> and matches them by identity
             on hydration, so a foreign node among them is simply a node React
             does not own. The inline script stays in <body>, which is where
-            it has to run anyway - during parse, before the deferred tracker
-            below it. */}
-        {/* Warm DNS + TLS for the self-hosted Umami endpoint.
-              Preconnecting early shaves ~80-200ms off the first analytics
-              request and unblocks LCP/FCP on cold connections. */}
-        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ? (
-          <link
-            rel="preconnect"
-            href="https://analytics.bernstein.run"
-            crossOrigin="anonymous"
-          />
-        ) : null}
+            it has to run anyway - during parse, before the statistics control can load the tracker. */}
         {/* The RSS <link> is emitted once, from
               metadata.alternates.types above. A duplicate hand-written tag
               used to sit here as belt-and-braces for older readers; it
@@ -194,40 +184,13 @@ export default function RootLayout({
         <link rel="me" href="https://alexchernysh.com" />
         <link rel="me" href="https://github.com/chernistry" />
         <link rel="me" href="https://x.com/alex_chernysh" />
-        {/* Analytics before-send hook (opt-out, GPC/DNT, query-free URL scrub) -
-              the tracker below calls it before every request. Setting
-              `umami:disabled` or `umami.disabled` in localStorage (or
-              sending Global Privacy Control / Do Not Track) causes the hook
-              to return null so the browser sends nothing. It must parse
-              before the deferred tracker boots. */}
+        {/* Install the transport guard before a visitor can load the tracker. */}
         <script
           dangerouslySetInnerHTML={{ __html: OPERATOR_EXCLUDE_INLINE_SCRIPT }}
         />
-        {/* Umami self-host (analytics.bernstein.run) - page views plus
-              `outbound-click` and `install-snippet-copy` from <OutboundClicks />.
-              Defer-loaded; zero impact on LCP. UUID lives in
-              NEXT_PUBLIC_UMAMI_WEBSITE_ID (build-time env var) so a
-              registration in the Umami DB is the single source of truth
-              and Caddy/compose can swap it without a source patch. When
-              the env var is unset we skip emitting the tag entirely
-              instead of falling back to a hardcoded UUID, so a
-              mis-configured staging build can't silently contaminate the
-              production dashboard (BUG-AUDIT 2026-05-09). `data-domains`
-              pins collection strictly to `bernstein.run` (redirect-only
-              domains, localhost, previews, and forks are dropped). */}
-        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ? (
-          <script
-            defer
-            src="https://analytics.bernstein.run/script.js"
-            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-            data-domains="bernstein.run"
-            data-do-not-track="true"
-            data-exclude-hash="true"
-            data-before-send={UMAMI_BEFORE_SEND}
-          />
-        ) : null}
         <OutboundClicks />
         {children}
+        <AnalyticsConsent />
         {/* Organization JSON-LD lives at the layout level so every page
               (landing, blog, blog post, llms.txt-ish surfaces) emits a
               consistent publisher node. SoftwareApplication is page-level

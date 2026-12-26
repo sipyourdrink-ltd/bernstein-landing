@@ -4,8 +4,8 @@ import { PrivacyLanguages, privacyMetadata } from './PrivacyDocument';
 import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
-const LAST_UPDATED = '2026-12-25';
-const EFFECTIVE_DATE = '2026-12-25';
+const LAST_UPDATED = '2026-12-26';
+const EFFECTIVE_DATE = '2026-12-26';
 
 export const metadata: Metadata = privacyMetadata('en');
 
@@ -56,10 +56,10 @@ export default function PrivacyPage() {
 
             <h2>2. Cookies, fonts, and discovery routes</h2>
             <p>
-              The code of this site sets no cookies and reads none. The
-              analytics script is loaded from a separate service; this
-              statement covers the site&rsquo;s own code, not cookies that
-              external services may set. Page fonts are self-hosted on this
+              The code of this site sets no cookies and reads none. This
+              statement applies to the site&rsquo;s own code. External
+              services may set cookies. The optional statistics script only
+              loads after you choose Allow. Page fonts are self-hosted on this
               domain, so loading a page makes no font requests to external
               font services.
             </p>
@@ -87,29 +87,27 @@ export default function PrivacyPage() {
               <li>
                 <code data-storage-key>umami:disabled</code> and{' '}
                 <code data-storage-key>umami.disabled</code> are only read by
-                the site, never written. Set either entry to <code>true</code>{' '}
-                or <code>1</code> yourself to turn browser analytics off, as
-                described below.
+                the site, never written. If either is set to <code>true</code>{' '}
+                or <code>1</code>, browser statistics stay off. Your choice
+                in the page controls is kept in memory for the current
+                document only.
               </li>
             </ul>
             <p>The site&rsquo;s own code uses no session storage.</p>
 
-            <h2>4. Analytics (GDPR Art. 6(1)(f))</h2>
+            <h2>4. Optional browser statistics</h2>
             <p>
-              The site is configured to load Umami, an open-source analytics
-              tool, from{' '}
-              <a href="https://analytics.bernstein.run" rel="noopener">
-                analytics.bernstein.run
-              </a>
-              {' '}when an analytics website ID is configured (processed under
-              GDPR Article 6(1)(f) legitimate interest in privacy-preserving
-              documentation and traffic measurement). Its script tag restricts
-              browser collection to{' '}
-              <code data-tracker-domain>bernstein.run</code>, enables{' '}
-              <code data-tracker-setting>data-do-not-track</code>, and excludes
-              URL fragments via{' '}
-              <code data-tracker-setting>data-exclude-hash</code>. It is set up
-              for page views and three custom browser events:
+              Browser statistics are off by default. If a valid statistics
+              website ID is configured, choosing <strong>Allow</strong> in the{' '}
+              <a href="#statistics-status">Browser statistics control</a> at the
+              bottom of the page loads the open-source tool Umami from{' '}
+              <code data-tracker-origin>analytics.bernstein.run</code>. Its
+              script limits collection to{' '}
+              <code data-tracker-domain>bernstein.run</code>, honours Do Not Track
+              via <code data-tracker-setting>data-do-not-track</code>, and excludes
+              URL fragments via <code data-tracker-setting>data-exclude-hash</code>.
+              Once enabled, it records the current page view, subsequent page
+              views and two kinds of interaction while your permission is active:
             </p>
             <ul>
               <li data-browser-event>
@@ -124,23 +122,9 @@ export default function PrivacyPage() {
                 copied (<code>pipx</code>, <code>brew</code>, <code>uv</code>,{' '}
                 <code>docker</code> or <code>init</code>), never clipboard text.
               </li>
-              <li data-browser-event>
-                <code>ai-referral</code>, sent at most once on page load when
-                the referring page host or inbound UTM source parameter matches
-                a fixed allowlist of AI assistant services. The event&rsquo;s
-                only custom property is <code>source</code>, set to one of{' '}
-                <code>claude.ai</code>, <code>chatgpt.com</code>,{' '}
-                <code>perplexity.ai</code>, <code>gemini.google.com</code>,{' '}
-                <code>copilot.microsoft.com</code>, <code>meta.ai</code>,{' '}
-                <code>grok.com</code>, <code>x.ai</code>, <code>kagi.com</code>
-                , <code>phind.com</code>, <code>you.com</code>,{' '}
-                <code>chat.mistral.ai</code>, <code>chat.deepseek.com</code> or{' '}
-                <code>poe.com</code>, with no path, query text, cookie or
-                browser storage.
-              </li>
             </ul>
 
-            <h2>5. Payload scrubbing, server analytics, and turning analytics off</h2>
+            <h2>5. Request data, server analytics, and your statistics controls</h2>
             <p>
               Before the browser tracker sends a request, the site&rsquo;s hook
               removes all query parameters and fragments from page and referrer
@@ -164,7 +148,9 @@ export default function PrivacyPage() {
               older than 24 months are scheduled for deletion by a daily job.
               Retention of backup copies is not verified. Location lookup and
               session identification are not established by this site&rsquo;s
-              published code.
+              published code. If you allow statistics in a deliberately marked
+              diagnostic session, the request also contains a fixed test label.
+              The site&rsquo;s statistics reports exclude records with that label.
             </p>
             <p>
               The docs assistant&rsquo;s site proxy does not send optional
@@ -173,27 +159,17 @@ export default function PrivacyPage() {
               downstream retention is not established by the proxy code.
             </p>
             <p>
-              Turning analytics off (GDPR Art. 21): The site&rsquo;s browser
-              code and hook automatically drop every tracker request (page views
-              and events) when your browser sends Global Privacy Control or Do
-              Not Track, or when browser storage cannot be read. You can also
-              open your browser&rsquo;s developer console on this site and run{' '}
-              <code>localStorage.setItem(&apos;umami:disabled&apos;, &apos;true&apos;)</code>
-              {' '}or{' '}
-              <code>localStorage.setItem(&apos;umami.disabled&apos;, &apos;1&apos;)</code>
-              . The site&rsquo;s browser hook then drops tracker requests,
-              including page views, outbound clicks, install-copy events and
-              AI-referral events. To turn browser analytics
-              back on, run{' '}
-              <code>localStorage.removeItem(&apos;umami:disabled&apos;)</code>
-              {' '}and{' '}
-              <code>localStorage.removeItem(&apos;umami.disabled&apos;)</code>.
-              Opting out does not stop the browser from downloading the
-              tracker script itself from <code>analytics.bernstein.run</code>,
-              which that host sees like any file request. Blocking{' '}
-              <code>analytics.bernstein.run</code> in your browser
-              blocks browser requests to that host; it does not block
-              requests made by the site&rsquo;s server.
+              Use <strong>Stop</strong> in the Browser statistics control at the
+              bottom of the page to end permission immediately. Requests already
+              started can still complete. Reloading, opening a new document,
+              switching languages, or returning to a saved page using the
+              browser&rsquo;s back or forward button puts statistics back in
+              the off state. If your browser signals Global Privacy Control or
+              Do Not Track, if either local refusal setting is active, or if
+              browser storage cannot be read, the site blocks the tracker
+              from loading and blocks statistics submissions. Clearing a local
+              refusal setting does not give permission. Statistics are optional,
+              and the site is usable without them.
             </p>
 
             <h2>6. The docs assistant, radio card, and client-side tools</h2>

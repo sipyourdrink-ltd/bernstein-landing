@@ -341,3 +341,18 @@ body > header.nav-scrolled {
 
 /* ---- Skip-to-content visible state for keyboard users ---- */
 .skip-to-content { font-family: var(--font-body); }
+
+.statistics-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.statistics-control p {
+  margin: 0;
+}

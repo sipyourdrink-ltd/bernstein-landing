@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "425e681dbdba24ba7ba3c18461f335ad16262981",
+  "ref": "c205edb9101755b3fe80ddfc2f9c915f53f8ba7b",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -346,8 +346,8 @@
     "site": "bernstein.run",
     "docType": "privacy",
     "version": "1.0.0",
-    "effectiveDate": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "effectiveDate": "2026-12-26",
+    "updatedAt": "2026-12-26",
     "operator": {
       "name": "Alex Chernysh",
       "studioName": "Sip Your Drink",
@@ -372,8 +372,8 @@
         "dir": "ltr",
         "eyebrow": "Privacy · bernstein.run",
         "title": "Privacy",
-        "updatedLabel": "Effective date: 2026-12-25 · Last updated: 2026-12-25",
-        "summary": "What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.",
+        "updatedLabel": "Effective date: 2026-12-26 · Last updated: 2026-12-26",
+        "summary": "Learn what bernstein.run records, what stays in your browser, how to allow or stop optional browser statistics, and what rights you have under the GDPR and the Israeli Privacy Protection Law.",
         "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
         "sections": [
           {
@@ -389,7 +389,7 @@
             "id": "cookies-and-fonts",
             "heading": "2. Cookies, fonts, and discovery routes",
             "paragraphs": [
-              "The code of this site sets no cookies and reads none. The analytics script is loaded from a separate service; this statement covers the site's own code, not cookies that external services may set. Page fonts are self-hosted on this domain, so loading a page makes no font requests to external font services.",
+              "This site’s own code sets and reads no cookies. This statement covers the site’s code; external services may set cookies. The optional statistics script only loads after you choose Allow. Page fonts are self-hosted on this domain, so loading a page makes no font requests to external font services.",
               "Public machine-readable discovery files and plain-markdown page routes (/llms.txt, /llms-ctx.txt, /llms-full.txt, /.well-known/* and /*.md) are read-only responses that set no cookies, store nothing in browsers, and load no browser analytics script."
             ]
           },
@@ -401,29 +401,28 @@
             ],
             "bullets": [
               "beta-notice:dismissed is set to 1 when you close the beta notice on the home page, so the notice stays closed.",
-              "umami:disabled and umami.disabled are only read by the site, never written. Set either entry to true or 1 yourself to turn browser analytics off, as described below."
+              "The site reads umami:disabled and umami.disabled without writing them. If either is set to true or 1, browser statistics stay off. Your choice in the page controls is kept in memory for the current document only."
             ]
           },
           {
             "id": "analytics",
-            "heading": "4. Analytics (GDPR Art. 6(1)(f))",
+            "heading": "4. Optional browser statistics",
             "paragraphs": [
-              "The site's own code uses no session storage. The site is configured to load Umami, an open-source analytics tool, from analytics.bernstein.run when an analytics website ID is configured (processed under GDPR Article 6(1)(f) legitimate interest in privacy-preserving documentation and traffic measurement). Its script tag restricts browser collection to bernstein.run, enables data-do-not-track, and excludes URL fragments via data-exclude-hash. It is set up for page views and three custom browser events:"
+              "The site’s own code uses no session storage. Browser statistics are off by default. If a valid statistics website ID is configured, choosing Allow in the Browser statistics control at the bottom of the page loads the open-source tool Umami from analytics.bernstein.run. Its script limits collection to bernstein.run, honours Do Not Track and excludes URL fragments. Once enabled, it records the current page view, subsequent page views and two kinds of interaction while your permission is active:"
             ],
             "bullets": [
               "outbound-click, for clicks on links to other sites. The event's only custom property is destination, a fixed category for known destinations (for example github.com), or other; the link's path, query and fragment are omitted.",
-              "install-snippet-copy, when you press an install command copy button on the site. The event's only custom property is method, naming which command slot was copied (pipx, brew, uv, docker or init), never clipboard text.",
-              "ai-referral, sent at most once on page load when the referring page host or inbound UTM source parameter matches a fixed allowlist of AI assistant services. The event's only custom property is source, set to one of claude.ai, chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, grok.com, x.ai, kagi.com, phind.com, you.com, chat.mistral.ai, chat.deepseek.com or poe.com, with no path, query text, cookie or browser storage."
+              "install-snippet-copy, when you press an install command copy button on the site. The event's only custom property is method, naming which command slot was copied (pipx, brew, uv, docker or init), never clipboard text."
             ]
           },
           {
             "id": "analytics-cleaning-and-opt-out",
-            "heading": "5. Payload scrubbing, server analytics, and turning analytics off",
+            "heading": "5. Request data, server analytics, and your statistics controls",
             "paragraphs": [
               "Before the browser tracker sends a request, the site's hook removes all query parameters and fragments from page and referrer addresses. It replaces the page path with a fixed public route category; unknown paths become /other and individual blog and question paths become /blog or /q. Referrers from a small fixed set of known HTTPS hosts are replaced with fixed source addresses; other referrers are omitted. The hook drops a page view when its cleaned address matches the previous one. Some outbound project links append static UTM parameters naming the page section on bernstein.run, with no visitor identifier.",
-              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, an empty document title, a browser language category (en, ru, hi, zh, he or other) and bounded browser screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Umami event and session-related records older than 24 months are scheduled for deletion by a daily job. Retention of backup copies is not verified. Location lookup and session identification are not established by this site's published code.",
+              "Each browser request sent by the Umami tracker includes the configured website identifier, this site's host name, the cleaned page and referrer addresses, an empty document title, a browser language category (en, ru, hi, zh, he or other) and bounded browser screen dimensions, together with any custom event name and property listed above. Like any web request, the request also exposes your IP address and browser's user agent to that server. Umami event and session-related records older than 24 months are scheduled for deletion by a daily job. Retention of backup copies is not verified. Location lookup and session identification are not established by this site's published code. If you allow statistics in a deliberately marked diagnostic session, the request also contains a fixed test label. The site’s statistics reports exclude records with that label.",
               "The docs assistant's site proxy does not send optional completion records or server-side chat.message analytics. This change does not delete previously collected records; their downstream retention is not established by the proxy code.",
-              "Turning analytics off (GDPR Art. 21): The site's browser code and hook automatically drop every tracker request (page views and events) when your browser sends Global Privacy Control or Do Not Track, or when browser storage cannot be read. You can also open your browser's developer console on this site and run localStorage.setItem('umami:disabled', 'true') or localStorage.setItem('umami.disabled', '1'). The site's browser hook then drops tracker requests, including page views, outbound clicks, install-copy events and AI-referral events. To turn browser analytics back on, run localStorage.removeItem('umami:disabled') and localStorage.removeItem('umami.disabled'). Opting out does not stop the browser from downloading the tracker script itself from analytics.bernstein.run, which that host sees like any file request. Blocking analytics.bernstein.run in your browser blocks browser requests to that host; it does not block requests made by the site's server."
+              "Use Stop in the Browser statistics control at the bottom of the page to end permission immediately. Requests already started can still complete. Reloading, opening a new document, switching languages, or returning to a saved page using the browser’s back or forward button puts statistics back in the off state. If your browser signals Global Privacy Control or Do Not Track, if either local refusal setting is active, or if browser storage cannot be read, the site blocks the tracker from loading and blocks statistics submissions. Clearing a local refusal setting does not give permission. Statistics are optional, and the site is usable without them."
             ]
           },
           {
@@ -471,8 +470,8 @@
         "dir": "ltr",
         "eyebrow": "Конфиденциальность · bernstein.run",
         "title": "Конфиденциальность",
-        "updatedLabel": "Дата вступления в силу: 2026-12-25 · Последнее обновление: 2026-12-25",
-        "summary": "Какие данные записывает bernstein.run, что сайт хранит в вашем браузере, как отключить браузерную аналитику и какие права у вас есть по GDPR и Закону Израиля о защите частной жизни.",
+        "updatedLabel": "Дата вступления в силу: 2026-12-26 · Последнее обновление: 2026-12-26",
+        "summary": "Узнайте, какие данные записывает bernstein.run, что остаётся в вашем браузере, как разрешить или остановить необязательную статистику и какие права вам дают GDPR и Закон Израиля о защите частной жизни.",
         "operatorDisclosure": "Sip Your Drink — название студии, под которым работает Алекс Черныш (Alex Chernysh), физическое лицо из Хайфы, Израиль. Студия действует без образования юридического лица и не является зарегистрированной компанией или организацией с ограниченной ответственностью, несмотря на домен sipyourdrink.ltd и имя организации sipyourdrink-ltd в GitHub.",
         "sections": [
           {
@@ -488,7 +487,7 @@
             "id": "cookies-and-fonts",
             "heading": "2. Файлы cookie, шрифты и маршруты для обнаружения контента",
             "paragraphs": [
-              "Код самого сайта не устанавливает и не читает файлы cookie. Скрипт аналитики загружается с отдельного сервиса. Это утверждение касается собственного кода сайта. Внешние сервисы могут устанавливать свои файлы cookie. Шрифты страниц размещены на этом домене, поэтому при загрузке страницы запросы к внешним сервисам шрифтов не отправляются.",
+              "Собственный код сайта не устанавливает и не читает файлы cookie. Это относится к коду сайта; внешние сервисы могут устанавливать cookie. Скрипт необязательной статистики загружается только после нажатия «Разрешить». Шрифты страниц размещены на этом домене, поэтому при загрузке страницы браузер не обращается к внешним сервисам шрифтов.",
               "Открытые машиночитаемые файлы для обнаружения контента и маршруты страниц в обычном формате Markdown (/llms.txt, /llms-ctx.txt, /llms-full.txt, /.well-known/* и /*.md) предоставляют ответы только для чтения. Они не устанавливают файлы cookie, ничего не сохраняют в браузерах и не загружают скрипт браузерной аналитики."
             ]
           },
@@ -500,29 +499,28 @@
             ],
             "bullets": [
               "Когда вы закрываете уведомление о бета-версии на главной странице, beta-notice:dismissed получает значение 1, чтобы уведомление оставалось закрытым.",
-              "Сайт только читает umami:disabled и umami.disabled и никогда их не записывает. Чтобы отключить браузерную аналитику, самостоятельно задайте любой из этих записей значение true или 1, как описано ниже."
+              "Сайт читает значения umami:disabled и umami.disabled и не записывает их. Если хотя бы одно значение равно true или 1, статистика остаётся выключенной. Выбор в элементах управления хранится только в памяти текущего документа."
             ]
           },
           {
             "id": "analytics",
-            "heading": "4. Аналитика (ст. 6(1)(f) GDPR)",
+            "heading": "4. Необязательная статистика браузера",
             "paragraphs": [
-              "Собственный код сайта не использует хранилище сеанса. Если для аналитики настроен идентификатор сайта, сайт загружает инструмент аналитики с открытым исходным кодом Umami с analytics.bernstein.run. Обработка осуществляется на основании ст. 6(1)(f) GDPR в рамках законного интереса к измерению использования документации и трафика с сохранением конфиденциальности. Тег скрипта ограничивает браузерный сбор доменом bernstein.run, включает data-do-not-track и исключает фрагменты URL через data-exclude-hash. Настроен сбор просмотров страниц и трёх пользовательских событий браузера:"
+              "Собственный код сайта не использует хранилище сеанса. По умолчанию статистика браузера выключена. Если задан действительный идентификатор сайта для статистики, кнопка «Разрешить» в блоке «Статистика браузера» внизу страницы загружает инструмент Umami с открытым исходным кодом с analytics.bernstein.run. Скрипт ограничивает сбор доменом bernstein.run, учитывает сигнал Do Not Track и исключает фрагменты URL. Пока действует разрешение, он записывает просмотр текущей страницы, последующие просмотры и два вида действий:"
             ],
             "bullets": [
               "outbound-click — нажатие на ссылку на другой сайт. Единственное пользовательское свойство события, destination, содержит фиксированную категорию известного места назначения, например github.com, или other. Путь ссылки, строка запроса и фрагмент не передаются.",
-              "install-snippet-copy — нажатие на сайте кнопки копирования команды установки. Единственное пользовательское свойство события, method, обозначает, какой вариант команды скопирован (pipx, brew, uv, docker или init). Текст буфера обмена никогда не передаётся.",
-              "ai-referral — отправляется не более одного раза при загрузке страницы, если хост ссылающейся страницы или входящий параметр источника UTM совпадает с фиксированным списком разрешённых ИИ-помощников. Единственное пользовательское свойство события, source, получает одно из значений claude.ai, chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, grok.com, x.ai, kagi.com, phind.com, you.com, chat.mistral.ai, chat.deepseek.com или poe.com. Путь, текст строки запроса, файлы cookie и данные из хранилища браузера не передаются."
+              "install-snippet-copy — нажатие на сайте кнопки копирования команды установки. Единственное пользовательское свойство события, method, обозначает, какой вариант команды скопирован (pipx, brew, uv, docker или init). Текст буфера обмена никогда не передаётся."
             ]
           },
           {
             "id": "analytics-cleaning-and-opt-out",
-            "heading": "5. Очистка передаваемых данных, серверная аналитика и отключение аналитики",
+            "heading": "5. Данные запросов, серверная аналитика и управление статистикой",
             "paragraphs": [
               "Перед отправкой запроса браузерным трекером обработчик сайта удаляет все параметры запроса и фрагменты из адресов страницы и источника перехода. Он заменяет путь страницы фиксированной категорией открытого маршрута. Неизвестные пути заменяются на /other, а пути отдельных записей блога и вопросов — на /blog или /q. Для источников перехода из небольшого фиксированного списка известных HTTPS-хостов подставляются фиксированные адреса источников. Остальные источники перехода не передаются. Обработчик отбрасывает просмотр страницы, если её адрес после очистки совпадает с предыдущим. Некоторые исходящие ссылки проекта добавляют статические параметры UTM, обозначающие раздел страницы на bernstein.run, без идентификатора посетителя.",
-              "Каждый браузерный запрос трекера Umami включает настроенный идентификатор сайта, имя хоста сайта, очищенные адреса страницы и источника перехода, пустой заголовок документа, категорию языка браузера (en, ru, hi, zh, he или other) и размеры экрана браузера в заданных пределах, а также имя и свойство любого пользовательского события из списка выше. Как и при любом веб-запросе, серверу также становятся доступны ваш IP-адрес и user agent браузера. Запланировано, что ежедневная задача удаляет записи Umami о событиях и записи, связанные с сеансами, старше 24 месяцев. Срок хранения резервных копий не подтверждён. Из опубликованного кода сайта нельзя установить, выполняется ли определение местоположения и идентифицируются ли сеансы.",
+              "Каждый браузерный запрос трекера Umami включает настроенный идентификатор сайта, имя хоста сайта, очищенные адреса страницы и источника перехода, пустой заголовок документа, категорию языка браузера (en, ru, hi, zh, he или other) и размеры экрана браузера в заданных пределах, а также имя и свойство любого пользовательского события из списка выше. Как и при любом веб-запросе, серверу также становятся доступны ваш IP-адрес и user agent браузера. Запланировано, что ежедневная задача удаляет записи Umami о событиях и записи, связанные с сеансами, старше 24 месяцев. Срок хранения резервных копий не подтверждён. Из опубликованного кода сайта нельзя установить, выполняется ли определение местоположения и идентифицируются ли сеансы. В специально помеченном диагностическом сеансе также передаётся фиксированная тестовая метка. Отчёты статистики сайта исключают записи с этой меткой.",
               "Прокси сайта для помощника по документации не отправляет необязательные записи о завершении обработки и серверные аналитические события chat.message. Это изменение не удаляет ранее собранные записи. Срок их хранения в системах получателей не установлен кодом прокси.",
-              "Отключение аналитики (ст. 21 GDPR). Браузерный код и обработчик сайта автоматически отбрасывают все запросы трекера (просмотры страниц и события), если браузер передаёт Global Privacy Control или Do Not Track либо если прочитать хранилище браузера не удаётся. Вы также можете открыть на этом сайте консоль разработчика в браузере и выполнить localStorage.setItem('umami:disabled', 'true') или localStorage.setItem('umami.disabled', '1'). После этого браузерный обработчик сайта отбрасывает запросы трекера, в том числе просмотры страниц, нажатия на исходящие ссылки, события копирования команд установки и события переходов от ИИ-помощников. Чтобы снова включить браузерную аналитику, выполните localStorage.removeItem('umami:disabled') и localStorage.removeItem('umami.disabled'). При отказе от аналитики браузер всё равно может загрузить сам скрипт трекера с analytics.bernstein.run. Этот хост видит загрузку как любой запрос файла. Блокировка analytics.bernstein.run в браузере блокирует запросы браузера к этому хосту. Она не блокирует запросы, которые отправляет сервер сайта."
+              "Кнопка «Остановить» в блоке «Статистика браузера» внизу страницы немедленно отзывает разрешение. Уже начатые запросы могут завершиться. При перезагрузке, открытии нового документа, смене языка или возвращении к сохранённой странице кнопкой браузера «Назад» или «Вперёд» статистика снова выключается. Сайт блокирует загрузку скрипта и отправку статистики, если браузер передаёт сигнал Global Privacy Control или Do Not Track, действует один из локальных отказов или браузерное хранилище невозможно прочитать. Снятие локального отказа само по себе не даёт разрешения. Сайт доступен без статистики."
             ]
           },
           {
@@ -564,15 +562,15 @@
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "50818fcd57b464e68e65d86aba3a89549725bbe93fb0ddaa262986d7a6abe660"
       },
       "hi": {
         "lang": "hi",
         "dir": "ltr",
         "eyebrow": "गोपनीयता · bernstein.run",
         "title": "गोपनीयता",
-        "updatedLabel": "प्रभावी तिथि: 2026-12-25 · अंतिम अपडेट: 2026-12-25",
-        "summary": "bernstein.run क्या रिकॉर्ड करता है, आपके ब्राउज़र में क्या रखता है, ब्राउज़र एनालिटिक्स कैसे बंद करें और GDPR तथा इज़राइल के गोपनीयता संरक्षण कानून के तहत आपके क्या अधिकार हैं।",
+        "updatedLabel": "प्रभावी तिथि: 2026-12-26 · अंतिम अपडेट: 2026-12-26",
+        "summary": "जानें कि bernstein.run कौन-सा डेटा दर्ज करता है, आपके ब्राउज़र में क्या रहता है, वैकल्पिक ब्राउज़र आँकड़ों की अनुमति कैसे दें या उन्हें कैसे रोकें, और GDPR व इज़राइली गोपनीयता संरक्षण कानून के तहत आपके क्या अधिकार हैं।",
         "operatorDisclosure": "Sip Your Drink, इसराइल के हाइफ़ा में कार्यरत व्यक्ति Alex Chernysh का एक अनिगमित स्टूडियो नाम है; यह पंजीकृत कंपनी या सीमित देयता वाली इकाई नहीं है (sipyourdrink.ltd डोमेन और sipyourdrink-ltd GitHub संगठन नाम के बावजूद)।",
         "sections": [
           {
@@ -588,7 +586,7 @@
             "id": "cookies-and-fonts",
             "heading": "2. कुकी, फ़ॉन्ट और सामग्री खोजने के रूट",
             "paragraphs": [
-              "साइट का अपना कोड कोई कुकी सेट या पढ़ता नहीं है। एनालिटिक्स स्क्रिप्ट एक अलग सेवा से लोड होती है। यह जानकारी केवल साइट के अपने कोड पर लागू होती है। बाहरी सेवाएँ अपनी कुकी सेट कर सकती हैं। पृष्ठों के फ़ॉन्ट इसी डोमेन पर होस्ट किए जाते हैं, इसलिए पृष्ठ लोड होने पर बाहरी फ़ॉन्ट सेवाओं को कोई अनुरोध नहीं जाता।",
+              "साइट का अपना कोड कुकी न तो सेट करता है, न पढ़ता है। यह बात साइट के अपने कोड पर लागू होती है। बाहरी सेवाएँ कुकी सेट कर सकती हैं। वैकल्पिक आँकड़ों की स्क्रिप्ट तभी लोड होती है जब आप “अनुमति दें” चुनते हैं। पेज के फ़ॉन्ट इसी डोमेन पर होस्ट किए जाते हैं, इसलिए पेज लोड होने पर बाहरी फ़ॉन्ट सेवाओं को कोई अनुरोध नहीं भेजा जाता।",
               "सामग्री खोजने की सार्वजनिक मशीन-पठनीय फ़ाइलें और सादे Markdown पृष्ठों के रूट (/llms.txt, /llms-ctx.txt, /llms-full.txt, /.well-known/* और /*.md) केवल पढ़ने के लिए जवाब देते हैं। ये कोई कुकी सेट नहीं करते, ब्राउज़र में कुछ नहीं रखते और ब्राउज़र एनालिटिक्स स्क्रिप्ट लोड नहीं करते।"
             ]
           },
@@ -600,29 +598,28 @@
             ],
             "bullets": [
               "जब आप होम पेज पर बीटा सूचना बंद करते हैं, तो beta-notice:dismissed का मान 1 कर दिया जाता है, ताकि सूचना बंद रहे।",
-              "साइट umami:disabled और umami.disabled को सिर्फ़ पढ़ती है, कभी लिखती नहीं है। ब्राउज़र एनालिटिक्स बंद करने के लिए, नीचे बताए अनुसार इनमें से किसी एक प्रविष्टि का मान खुद true या 1 पर सेट करें।"
+              "साइट umami:disabled और umami.disabled को पढ़ती है और उनमें कुछ नहीं लिखती। इनमें से किसी का मान true या 1 होने पर ब्राउज़र आँकड़े बंद रहते हैं। पेज के नियंत्रण में किया गया आपका चुनाव केवल मौजूदा दस्तावेज़ की मेमोरी में रहता है।"
             ]
           },
           {
             "id": "analytics",
-            "heading": "4. एनालिटिक्स (GDPR अनुच्छेद 6(1)(f))",
+            "heading": "4. वैकल्पिक ब्राउज़र आँकड़े",
             "paragraphs": [
-              "साइट का अपना कोड सेशन स्टोरेज इस्तेमाल नहीं करता। जब एनालिटिक्स के लिए वेबसाइट ID कॉन्फ़िगर होती है, तो साइट analytics.bernstein.run से ओपन-सोर्स एनालिटिक्स टूल Umami लोड करती है। इस डेटा का प्रसंस्करण, गोपनीयता बनाए रखते हुए दस्तावेज़ों के उपयोग और ट्रैफ़िक को मापने के वैध हित के आधार पर, GDPR के अनुच्छेद 6(1)(f) के तहत होता है। स्क्रिप्ट टैग ब्राउज़र से डेटा संग्रह को bernstein.run तक सीमित करता है, data-do-not-track चालू करता है और data-exclude-hash के ज़रिए URL फ़्रैगमेंट हटा देता है। इसे पृष्ठों के व्यू और ब्राउज़र की तीन कस्टम घटनाओं के लिए कॉन्फ़िगर किया गया है:"
+              "साइट का अपना कोड सेशन स्टोरेज का इस्तेमाल नहीं करता। ब्राउज़र आँकड़े डिफ़ॉल्ट रूप से बंद रहते हैं। अगर आँकड़ों के लिए मान्य वेबसाइट आईडी कॉन्फ़िगर है, तो पेज के नीचे “ब्राउज़र आँकड़े” नियंत्रण में “अनुमति दें” चुनने पर ओपन-सोर्स टूल Umami analytics.bernstein.run से लोड होता है। इसकी स्क्रिप्ट डेटा संग्रह को bernstein.run तक सीमित रखती है, Do Not Track का सम्मान करती है और URL फ़्रैगमेंट हटा देती है। जब तक आपकी अनुमति सक्रिय है, यह मौजूदा पेज व्यू, उसके बाद के पेज व्यू और दो तरह की गतिविधियाँ दर्ज करती है:"
             ],
             "bullets": [
               "outbound-click, दूसरी साइटों के लिंक पर क्लिक करने के लिए। घटना की एकमात्र कस्टम प्रॉपर्टी destination होती है। इसका मान किसी ज्ञात गंतव्य की तय श्रेणी, जैसे github.com, या other होता है। लिंक का पाथ, क्वेरी और फ़्रैगमेंट शामिल नहीं किए जाते।",
-              "install-snippet-copy, जब आप साइट पर इंस्टॉल कमांड कॉपी करने का बटन दबाते हैं। घटना की एकमात्र कस्टम प्रॉपर्टी method बताती है कि कौन-सा कमांड विकल्प कॉपी किया गया (pipx, brew, uv, docker या init)। क्लिपबोर्ड का टेक्स्ट कभी नहीं भेजा जाता।",
-              "ai-referral, पृष्ठ लोड होने पर अधिकतम एक बार भेजी जाती है, जब रेफ़र करने वाले पृष्ठ का होस्ट या आने वाले UTM स्रोत का पैरामीटर AI सहायक सेवाओं की तय अनुमत सूची से मेल खाता है। घटना की एकमात्र कस्टम प्रॉपर्टी source का मान इनमें से एक होता है: claude.ai, chatgpt.com, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, grok.com, x.ai, kagi.com, phind.com, you.com, chat.mistral.ai, chat.deepseek.com या poe.com। इसमें पाथ, क्वेरी का टेक्स्ट, कुकी या ब्राउज़र स्टोरेज का डेटा नहीं होता।"
+              "install-snippet-copy, जब आप साइट पर इंस्टॉल कमांड कॉपी करने का बटन दबाते हैं। घटना की एकमात्र कस्टम प्रॉपर्टी method बताती है कि कौन-सा कमांड विकल्प कॉपी किया गया (pipx, brew, uv, docker या init)। क्लिपबोर्ड का टेक्स्ट कभी नहीं भेजा जाता।"
             ]
           },
           {
             "id": "analytics-cleaning-and-opt-out",
-            "heading": "5. भेजे जाने वाले डेटा की सफ़ाई, सर्वर एनालिटिक्स और एनालिटिक्स बंद करना",
+            "heading": "5. अनुरोधों का डेटा, सर्वर एनालिटिक्स और आँकड़ों के नियंत्रण",
             "paragraphs": [
               "ब्राउज़र ट्रैकर के अनुरोध भेजने से पहले, साइट का हुक पृष्ठ और रेफ़रर के पतों से सभी क्वेरी पैरामीटर और फ़्रैगमेंट हटा देता है। यह पृष्ठ के पाथ को किसी तय सार्वजनिक रूट श्रेणी से बदल देता है। अज्ञात पाथ /other हो जाते हैं और अलग-अलग ब्लॉग पोस्ट और सवालों के पाथ /blog या /q हो जाते हैं। ज्ञात HTTPS होस्ट के एक छोटे और तय समूह से आए रेफ़रर को तय स्रोत पतों से बदल दिया जाता है। दूसरे रेफ़रर छोड़ दिए जाते हैं। अगर किसी पृष्ठ व्यू का साफ़ किया गया पता पिछले वाले से मेल खाता है, तो हुक उस व्यू को भेजता नहीं है। प्रोजेक्ट से बाहर जाने वाले कुछ लिंक में स्थिर UTM पैरामीटर जुड़ते हैं, जो bernstein.run पर पृष्ठ के सेक्शन का नाम बताते हैं। इनमें आगंतुक का कोई पहचानकर्ता नहीं होता।",
-              "Umami ट्रैकर के भेजे हर ब्राउज़र अनुरोध में कॉन्फ़िगर किया गया वेबसाइट पहचानकर्ता, इस साइट का होस्ट नाम, साफ़ किए गए पृष्ठ और रेफ़रर के पते, दस्तावेज़ का खाली शीर्षक, ब्राउज़र की भाषा की श्रेणी (en, ru, hi, zh, he या other) और तय सीमाओं में ब्राउज़र स्क्रीन के आयाम शामिल होते हैं। ऊपर दी गई सूची में से कोई कस्टम घटना होने पर उसका नाम और प्रॉपर्टी भी शामिल होती है। किसी भी वेब अनुरोध की तरह, इससे उस सर्वर को आपका IP पता और ब्राउज़र का यूज़र एजेंट भी पता चलता है। Umami की घटनाओं और सेशन से जुड़े 24 महीने से पुराने रिकॉर्ड हटाने के लिए रोज़ चलने वाला एक काम तय है। बैकअप प्रतियाँ कितने समय तक रखी जाती हैं, इसकी पुष्टि नहीं हुई है। इस साइट के प्रकाशित कोड से यह पता नहीं चलता कि स्थान का पता लगाया जाता है या नहीं और सेशन की पहचान की जाती है या नहीं।",
+              "Umami ट्रैकर के भेजे हर ब्राउज़र अनुरोध में कॉन्फ़िगर किया गया वेबसाइट पहचानकर्ता, इस साइट का होस्ट नाम, साफ़ किए गए पृष्ठ और रेफ़रर के पते, दस्तावेज़ का खाली शीर्षक, ब्राउज़र की भाषा की श्रेणी (en, ru, hi, zh, he या other) और तय सीमाओं में ब्राउज़र स्क्रीन के आयाम शामिल होते हैं। ऊपर दी गई सूची में से कोई कस्टम घटना होने पर उसका नाम और प्रॉपर्टी भी शामिल होती है। किसी भी वेब अनुरोध की तरह, इससे उस सर्वर को आपका IP पता और ब्राउज़र का यूज़र एजेंट भी पता चलता है। Umami की घटनाओं और सेशन से जुड़े 24 महीने से पुराने रिकॉर्ड हटाने के लिए रोज़ चलने वाला एक काम तय है। बैकअप प्रतियाँ कितने समय तक रखी जाती हैं, इसकी पुष्टि नहीं हुई है। इस साइट के प्रकाशित कोड से यह पता नहीं चलता कि स्थान का पता लगाया जाता है या नहीं और सेशन की पहचान की जाती है या नहीं। जानबूझकर चिह्नित किए गए निदान सत्र में एक तय परीक्षण लेबल भी भेजा जाता है। साइट की आँकड़ा रिपोर्ट में इस लेबल वाले रिकॉर्ड शामिल नहीं होते।",
               "दस्तावेज़ सहायक के लिए साइट का प्रॉक्सी जवाब पूरा होने के बारे में वैकल्पिक रिकॉर्ड या सर्वर की ओर से chat.message एनालिटिक्स नहीं भेजता। इस बदलाव से पहले से इकट्ठे रिकॉर्ड हटते नहीं हैं। प्रॉक्सी का कोड यह स्थापित नहीं करता कि वे रिकॉर्ड आगे की प्रणालियों में कितने समय तक रखे जाते हैं।",
-              "एनालिटिक्स बंद करना (GDPR अनुच्छेद 21)। जब आपका ब्राउज़र Global Privacy Control या Do Not Track संकेत भेजता है, या जब ब्राउज़र स्टोरेज पढ़ा नहीं जा सकता, तो साइट का ब्राउज़र कोड और हुक ट्रैकर के सभी अनुरोध (पृष्ठ व्यू और घटनाएँ) अपने आप रोक देते हैं। आप इस साइट पर अपने ब्राउज़र का डेवलपर कंसोल खोलकर localStorage.setItem('umami:disabled', 'true') या localStorage.setItem('umami.disabled', '1') भी चला सकते हैं। उसके बाद साइट का ब्राउज़र हुक ट्रैकर अनुरोधों को रोकता है। इनमें पृष्ठ व्यू, बाहरी लिंक पर क्लिक, इंस्टॉल कमांड कॉपी करने की घटनाएँ और AI रेफ़रल की घटनाएँ शामिल हैं। ब्राउज़र एनालिटिक्स वापस चालू करने के लिए localStorage.removeItem('umami:disabled') और localStorage.removeItem('umami.disabled') चलाएँ। एनालिटिक्स से बाहर होने पर भी ब्राउज़र analytics.bernstein.run से ट्रैकर स्क्रिप्ट डाउनलोड कर सकता है। उस होस्ट को यह डाउनलोड किसी सामान्य फ़ाइल अनुरोध की तरह दिखता है। ब्राउज़र में analytics.bernstein.run को ब्लॉक करने से उस होस्ट के लिए ब्राउज़र अनुरोध रुक जाते हैं। इससे साइट के सर्वर के अनुरोध नहीं रुकते।"
+              "पेज के नीचे “ब्राउज़र आँकड़े” नियंत्रण में “रोकें” चुनने पर अनुमति तुरंत खत्म हो जाती है। पहले से शुरू हो चुके अनुरोध पूरे हो सकते हैं। पेज दोबारा लोड करने, नया दस्तावेज़ खोलने, भाषा बदलने या ब्राउज़र के वापस या आगे बटन से सहेजे गए पेज पर लौटने पर आँकड़े फिर बंद हो जाते हैं। अगर आपका ब्राउज़र Global Privacy Control या Do Not Track भेजता है, कोई स्थानीय इनकार सेटिंग सक्रिय है या ब्राउज़र स्टोरेज पढ़ा नहीं जा सकता, तो साइट स्क्रिप्ट को लोड होने और आँकड़े भेजने से रोकती है। स्थानीय इनकार सेटिंग हटाने से अपने-आप अनुमति नहीं मिलती। आँकड़े वैकल्पिक हैं। आप इनके बिना साइट का इस्तेमाल कर सकते हैं।"
             ]
           },
           {
@@ -664,15 +661,15 @@
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "50818fcd57b464e68e65d86aba3a89549725bbe93fb0ddaa262986d7a6abe660"
       },
       "zh-Hans": {
         "lang": "zh-Hans",
         "dir": "ltr",
         "eyebrow": "隐私 · bernstein.run",
         "title": "隐私",
-        "updatedLabel": "生效日期：2026-12-25 · 最后更新：2026-12-25",
-        "summary": "了解 bernstein.run 记录哪些数据、在您的浏览器中保留哪些数据、如何关闭浏览器分析，以及您根据 GDPR 和《以色列隐私保护法》享有的权利。",
+        "updatedLabel": "生效日期：2026-12-26 · 最后更新：2026-12-26",
+        "summary": "了解 bernstein.run 记录哪些数据、哪些数据留在您的浏览器中、如何允许或停止可选的浏览器统计，以及您根据 GDPR 和《以色列隐私保护法》享有的权利。",
         "operatorDisclosure": "Sip Your Drink 是在以色列海法开展活动的个人 Alex Chernysh 使用的非公司化工作室名称，并非注册公司或有限责任实体（尽管使用 sipyourdrink.ltd 域名和 sipyourdrink-ltd GitHub 组织名称）。",
         "sections": [
           {
@@ -688,7 +685,7 @@
             "id": "cookies-and-fonts",
             "heading": "2. Cookie、字体与内容发现路由",
             "paragraphs": [
-              "本网站自身的代码既不设置也不读取 Cookie。分析脚本从另一项服务加载。上述说明仅涉及网站自身的代码，外部服务可能会设置 Cookie。页面字体由本域名自行托管，因此加载页面时不会向外部字体服务发出请求。",
+              "本网站自身的代码既不设置也不读取 Cookie。此说明仅适用于网站自身代码，外部服务可能会设置 Cookie。只有您选择“允许”后，才会加载可选的统计脚本。页面字体由本域自行托管，因此加载页面时不会向外部字体服务发送请求。",
               "公开的机器可读发现文件和纯 Markdown 页面路由（/llms.txt、/llms-ctx.txt、/llms-full.txt、/.well-known/* 和 /*.md）返回只读响应。它们不会设置 Cookie、在浏览器中存储数据或加载浏览器分析脚本。"
             ]
           },
@@ -700,29 +697,28 @@
             ],
             "bullets": [
               "当您关闭首页的测试版提示时，beta-notice:dismissed 会设为 1，提示将保持关闭。",
-              "网站只读取 umami:disabled 和 umami.disabled，从不写入它们。若要关闭浏览器分析，请按照下文说明自行将任一条目设为 true 或 1。"
+              "网站只读取 umami:disabled 和 umami.disabled，从不写入。任一值为 true 或 1 时，浏览器统计保持关闭。您在页面控件中的选择仅保存在当前文档的内存中。"
             ]
           },
           {
             "id": "analytics",
-            "heading": "4. 分析（GDPR 第 6(1)(f) 条）",
+            "heading": "4. 可选的浏览器统计",
             "paragraphs": [
-              "本网站自身的代码不使用会话存储。配置了用于分析的网站 ID 时，网站会从 analytics.bernstein.run 加载开源分析工具 Umami。此项处理以 GDPR 第 6(1)(f) 条规定的合法利益为依据，即以保护隐私的方式衡量文档使用情况和流量。其脚本标签将浏览器数据收集范围限制为 bernstein.run，启用 data-do-not-track，并通过 data-exclude-hash 排除 URL 片段。它配置为记录页面浏览和三种自定义浏览器事件："
+              "本网站自身的代码不使用会话存储。浏览器统计默认关闭。如果配置了有效的统计网站标识符，在页面底部的“浏览器统计”控件中选择“允许”后，网站才会从 analytics.bernstein.run 加载开源工具 Umami。该脚本将数据收集限制在 bernstein.run，遵守 Do Not Track 信号，并排除 URL 片段。授权有效期间，它会记录当前页面浏览、之后的页面浏览和两类操作："
             ],
             "bullets": [
               "outbound-click，用于记录点击通往其他网站的链接。事件唯一的自定义属性是 destination，取值为已知目的地的固定类别（例如 github.com）或 other。链接的路径、查询和片段均会省略。",
-              "install-snippet-copy，用于记录您按下网站上的安装命令复制按钮。事件唯一的自定义属性是 method，标明复制了哪个命令选项（pipx、brew、uv、docker 或 init）。它从不包含剪贴板文本。",
-              "ai-referral，当来源页面的主机或传入的 UTM 来源参数与固定的 AI 助手服务允许列表匹配时，在页面加载时最多发送一次。事件唯一的自定义属性是 source，取值为 claude.ai、chatgpt.com、perplexity.ai、gemini.google.com、copilot.microsoft.com、meta.ai、grok.com、x.ai、kagi.com、phind.com、you.com、chat.mistral.ai、chat.deepseek.com 或 poe.com 之一。它不包含路径、查询文本、Cookie 或浏览器存储数据。"
+              "install-snippet-copy，用于记录您按下网站上的安装命令复制按钮。事件唯一的自定义属性是 method，标明复制了哪个命令选项（pipx、brew、uv、docker 或 init）。它从不包含剪贴板文本。"
             ]
           },
           {
             "id": "analytics-cleaning-and-opt-out",
-            "heading": "5. 请求数据清理、服务器端分析与关闭分析",
+            "heading": "5. 请求数据、服务器端分析与统计控件",
             "paragraphs": [
               "在浏览器跟踪器发送请求之前，网站的钩子会移除页面地址和来源地址中的所有查询参数和片段，并将页面路径替换为固定的公开路由类别。未知路径变为 /other，单篇博客文章和单条问题的路径分别变为 /blog 或 /q。来自一小组固定的已知 HTTPS 主机的来源地址会替换为固定的来源地址，其他来源则省略。清理后的地址与前一个地址相同时，钩子会丢弃该次页面浏览。某些指向站外的项目链接会附加静态 UTM 参数，标明 bernstein.run 上的页面区域，其中不含访客标识符。",
-              "Umami 跟踪器发出的每个浏览器请求都会包含已配置的网站标识符、本网站的主机名、清理后的页面地址和来源地址、空白文档标题、浏览器语言类别（en、ru、hi、zh、he 或 other）以及限制在一定范围内的浏览器屏幕尺寸，还会包含上文所列的任何自定义事件名称和属性。与任何 Web 请求一样，该请求也会向对应服务器暴露您的 IP 地址和浏览器用户代理。系统安排每日执行的任务删除超过 24 个月的 Umami 事件记录和会话相关记录。备份副本的保留期限尚未核实。仅凭本网站发布的代码，无法确定是否会查询地理位置或识别会话。",
+              "Umami 跟踪器发出的每个浏览器请求都会包含已配置的网站标识符、本网站的主机名、清理后的页面地址和来源地址、空白文档标题、浏览器语言类别（en、ru、hi、zh、he 或 other）以及限制在一定范围内的浏览器屏幕尺寸，还会包含上文所列的任何自定义事件名称和属性。与任何 Web 请求一样，该请求也会向对应服务器暴露您的 IP 地址和浏览器用户代理。系统安排每日执行的任务删除超过 24 个月的 Umami 事件记录和会话相关记录。备份副本的保留期限尚未核实。仅凭本网站发布的代码，无法确定是否会查询地理位置或识别会话。 专门标记的诊断会话还会发送一个固定的测试标签。网站统计报告会排除带有该标签的记录。",
               "文档助手的网站代理不发送可选的完成记录，也不发送服务器端 chat.message 分析数据。这项变更不会删除先前收集的记录。代理代码无法确定这些记录在下游的保留期限。",
-              "关闭分析（GDPR 第 21 条）。当您的浏览器发送 Global Privacy Control 或 Do Not Track 信号，或浏览器存储无法读取时，网站的浏览器代码和钩子会自动丢弃所有跟踪器请求（页面浏览和事件）。您也可以在本网站打开浏览器的开发者控制台，运行 localStorage.setItem('umami:disabled', 'true') 或 localStorage.setItem('umami.disabled', '1')。随后，网站的浏览器钩子会丢弃跟踪器请求，包括页面浏览、站外链接点击、安装命令复制和 AI 来源事件。若要重新开启浏览器分析，请运行 localStorage.removeItem('umami:disabled') 和 localStorage.removeItem('umami.disabled')。选择退出分析后，浏览器仍可从 analytics.bernstein.run 下载跟踪器脚本本身，该主机会像处理其他文件请求一样看到这次请求。在浏览器中屏蔽 analytics.bernstein.run 会阻止发往该主机的浏览器请求。网站服务器发出的请求不会受到这一屏蔽的影响。"
+              "在页面底部的“浏览器统计”控件中选择“停止”，许可即告终止。已经发出的请求仍可能完成。重新加载页面、打开新文档、更改语言，或通过浏览器的后退或前进按钮返回缓存页面时，统计会恢复关闭。如果浏览器发送 Global Privacy Control 或 Do Not Track 信号、任一本地拒绝设置生效，或浏览器存储无法读取，网站会阻止加载统计脚本和发送统计数据。清除本地拒绝设置不会自动授予许可。浏览器统计是可选功能，关闭后仍可正常使用网站。"
             ]
           },
           {
@@ -764,7 +760,7 @@
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "50818fcd57b464e68e65d86aba3a89549725bbe93fb0ddaa262986d7a6abe660"
       }
     }
   }
