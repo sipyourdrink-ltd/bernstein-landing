@@ -12,9 +12,8 @@
  *   1. Ownership proof. The submitting host must serve the key as plain
  *      text at `https://<host>/<key>.txt` (the `keyLocation`). The engine
  *      fetches that file and confirms its body equals the `key` field in
- *      the POST before accepting the submission. bernstein.run serves the
- *      file as a static asset from `/<key>.txt`; INDEXNOW_KEY below
- *      is the canonical hex key and MUST match that file's name + content.
+ *      the POST before accepting the submission. The configured key must
+ *      match the name and contents of the file served by the deployment.
  *   2. Submission. POST JSON `{ host, key, keyLocation, urlList }` to the
  *      relay. Every URL in `urlList` must be on `host` (same-origin rule)
  *      or the engine rejects the whole batch with 422.
@@ -22,10 +21,8 @@
  *      swallowed - a failed submission must never throw into a caller
  *      (build step, publish route) because indexing is best-effort.
  *
- * The key is a public verification token, not a secret: anyone can read
- * it at the keyLocation URL. It is hardcoded rather than env-injected so
- * the value is identical across the build script, the route handler, and
- * the static file with no configuration drift.
+ * By default, indexNowKey() reads INDEXNOW_KEY from the environment.
+ * submitUrls skips submission when no key is configured.
  *
  * This module is deliberately free of React / next imports so it can be
  * unit-tested under `node --test --experimental-strip-types`.

@@ -13,10 +13,9 @@
  *   - Bundle target for the docs-bot route is ≤30KB gzipped; a hand-
  *     rolled SSE parser is well inside the budget.
  *
- * Wall-clock guard: 30s per ticket spec. Per-ask AbortController so we
- * can also cancel mid-stream from a stop button. The hook tracks both
- * an internal abort (timeout) and an external one (caller-passed
- * signal) by chaining controllers.
+ * Each ask owns a 30-second timer and an AbortController. Stop, timeout,
+ * a replacement ask, or unmount can cancel the stream. Check cancellation
+ * after each await, since a result may already be queued for delivery.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AskRequest, Citation, SseEvent } from './types.ts';
@@ -102,17 +101,15 @@ export function useSseStream(
 
       void runStream(req, controller.signal, onEventRef.current, onErrorRef.current)
         .finally(() => {
+          /* A follow-up can start before the previous reader reaches EOF.
+             Only the current request owns the timer and streaming state. */
+          if (controllerRef.current !== controller) return;
           if (wallClockRef.current) {
             clearTimeout(wallClockRef.current);
             wallClockRef.current = null;
           }
-          /* Don't reset isStreaming if a newer ask has replaced this
-             controller. Otherwise the spinner would briefly disappear
-             between two back-to-back asks. */
-          if (controllerRef.current === controller) {
-            controllerRef.current = null;
-            setStreaming(false);
-          }
+          controllerRef.current = null;
+          setStreaming(false);
         });
     },
     [cleanup],
@@ -167,6 +164,7 @@ async function runStream(
     return;
   }
 
+  if (signal.aborted) return;
   if (!response.ok || !response.body) {
     let code = 'UPSTREAM';
     let message = `HTTP ${response.status}`;
@@ -182,6 +180,7 @@ async function runStream(
     } catch {
       /* keep default */
     }
+    if (signal.aborted) return;
     const parsed = parseProxyErrorFrame(bodyText);
     if (parsed) {
       code = parsed.code;
@@ -210,6 +209,7 @@ async function runStream(
   try {
     while (true) {
       const { done, value } = await reader.read();
+      if (signal.aborted) return;
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       buffer = drainFrames(buffer, onEvent);
