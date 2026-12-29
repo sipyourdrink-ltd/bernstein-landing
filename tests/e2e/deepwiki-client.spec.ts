@@ -77,6 +77,14 @@ for (const locale of introLanguages) {
     const input = panel.locator('#deepwiki-question');
     const send = panel.locator('form button[type=submit]');
     await expect(input).toHaveValue('');
+    const confirmation = panel.getByRole('checkbox');
+    await expect(confirmation).not.toBeChecked();
+    await expect(confirmation).toHaveAccessibleName(/18/);
+    await input.fill(question);
+    await send.click();
+    await expect(confirmation).toBeFocused();
+    expect(calls).toEqual([]);
+    await confirmation.check();
     for (const [index, text] of [question, second].entries()) {
       await input.fill(text);
       await send.focus();
@@ -107,6 +115,7 @@ if (enabled) {
     await page.goto('/#ask');
     const panel = page.locator('.v2-hero-ask');
     await panel.locator('details summary').press('Enter');
+    await panel.getByRole('checkbox').check();
     await panel.locator('#deepwiki-question').fill(question);
     await panel.locator('form button[type=submit]').click();
     await expect.poll(() => calls.length).toBe(3);
@@ -133,6 +142,7 @@ if (enabled) {
     await page.goto('/#ask');
     const panel = page.locator('.v2-hero-ask');
     await panel.locator('summary').click();
+    await panel.getByRole('checkbox').check();
     const input = panel.locator('textarea');
     await input.fill(question);
     await panel.locator('button[type=submit]').click();

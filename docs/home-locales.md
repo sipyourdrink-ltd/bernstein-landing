@@ -19,10 +19,14 @@ offer a plain external link to Bernstein on DeepWiki. No query is attached.
 The default panel explains the pause. Only a build explicitly cleared for
 direct access (`BERNSTEIN_DEEPWIKI_CLIENT=approved`) renders the optional
 question form and allows the exact MCP endpoint in the homepage connection
-policy. A new build without that value returns to the paused panel. Reload
+policy. In Docker this setting is a build argument.
+Changing a running container's environment cannot switch a compiled page.
+A new build without that value returns to the paused panel. Reload
 the document to pick up the changed policy. This setting does not change
 the separate machine API or the gateway's server-side provider configuration.
 
+The direct form requires a local 18+ confirmation and agreement to Cognition's
+terms. No birth date is collected. The confirmation is cleared on page exit.
 Submitting the form sends one question directly from the visitor's browser
 to Cognition for the public Bernstein repository. There is no automatic
 submission, history, secondary provider, retry or credential. The site

@@ -34,6 +34,8 @@ class BernsteinAsk extends HTMLElement {
     }, { signal });
     if (!form) return;
 
+    const agreement = form.querySelector('#deepwiki-confirm');
+    agreement.checked = false;
     const submit = form.querySelector('[type="submit"]');
     const cancel = form.querySelector('[data-cancel]');
     const status = form.querySelector('[role="status"]');
@@ -55,6 +57,7 @@ class BernsteinAsk extends HTMLElement {
     details.addEventListener('toggle', () => { if (!details.open) stop(); }, { signal });
     const reset = () => {
       stop();
+      agreement.checked = false;
       input.value = '';
       status.textContent = answer.textContent = '';
       sources.replaceChildren();
@@ -64,6 +67,7 @@ class BernsteinAsk extends HTMLElement {
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (!agreement.checked) { agreement.focus(); return; }
       const question = input.value.trim();
       if (!question || !details.open || this.request) { input.focus(); return; }
       const request = this.request = new AbortController();

@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "b40c167f21fba3ebfa85e4fa004aec424c2c3c09",
+  "ref": "d3195ec4baab44c4461bc56e0525e4c3c3e45a12",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -311,7 +311,7 @@
             "heading": "4. The docs assistant, email updates, and radio card",
             "paragraphs": [
               "When available, Ask DeepWiki sends the question directly from your browser to DeepWiki, a service of Cognition AI, Inc. The site displays the answer here. A separate link lets you visit deepwiki.com without submitting a question. You can browse the documentation without using DeepWiki.",
-              "To use the DeepWiki form on this site, you must be at least 13 and have a parent’s or guardian’s permission where the law requires it. Read Cognition’s terms at https://cognition.com/legal/platform-terms-of-service and privacy policy at https://cognition.com/legal/privacy-policy. Submit only public information you have the right to share. Keep personal data, credentials and confidential material out of questions.",
+              "To use the DeepWiki form on this site, you must be at least 18. Confirm your age and agreement to Cognition’s terms before submitting. This form does not request a birth date or store the confirmation. Read Cognition’s terms at https://cognition.com/legal/platform-terms-of-service and privacy policy at https://cognition.com/legal/privacy-policy. Submit only public information you have the right to share. Keep personal data, credentials and confidential material out of questions.",
               "AI answers and article summaries may be incorrect, incomplete or out of date. Check the repository and documentation for the version you use before relying on them.",
               "If you subscribe to email updates via /api/notify, you can unsubscribe at any time from the link at the bottom of any email. We do not sell the mailing list; addresses are stored and delivered via Resend as described in our Privacy Policy.",
               "The optional MaestroRadioCard audio widget streams public-domain and open-licensed radio from patefona.com (also operated by Alex Chernysh) only when you press Play (preload=\"none\")."

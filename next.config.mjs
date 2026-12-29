@@ -46,7 +46,7 @@ const nextConfig = {
       /* /ask was a second question box on its own page, above a BM25
          blog search and the full FAQ text. One box on the homepage
          answers the same questions; the FAQ entries keep their own
-         /q/<slug> pages. Permanent so `?q=` reaches the homepage box. */
+         /q/<slug> pages. The docs panel ignores legacy queries. */
       {
         source: '/ask',
         destination: '/#ask',

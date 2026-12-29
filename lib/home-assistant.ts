@@ -4,17 +4,19 @@ import type { IntroLanguage } from './intro-locales.ts';
 // Only fixed strings from this module are rendered, never a URL or a response.
 const copy = {
   en: {
+    confirm: 'i’m 18 or older and agree to the',
     section: 'ask the docs', heading: 'browse the <em>docs</em>.',
     topics: ['getting started', 'configuration', 'API reference'],
     where: 'where’s the AI assistant?', paused: 'we’ve paused the assistant while we reorganize the service.',
     open: 'ask the AI assistant', link: 'open DeepWiki', label: 'your question about Bernstein',
     notice: 'DeepWiki (Cognition) receives your question and IP address directly from your browser. questions may be public and used for AI training. leave out personal data and secrets.',
-    submit: 'ask DeepWiki', cancel: 'stop', privacy: 'privacy', terms: 'Cognition terms',
+    submit: 'ask DeepWiki', cancel: 'stop', privacy: 'privacy', terms: 'Cognition terms of service',
     waiting: 'waiting for DeepWiki…', rate: 'DeepWiki has reached its limit. please try later.',
     error: 'no answer from DeepWiki. try the documentation above.', stopped: 'stopped waiting. a sent question cannot be recalled.',
     done: 'DeepWiki’s AI may be out of date. check against the current repository.', sources: 'sources',
   },
   ru: {
+    confirm: 'мне есть 18 лет, и я принимаю',
     section: 'документация', heading: 'найдите <em>ответ</em>.',
     topics: ['первые шаги', 'настройка', 'справочник API'],
     where: 'куда делся ИИ-ассистент?', paused: 'мы временно отключили ассистента, пока перестраиваем сервис.',
@@ -26,6 +28,7 @@ const copy = {
     done: 'вики может отставать от кода. сверьте ответ с текущей версией репозитория.', sources: 'источники',
   },
   'zh-hans': {
+    confirm: '我已年满 18 岁，并同意',
     section: '文档问答', heading: '浏览<em>文档</em>。',
     topics: ['快速入门', '配置', 'API 参考'],
     where: 'AI 助手去哪儿了？', paused: '我们正在调整服务，已暂时停用助手。',
@@ -37,6 +40,7 @@ const copy = {
     done: 'DeepWiki 的 AI 回答可能已过时，请与最新仓库核对。', sources: '来源',
   },
   hi: {
+    confirm: 'मेरी उम्र कम से कम 18 साल है और मैं इन शर्तों से सहमत हूँ —',
     section: 'दस्तावेज़', heading: '<em>दस्तावेज़</em> देखें।',
     topics: ['शुरुआत', 'कॉन्फ़िगरेशन', 'API संदर्भ'],
     where: 'AI सहायक कहाँ है?', paused: 'सेवा में बदलाव के दौरान हमने सहायक को कुछ समय के लिए बंद किया है।',
@@ -63,7 +67,11 @@ export function homeAssistant(id: IntroLanguage['id']) {
   const client = `<form hidden>
     <label for="deepwiki-question">${ui.label}</label>
     <textarea id="deepwiki-question" rows="2" dir="auto" maxlength="500" required autocomplete="off" spellcheck="false" aria-describedby="deepwiki-privacy"></textarea>
-    <p id="deepwiki-privacy">${ui.notice} <a href="${privacy}" ${external}>${ui.privacy}</a> · <a href="https://cognition.com/legal/platform-terms-of-service" ${external}>${ui.terms}</a> · 13+</p>
+    <p id="deepwiki-privacy">${ui.notice} <a href="${privacy}" ${external}>${ui.privacy}</a></p>
+    <div class="ask-confirm">
+      <input id="deepwiki-confirm" type="checkbox" autocomplete="off" required aria-labelledby="deepwiki-age deepwiki-terms">
+      <span><label id="deepwiki-age" for="deepwiki-confirm">${ui.confirm}</label> <a id="deepwiki-terms" href="https://cognition.com/legal/platform-terms-of-service" ${external}>${ui.terms}</a></span>
+    </div>
     <button type="submit">${ui.submit} ↑</button>
     <button type="button" data-cancel hidden>${ui.cancel}</button>
     <p role="status" data-waiting="${ui.waiting}" data-stopped="${ui.stopped}" data-done="${ui.done}" data-rate="${ui.rate}" data-error="${ui.error}"></p>

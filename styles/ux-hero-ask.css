@@ -109,6 +109,16 @@ bernstein-ask details[open] summary::after { transform: rotate(225deg); margin-b
 bernstein-ask [hidden] { display: none; }
 bernstein-ask form { margin-top: 12px; }
 bernstein-ask label { color: var(--ink); font-weight: 500; }
+bernstein-ask .ask-confirm {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.ask-confirm input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; align-self: flex-start; margin-top: 2px; }
+.ask-confirm label { cursor: pointer; font-weight: 400; }
 bernstein-ask textarea {
   display: block; margin-block: 8px; width: 100%; padding: 12px;
   font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg-paper-2);
