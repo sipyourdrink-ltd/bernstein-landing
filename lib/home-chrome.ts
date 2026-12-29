@@ -1,3 +1,4 @@
+import { homeAssistant } from './home-assistant.ts';
 import { sydIconSvg } from '../components/icons/syd-icons.ts';
 import { PRESS_MENTIONS } from '../components/landing/social-proof-data.ts';
 import { formatStars } from './format-stars.ts';
@@ -13,7 +14,6 @@ const labels = {
     verify: 'Проверка', ask: 'Спросить', preview: 'Только просмотр · без входа',
     stats: 'Проект на GitHub', star: 'Поставить звезду на GitHub', prs: 'Закрыто PR', contributors: 'Участники',
     install: 'Установка', cost: 'Сколько стоит запуск?', mentions: 'О Bernstein пишут',
-    sources: 'Ответы по документации и коду', posts: 'Статей', examples: 'Например',
     play: 'Слушать', pause: 'Пауза', track: 'Литература и классическая музыка круглосуточно', unavailable: 'Не удалось запустить радио. Попробуйте ещё раз.', credits: 'Авторы и джинглы',
     radio: 'Почему Bernstein? · радио', listen: 'Слушать на Patefona',
   },
@@ -23,7 +23,6 @@ const labels = {
     verify: '核验', ask: '提问', preview: '只读 · 无需登录',
     stats: 'GitHub 项目数据', star: '在 GitHub 上加星', prs: '已关闭的 PR', contributors: '贡献者',
     install: '安装费用', cost: '运行费用是多少？', mentions: '相关报道',
-    sources: '根据文档和源代码回答', posts: '文章数', examples: '例如',
     play: '播放', pause: '暂停', track: '全天候文学与古典音乐广播', unavailable: '播放失败，请重试。', credits: '制作名单与台标',
     radio: '为什么叫 Bernstein？· 电台', listen: '在 Patefona 收听',
   },
@@ -33,7 +32,6 @@ const labels = {
     verify: 'जाँच', ask: 'पूछें', preview: 'केवल देखने के लिए · लॉगिन ज़रूरी नहीं',
     stats: 'GitHub पर प्रोजेक्ट', star: 'GitHub पर स्टार दें', prs: 'बंद हुए PR', contributors: 'योगदानकर्ता',
     install: 'स्थापना का खर्च', cost: 'चलाने में कितना खर्च आता है?', mentions: 'मीडिया में Bernstein',
-    sources: 'दस्तावेज़ों और कोड से जवाब', posts: 'लेख', examples: 'उदाहरण',
     play: 'सुनें', pause: 'रोकें', track: 'चौबीसों घंटे साहित्य और शास्त्रीय संगीत', unavailable: 'रेडियो शुरू नहीं हुआ। फिर कोशिश करें।', credits: 'श्रेय और जिंगल',
     radio: 'Bernstein नाम क्यों? · रेडियो', listen: 'Patefona पर सुनें',
   },
@@ -80,26 +78,13 @@ export function homeEvidence(id: Locale, stats: HomeStats) {
   facts.splice(5, 0, row(ui.extends,
     `<a href="${addons}/tree/main/plugins/org-kit" hreflang="en">org-kit</a> <em>(${ui.roles})</em> · <a href="${addons}" hreflang="en">${ui.plugins}</a>`,
   ));
-  const examples = ["what's a worktree slot?", 'how do i wire claude code?', 'what triggers a merge gate?'];
   const metric = (value: string, label: string, path?: string) => {
     const body = `<div class="v2-ms-n">${value}</div><div class="v2-ms-l">${label}</div>`;
     return path ? `<a class="v2-ms v2-ms-link" href="${introLinks.repo}${path}">${body}</a>` : `<div class="v2-ms">${body}</div>`;
   };
   return `<div class="v2-hero-ask">
-    <div class="v2-docs-kicker"><div class="v2-docs-kicker-row"><span>${ui.sources}</span><span><span class="sep" aria-hidden="true">·</span>${ui.posts} ${stats.postCount}</span></div></div>
-    <h2 id="ask" class="v2-ask-h">${copy.inquiryHeading}</h2>
-    <div class="docs-bot docs-bot--hero">
-      <div class="docs-bot-examples" data-questions hidden><span class="docs-bot-examples-label">${ui.examples}</span>
-        ${examples.map(q => `<button class="docs-bot-example" type="button" lang="en">${q}</button>`).join('')}
-      </div>
-      <form action="/#ask" method="get" class="home-inquiry docs-bot-form">
-        <label for="home-question" class="sr-only">${copy.inquiryLabel}</label>
-        <input class="docs-bot-input" id="home-question" name="q" lang="en" dir="auto" required aria-describedby="inquiry-boundary" placeholder="${copy.inquiryPlaceholder}">
-        <button class="docs-bot-submit" type="submit">${copy.inquirySubmit}</button>
-      </form>
-      <p class="docs-bot-hint" id="inquiry-boundary">${copy.inquiryBoundary}</p>
-      <p class="docs-bot-hint" id="english-boundary">${copy.englishBoundary}</p>
-    </div>
+    ${homeAssistant(id)}
+    <p class="docs-bot-hint" id="english-boundary">${copy.englishBoundary}</p>
   </div>
   <aside class="v2-right-col" aria-label="${ui.stats}">
     <div class="v2-gh-wrap"><a class="v2-gh-row" href="${introLinks.repo}">

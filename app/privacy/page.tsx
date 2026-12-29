@@ -4,8 +4,8 @@ import { PrivacyLanguages, privacyMetadata } from './PrivacyDocument';
 import { Footer } from '@/components/landing/Footer';
 import { StaticPageBreadcrumb } from '@/components/seo/BreadcrumbListJsonLd';
 
-const LAST_UPDATED = '2026-12-25';
-const EFFECTIVE_DATE = '2026-12-25';
+const LAST_UPDATED = '2026-12-29';
+const EFFECTIVE_DATE = '2026-12-29';
 
 export const metadata: Metadata = privacyMetadata('en');
 
@@ -43,15 +43,7 @@ export default function PrivacyPage() {
               handle).
             </p>
             <p>
-              Notice under Section 11 of the Israeli Privacy Protection Law,
-              5741-1981 (as amended by Amendment 13): you have no legal
-              obligation to provide personal data on bernstein.run. Submitting
-              an email address to the newsletter form, sending a question to the
-              documentation assistant, or starting the optional radio player is
-              entirely voluntary; if you choose not to submit an email or
-              question, all public documentation, blog posts, and client-side
-              tools remain open to you, though you will not receive newsletter
-              emails or assistant answers.
+              Notice under Section 11 of the Israeli Privacy Protection Law, 5741-1981 (as amended by Amendment 13): you have no legal obligation to provide personal data on bernstein.run. Sending a question to DeepWiki from /#ask when available, subscribing via /api/notify and starting the radio are optional. You can browse the documentation, blog and tools without sending a question or signing up. To get an answer, submit a question. To get newsletter emails, subscribe.
             </p>
 
             <h2>2. Cookies, fonts, and discovery routes</h2>
@@ -198,35 +190,25 @@ export default function PrivacyPage() {
 
             <h2>6. The docs assistant, radio card, and client-side tools</h2>
             <p>
-              When you ask the docs assistant a question, your browser sends
-              the question to <code>/api/ask</code> on this site, together
-              with up to the last eight messages of the current conversation
-              (your earlier questions and the answers). The service that
-              answers and the site&rsquo;s <code>/api/ask</code> handler are
-              not part of this site&rsquo;s published source code.
+              When available, Ask DeepWiki lets you ask about the public Bernstein repository and read the answer here. Loading the page or typing does not contact the DeepWiki MCP service. The separate link to deepwiki.com opens that site without filling in a question.
             </p>
             <p>
-              The site&rsquo;s proxy forwards the question (trimmed to 500
-              characters), up to eight earlier messages (each capped at 2,000
-              characters), and the locale <code>en</code> to the answering
-              service. The site proxy does not send an optional completion record. The proxy&rsquo;s separate full-text conversation log
-              writer is disabled. Cache duration and record deletion periods are
-              not established by this proxy code.
+              Your browser contacts Cognition AI, Inc. directly at <code>https://mcp.deepwiki.com/mcp</code> only when you submit the form. The question request includes the question you submit (up to 500 characters) and the public repository name sipyourdrink-ltd/bernstein. Cognition can see your IP address, the site origin and standard browser request details. The form omits chat history, the referring page address, cookies and login credentials.
             </p>
             <p>
-              To produce an answer, the answering service sends text to another
-              company:
+              The form sends no question to /api/ask, adds no question to the page address or local storage, and records no question or answer in analytics. An old link with <code>?q=</code> can still send that text to the site hosting the page, but opening it does not submit the question to DeepWiki. Cancelling cannot recall data already sent.
             </p>
-            <ul>
-              <li>
-                The answering service forwards question text and conversation
-                context to an AI provider selected by its configured routing.
-                The provider&rsquo;s identity, location, training practices and
-                retention for the current route have not been verified.
-              </li>
-            </ul>
             <p>
-              Do not put personal or confidential information into a question.
+              Use only public information. Leave out personal data, credentials and confidential material. Cognition may use submissions to improve or train models, and links to questions and answers may be public. We have not verified how long Cognition keeps this data. See <a href="https://cognition.com/legal/privacy-policy" rel="noreferrer">https://cognition.com/legal/privacy-policy</a> and <a href="https://cognition.com/legal/platform-terms-of-service" rel="noreferrer">https://cognition.com/legal/platform-terms-of-service</a>.
+            </p>
+            <p>
+              The separate site API for software clients uses <code>/api/ask</code> and may use /api/ask/summarise to shorten conversations. Its handlers and answering service are outside this site’s published source code.
+            </p>
+            <p>
+              The site&apos;s proxy forwards the question (trimmed to 500 characters), up to eight earlier messages (each capped at 2,000 characters), and the locale en to the answering service. The site proxy does not send an optional completion record. The proxy&apos;s separate full-text conversation log writer is disabled. Cache duration and record deletion periods are not established by this proxy code.
+            </p>
+            <p>
+              For these API requests, the answering service forwards question text and conversation context to an AI provider selected by its routing settings. We have not verified the current provider’s identity, location, training practices or retention period. Keep personal and confidential information out of API requests.
             </p>
             <p>
               Until 19 September 2026 the docs assistant wrote the full text
@@ -240,14 +222,6 @@ export default function PrivacyPage() {
               the text). Both were read on 29 November 2026 to analyse, in
               aggregate, what visitors asked about. They are held pending
               deletion and are not used for anything else.
-            </p>
-            <p>
-              Outside the dialog, a submitted question is written into the
-              page address as <code>?q=</code>; text still being typed is not.
-              Opening or reloading a link with that parameter automatically
-              sends its question to the assistant. Those addresses can be
-              shared or sent to the site when loaded, even though the browser
-              analytics hook removes those parameters from its own requests.
             </p>
             <p>
               The blog&rsquo;s summary buttons send the article slug and
@@ -322,15 +296,8 @@ export default function PrivacyPage() {
                 stores newsletter addresses and sends the confirmation e-mail.
                 The newsletter uses that list.
               </li>
-              <li>
-                The docs assistant&apos;s answering service forwards questions
-                and conversation context to an AI provider selected by its
-                configured routing. The provider&rsquo;s identity, location,
-                applicable transfer safeguards and retention for the current
-                route have not been verified. Pressing Play on MaestroRadioCard
-                streams directly from patefona.com (operated by Alex Chernysh
-                on Netcup EU).
-              </li>
+              <li>DeepWiki (Cognition AI, Inc.) receives direct browser requests as described in section 6. Data may be processed worldwide, including in the US, UK and EU. Cognition’s policy mentions Standard Contractual Clauses in some cases. We have not verified which transfer safeguard applies to this service.</li>
+              <li>For separate <code>/api/ask</code> requests, the AI provider’s location, transfer safeguards and retention period remain unverified. Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU).</li>
             </ul>
 
             <h2>8. Your rights and policy changes</h2>
@@ -344,14 +311,7 @@ export default function PrivacyPage() {
               newsletter consent.
             </p>
             <p>
-              Email{' '}
-              <a href="mailto:forte@bernstein.run">forte@bernstein.run</a> with
-              your request and we will respond within 30 days. Tell us the
-              approximate date and what you asked or which page you opened, so
-              we can look for the relevant records. You also have the right to
-              lodge a complaint with your local EU/EEA or UK data-protection
-              supervisory authority, or in Israel with the Privacy Protection
-              Authority (הרשות להגנת הפרטיות, gov.il).
+              Email <a href="mailto:forte@bernstein.run">forte@bernstein.run</a> with your request and we will respond within 30 days. Give the approximate date and the page or service you used so we can check our records. Do not repeat sensitive details. For records held by DeepWiki, use the contact details in Cognition’s privacy policy. You also have the right to lodge a complaint with your local EU/EEA or UK data-protection supervisory authority, or in Israel with the Privacy Protection Authority (הרשות להגנת הפרטיות, gov.il).
             </p>
             <p>
               If this policy changes, the effective and &ldquo;Last

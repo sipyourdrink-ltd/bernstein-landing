@@ -36,7 +36,7 @@ for (const locale of translated) {
         await expect(page.locator('#how li')).toHaveCount(4);
         await expect(page.locator('[data-copy]:visible')).toHaveCount(0);
         await expect(page.locator('[data-dismiss-notice]')).toBeHidden();
-        await expect(page.locator('#inquiry-boundary')).toHaveText(copy.inquiryBoundary);
+        await expect(page.locator('#english-boundary')).toHaveText(copy.englishBoundary);
         const siblings = page.getByRole('contentinfo').getByRole('navigation', { name: copy.ecosystem, exact: true }).getByRole('link');
         expect(await siblings.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(['https://yople.org/', 'https://www.roplu.com/infrastructure/']);
         for (let index = 0; index < 5; index++) {
@@ -77,15 +77,8 @@ for (const locale of translated) {
     await page.getByLabel(copy.email, { exact: true }).fill('reader@example.test');
     await page.getByRole('button', { name: copy.subscribe, exact: true }).click();
     await expect(page.locator('[data-newsletter-status]')).toHaveText(copy.thanks);
-    await expect(page.locator('.home-inquiry')).toHaveAttribute('action', '/#ask');
-    await expect(page.locator('.home-inquiry input')).toHaveAttribute('lang', 'en');
-    await page.route('**/api/ask', route => route.abort());
-    const question = 'How do I verify a receipt?';
-    await page.getByLabel(copy.inquiryLabel, { exact: true }).fill(question);
-    await page.getByRole('button', { name: copy.inquirySubmit, exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    expect(new URL(page.url()).searchParams.get('q')).toBe(question);
-    expect(new URL(page.url()).hash).toBe('#ask');
+    await expect(page.locator('.v2-hero-ask input[name="q"]')).toHaveCount(0);
+    await expect(page.locator('.v2-hero-ask summary')).toBeVisible();
   });
 
   test(`${locale.lang} a late copy failure preserves focus and explains how to open the preview`, async ({ page }) => {

@@ -56,15 +56,16 @@ test('only the four homepages share reciprocal sitemap language annotations', as
   }
 });
 
-test('commands retain original bytes and inquiry stays in the existing English surface', async () => {
+test('commands retain original bytes and the assistant never puts questions into URLs', async () => {
   for (const locale of locales) {
     const html = await localizedHomeResponse(locale.id).text();
     for (const command of [...introCommands, ...homeInstallCommands.map(([, command]) => command)]) {
       assert.ok(html.includes(command.replaceAll('&', '&amp;')), command);
     }
-    assert.match(html, /<form action="\/#ask" method="get"/);
-    assert.match(html, /name="q" lang="en"/);
-    assert.ok(html.includes(homeCopy[locale.id].inquiryBoundary));
+    assert.doesNotMatch(html, /name="q"|action="\/#ask"/);
+    assert.match(html, /<bernstein-ask>/);
+    assert.ok(html.includes(homeCopy[locale.id].englishBoundary));
+    assert.match(html, /href="https:\/\/deepwiki.com\/sipyourdrink-ltd\/bernstein"/);
     assert.match(html, /href="\/cli-quickstart" hreflang="en"/);
     assert.match(html, /href="https:\/\/docs\.bernstein\.run\/" hreflang="en"/);
     assert.match(html, /localStorage\.getItem\('beta-notice:dismissed'\)/);

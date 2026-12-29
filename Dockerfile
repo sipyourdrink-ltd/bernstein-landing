@@ -10,6 +10,8 @@ RUN npm ci --prefer-offline --no-audit --no-fund
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Next compiles both the form and the homepage connection policy at build time.
+ARG BERNSTEIN_DEEPWIKI_CLIENT=off
 RUN BERNSTEIN_OFFLINE_BUILD=1 npm run build
 
 FROM base AS runner

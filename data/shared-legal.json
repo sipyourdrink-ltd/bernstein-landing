@@ -1,6 +1,6 @@
 {
   "source": "sipyourdrink-ltd/legal",
-  "ref": "425e681dbdba24ba7ba3c18461f335ad16262981",
+  "ref": "d3195ec4baab44c4461bc56e0525e4c3c3e45a12",
   "footer": {
     "schemaVersion": 1,
     "updatedAt": "2026-12-16",
@@ -250,8 +250,8 @@
     "site": "bernstein.run",
     "docType": "terms",
     "version": "1.0.0",
-    "effectiveDate": "2026-12-02",
-    "updatedAt": "2026-11-30",
+    "effectiveDate": "2026-12-29",
+    "updatedAt": "2026-12-29",
     "operator": {
       "name": "Alex Chernysh",
       "studioName": "Sip Your Drink",
@@ -273,7 +273,7 @@
         "dir": "ltr",
         "eyebrow": "Terms · bernstein.run",
         "title": "Terms of Use",
-        "updatedLabel": "Effective date: 2026-12-02 · Last updated: 2026-11-30",
+        "updatedLabel": "Effective date: 2026-12-29 · Last updated: 2026-12-29",
         "summary": "Rules for using bernstein.run: open-source licensing boundaries, docs assistant limits, non-endorsement notice, and Israeli law with mandatory consumer carve-outs.",
         "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
         "sections": [
@@ -281,7 +281,7 @@
             "id": "scope",
             "heading": "1. Scope, licences, and operator",
             "paragraphs": [
-              "These Terms of Use cover the bernstein.run website and the public endpoints it exposes (including RSS, sitemaps, plain-markdown discovery routes, the blog, interactive browser calculators on /cost and /tools/agent-md-bench, the optional Patefona radio card, and the documentation assistant at /#ask).",
+              "These Terms of Use cover the bernstein.run website and the public endpoints it exposes (including RSS, sitemaps, plain-markdown discovery routes, the blog, interactive browser calculators on /cost and /tools/agent-md-bench, the optional Patefona radio card, and the documentation links and optional assistant at /#ask).",
               "The Bernstein orchestration software itself is licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0); that licence governs the Bernstein software, not this page. Published website source code in the bernstein-landing repository is governed by its repository LICENSE file, while project marks, long-form blog essays, and the shared Sisyphus 404 artwork remain subject to copyright and attribution rules below.",
               "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle). Bernstein is named in tribute to orchestral conducting and has no affiliation with, sponsorship from, or endorsement by The Leonard Bernstein Office, Inc. or the estate of Leonard Bernstein."
             ]
@@ -290,7 +290,7 @@
             "id": "permitted-use",
             "heading": "2. What you can do",
             "paragraphs": [
-              "Read, link to, and quote anything on this site — cite us with a link back. Subscribe to the RSS feed in any reader, run the client-side calculators on /cost and /tools/agent-md-bench, listen to the optional Patefona radio card, and query the documentation assistant at /#ask at a reasonable human request rate."
+              "Read, link to and quote our material with a link back. This permission covers only material we have the right to license. Check the applicable terms before reusing third-party content or AI answers. Subscribe to the RSS feed in any reader, run the client-side calculators on /cost and /tools/agent-md-bench, listen to the optional Patefona radio card, and use the documentation links at /#ask. When the DeepWiki form is available, you may ask about the public Bernstein repository at a reasonable human request rate, subject to section 4."
             ]
           },
           {
@@ -300,7 +300,7 @@
               "When using bernstein.run and its public endpoints, you must not:"
             ],
             "bullets": [
-              "Scrape the site or poll endpoints at high rate. The documentation assistant, article summary routes, and newsletter form are rate-limited per IP address; sustained abuse can get an address blocked.",
+              "Scrape the site or poll endpoints at high rates. Our /api/ask endpoint, article summary routes and newsletter form have per-IP limits. Sustained abuse can get an address blocked. Cognition sets its own limits for DeepWiki.",
               "Attempt to break or repurpose the documentation assistant — including prompt-injection attacks, attempts to extract system instructions, or using /#ask as a general-purpose free LLM proxy. Such requests may be refused or blocked.",
               "Send malicious traffic (automated vulnerability scanners, exploit payloads, or bot armies). Repeat offenders may be reported to their network or hosting provider.",
               "Reupload full blog posts or documentation essays as your own work. Quoting excerpts with attribution is welcome; republishing whole articles without permission or attribution is not."
@@ -310,7 +310,9 @@
             "id": "assistant-and-radio",
             "heading": "4. The docs assistant, email updates, and radio card",
             "paragraphs": [
-              "/#ask (and article summary helpers) generate answers using large language models and may be inaccurate, incomplete, or out of date. Verify anything load-bearing against the primary repository and documentation before relying on it in production.",
+              "When available, Ask DeepWiki sends the question directly from your browser to DeepWiki, a service of Cognition AI, Inc. The site displays the answer here. A separate link lets you visit deepwiki.com without submitting a question. You can browse the documentation without using DeepWiki.",
+              "To use the DeepWiki form on this site, you must be at least 18. Confirm your age and agreement to Cognition’s terms before submitting. This form does not request a birth date or store the confirmation. Read Cognition’s terms at https://cognition.com/legal/platform-terms-of-service and privacy policy at https://cognition.com/legal/privacy-policy. Submit only public information you have the right to share. Keep personal data, credentials and confidential material out of questions.",
+              "AI answers and article summaries may be incorrect, incomplete or out of date. Check the repository and documentation for the version you use before relying on them.",
               "If you subscribe to email updates via /api/notify, you can unsubscribe at any time from the link at the bottom of any email. We do not sell the mailing list; addresses are stored and delivered via Resend as described in our Privacy Policy.",
               "The optional MaestroRadioCard audio widget streams public-domain and open-licensed radio from patefona.com (also operated by Alex Chernysh) only when you press Play (preload=\"none\")."
             ]
@@ -346,8 +348,8 @@
     "site": "bernstein.run",
     "docType": "privacy",
     "version": "1.0.0",
-    "effectiveDate": "2026-12-25",
-    "updatedAt": "2026-12-25",
+    "effectiveDate": "2026-12-29",
+    "updatedAt": "2026-12-29",
     "operator": {
       "name": "Alex Chernysh",
       "studioName": "Sip Your Drink",
@@ -372,7 +374,7 @@
         "dir": "ltr",
         "eyebrow": "Privacy · bernstein.run",
         "title": "Privacy",
-        "updatedLabel": "Effective date: 2026-12-25 · Last updated: 2026-12-25",
+        "updatedLabel": "Effective date: 2026-12-29 · Last updated: 2026-12-29",
         "summary": "What bernstein.run records, what it keeps in your browser, how to turn browser analytics off, and your GDPR and Israeli Privacy Protection Law rights.",
         "operatorDisclosure": "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
         "sections": [
@@ -382,7 +384,7 @@
             "paragraphs": [
               "bernstein.run is the project site for Bernstein, an open-source governance layer for AI agents. It is run by Alex Chernysh, an individual in Haifa, Israel, who acts as the data controller. Contact for any privacy matter: forte@bernstein.run.",
               "Sip Your Drink is an unincorporated studio name of Alex Chernysh, an individual operating in Haifa, Israel, and is not a registered company or limited-liability entity (notwithstanding the sipyourdrink.ltd domain and sipyourdrink-ltd GitHub organization handle).",
-              "Notice under Section 11 of the Israeli Privacy Protection Law, 5741-1981 (as amended by Amendment 13): you have no legal obligation to provide personal data on bernstein.run. Submitting an email address to /api/notify, sending a question to /#ask, or starting the optional radio player is entirely voluntary; if you choose not to submit an email or question, all public documentation, blog posts, and client-side tools remain open to you, though you will not receive newsletter emails or assistant answers."
+              "Notice under Section 11 of the Israeli Privacy Protection Law, 5741-1981 (as amended by Amendment 13): you have no legal obligation to provide personal data on bernstein.run. Sending a question to DeepWiki from /#ask when available, subscribing via /api/notify and starting the radio are optional. You can browse the documentation, blog and tools without sending a question or signing up. To get an answer, submit a question. To get newsletter emails, subscribe."
             ]
           },
           {
@@ -430,13 +432,14 @@
             "id": "docs-assistant-and-tools",
             "heading": "6. The docs assistant, radio card, and client-side tools",
             "paragraphs": [
-              "When you ask the docs assistant a question, your browser sends the question to /api/ask on this site (and conversation compaction helpers may call /api/ask/summarise), together with up to the last eight messages of the current conversation (your earlier questions and the answers). The service that answers and the site's /api/ask handler are not part of this site's published source code.",
+              "When available, Ask DeepWiki lets you ask about the public Bernstein repository and read the answer here. Loading the page or typing does not contact the DeepWiki MCP service. The separate link to deepwiki.com opens that site without filling in a question.",
+              "Your browser contacts Cognition AI, Inc. directly at https://mcp.deepwiki.com/mcp only when you submit the form. The question request includes the question you submit (up to 500 characters) and the public repository name sipyourdrink-ltd/bernstein. Cognition can see your IP address, the site origin and standard browser request details. The form omits chat history, the referring page address, cookies and login credentials.",
+              "The form sends no question to /api/ask, adds no question to the page address or local storage, and records no question or answer in analytics. An old link with ?q= can still send that text to the site hosting the page, but opening it does not submit the question to DeepWiki. Cancelling cannot recall data already sent.",
+              "Use only public information. Leave out personal data, credentials and confidential material. Cognition may use submissions to improve or train models, and links to questions and answers may be public. We have not verified how long Cognition keeps this data. See https://cognition.com/legal/privacy-policy and https://cognition.com/legal/platform-terms-of-service.",
+              "The separate site API for software clients uses /api/ask and may use /api/ask/summarise to shorten conversations. Its handlers and answering service are outside this site’s published source code.",
               "The site's proxy forwards the question (trimmed to 500 characters), up to eight earlier messages (each capped at 2,000 characters), and the locale en to the answering service. The site proxy does not send an optional completion record. The proxy's separate full-text conversation log writer is disabled. Cache duration and record deletion periods are not established by this proxy code.",
-              "To produce an answer, the answering service sends text to another company:",
-              "- The answering service forwards question text and conversation context to an AI provider selected by its configured routing. The provider's identity, location, training practices and retention for the current route have not been verified.",
-              "Do not put personal or confidential information into a question.",
+              "For these API requests, the answering service forwards question text and conversation context to an AI provider selected by its routing settings. We have not verified the current provider’s identity, location, training practices or retention period. Keep personal and confidential information out of API requests.",
               "Until 19 September 2026 the docs assistant wrote the full text of questions and answers to a log on the server, together with the time, a session identifier, the country, the browser and operating system family (no version numbers) and a daily-salted hash of the IP address. A separate table, written on 5 September 2026, holds the full text of questions sent to the assistant from May to July 2026, each with the time, the locale, a hash of the IP address and an embedding (a numerical representation of the text). Both were read on 29 November 2026 to analyse, in aggregate, what visitors asked about. They are held pending deletion and are not used for anything else.",
-              "Outside the dialog, a submitted question is written into the page address as ?q=; text still being typed is not. Opening or reloading a link with that parameter automatically sends its question to the assistant. Those addresses can be shared or sent to the site when loaded, even though the browser analytics hook removes those parameters from its own requests.",
               "The blog's summary buttons send the article slug and summary mode to /api/blog/summary. They do not send a free-text question. The interactive calculators and linters on /cost and /tools/agent-md-bench run inside your browser; the spend figures you enter and the context files you paste or drop there are not sent to this site's server or to analytics.",
               "The optional MaestroRadioCard widget renders <audio preload=\"none\"> and streams audio from patefona.com (also operated by Alex Chernysh) only when you press Play, while live track titles are proxied server-side via /api/radio-status without forwarding visitor cookies or browser storage."
             ]
@@ -452,7 +455,8 @@
               "Cloudflare, Inc. (EU/US) and Netcup GmbH (EU) are named in the site's service information as its CDN and hosting providers (transfers safeguarded under EU adequacy for Netcup EU and the EU-US Data Privacy Framework / SCCs for Cloudflare). Cloudflare sits in front of every public request and may attach edge headers such as Network Error Logging; this repository's code does not load Cloudflare browser analytics or challenge widgets, and does not establish provider request logging or cookie behaviour.",
               "GitHub, Inc. (US): when the site shows sponsor avatars, your browser loads those images from GitHub. Server-side star, release and contributor counts are fetched and cached by the server without forwarding visitor IP addresses.",
               "Resend, Inc. (US, Standard Contractual Clauses): stores newsletter addresses and sends confirmation and update e-mails.",
-              "The docs assistant's answering service forwards questions and conversation context to an AI provider selected by its configured routing. The provider's identity, location, applicable transfer safeguards and retention for the current route have not been verified. Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU)."
+              "DeepWiki (Cognition AI, Inc.) receives direct browser requests as described in section 6. Data may be processed worldwide, including in the US, UK and EU. Cognition’s policy mentions Standard Contractual Clauses in some cases. We have not verified which transfer safeguard applies to this service.",
+              "For separate /api/ask requests, the AI provider’s location, transfer safeguards and retention period remain unverified. Pressing Play on MaestroRadioCard streams directly from patefona.com (operated by Alex Chernysh on Netcup EU)."
             ]
           },
           {
@@ -460,7 +464,7 @@
             "heading": "8. Your rights and policy changes",
             "paragraphs": [
               "Under the GDPR (Articles 15–22 and Article 21) and the Israeli Privacy Protection Law, 5741-1981 (Sections 13–14, including the right to inspect and correct personal data — זכות עיון ותיקון מידע), you may request access to, correction of, deletion of, restriction of, or a copy of data held about you, or object to legitimate-interest processing or withdraw newsletter consent.",
-              "Email forte@bernstein.run with your request and we will respond within 30 days. Tell us the approximate date and what you asked or which page you opened, so we can locate any relevant records. You also have the right to lodge a complaint with your local EU/EEA or UK data-protection supervisory authority, or in Israel with the Privacy Protection Authority (הרשות להגנת הפרטיות, gov.il).",
+              "Email forte@bernstein.run with your request and we will respond within 30 days. Give the approximate date and the page or service you used so we can check our records. Do not repeat sensitive details. For records held by DeepWiki, use the contact details in Cognition’s privacy policy. You also have the right to lodge a complaint with your local EU/EEA or UK data-protection supervisory authority, or in Israel with the Privacy Protection Authority (הרשות להגנת הפרטיות, gov.il).",
               "If this policy changes, the effective and last-updated dates at the top will move."
             ]
           }
@@ -471,7 +475,7 @@
         "dir": "ltr",
         "eyebrow": "Конфиденциальность · bernstein.run",
         "title": "Конфиденциальность",
-        "updatedLabel": "Дата вступления в силу: 2026-12-25 · Последнее обновление: 2026-12-25",
+        "updatedLabel": "Дата вступления в силу: 2026-12-29 · Последнее обновление: 2026-12-29",
         "summary": "Какие данные записывает bernstein.run, что сайт хранит в вашем браузере, как отключить браузерную аналитику и какие права у вас есть по GDPR и Закону Израиля о защите частной жизни.",
         "operatorDisclosure": "Sip Your Drink — название студии, под которым работает Алекс Черныш (Alex Chernysh), физическое лицо из Хайфы, Израиль. Студия действует без образования юридического лица и не является зарегистрированной компанией или организацией с ограниченной ответственностью, несмотря на домен sipyourdrink.ltd и имя организации sipyourdrink-ltd в GitHub.",
         "sections": [
@@ -481,7 +485,7 @@
             "paragraphs": [
               "bernstein.run — сайт проекта Bernstein, слоя управления ИИ-агентами с открытым исходным кодом. Сайтом управляет Алекс Черныш (Alex Chernysh), физическое лицо из Хайфы, Израиль, которое выступает контролёром персональных данных. По любым вопросам конфиденциальности пишите на forte@bernstein.run.",
               "Sip Your Drink — название студии, под которым работает Алекс Черныш (Alex Chernysh), физическое лицо из Хайфы, Израиль. Студия действует без образования юридического лица и не является зарегистрированной компанией или организацией с ограниченной ответственностью, несмотря на домен sipyourdrink.ltd и имя организации sipyourdrink-ltd в GitHub.",
-              "Уведомление согласно статье 11 Закона Израиля о защите частной жизни, 5741-1981, с учётом Поправки № 13. Вы не обязаны по закону предоставлять персональные данные на bernstein.run. Отправка адреса электронной почты на /api/notify, отправка вопроса через /#ask и запуск необязательного радиоплеера полностью добровольны. Если вы решите не отправлять адрес или вопрос, вам по-прежнему будут доступны вся открытая документация, записи блога и инструменты, работающие в браузере. При этом вы не будете получать письма рассылки или ответы помощника."
+              "Уведомление согласно статье 11 Закона Израиля о защите частной жизни, 5741-1981, с учётом Поправки № 13. Вы не обязаны по закону предоставлять персональные данные на bernstein.run. Вы сами решаете, отправлять ли вопрос в DeepWiki, когда эта функция доступна в разделе /#ask, подписываться ли на рассылку через /api/notify и включать ли радио. Для доступа к документации, блогу и инструментам это не требуется. Чтобы получить ответ, нужно отправить вопрос, а чтобы получать письма — подписаться на рассылку."
             ]
           },
           {
@@ -529,13 +533,14 @@
             "id": "docs-assistant-and-tools",
             "heading": "6. Помощник по документации, радиовиджет и инструменты в браузере",
             "paragraphs": [
-              "Когда вы задаёте вопрос помощнику по документации, ваш браузер отправляет его на /api/ask на этом сайте вместе с последними сообщениями текущего разговора, до восьми включительно (вашими предыдущими вопросами и ответами). Вспомогательные функции сокращения контекста разговора могут обращаться к /api/ask/summarise. Сервис, формирующий ответы, и обработчик сайта /api/ask не входят в опубликованный исходный код этого сайта.",
+              "Когда доступна функция «Спросить DeepWiki», вы можете задать вопрос об открытом репозитории Bernstein и прочитать ответ здесь. При загрузке страницы и наборе текста браузер не обращается к сервису DeepWiki MCP. Отдельная ссылка на deepwiki.com открывает этот сайт без подстановки вопроса.",
+              "Только при отправке формы браузер напрямую обращается к Cognition AI, Inc. по адресу https://mcp.deepwiki.com/mcp. Запрос содержит ваш вопрос (до 500 символов) и название открытого репозитория sipyourdrink-ltd/bernstein. Cognition видит ваш IP-адрес, домен сайта с протоколом и стандартные сведения о запросе браузера. Форма не передаёт историю диалога, адрес исходной страницы, файлы cookie и учётные данные.",
+              "Форма не отправляет вопрос на /api/ask, не добавляет его в адрес страницы или локальное хранилище и не записывает вопрос и ответ в аналитику. Если открыть старую ссылку с параметром ?q=, его содержимое может попасть на сервер сайта. Вопрос в DeepWiki при этом не отправляется. Отмена запроса не позволяет отозвать уже переданные данные.",
+              "Используйте только общедоступную информацию. Не указывайте персональные данные, пароли, ключи доступа или конфиденциальные сведения. Cognition может использовать запросы для улучшения и обучения моделей. Ссылки на вопросы и ответы могут быть общедоступными. Мы не подтвердили, как долго Cognition хранит эти данные. Подробнее на https://cognition.com/legal/privacy-policy и https://cognition.com/legal/platform-terms-of-service.",
+              "Для программных клиентов на сайте есть отдельный API /api/ask. Для сокращения истории диалога может использоваться /api/ask/summarise. Код обработчиков этого API и сервиса ответов не входит в опубликованный исходный код сайта.",
               "Прокси сайта передаёт сервису ответов вопрос, сокращённый до 500 символов, до восьми предыдущих сообщений, каждое не более 2 000 символов, и код локали en. Прокси сайта не отправляет необязательную запись о завершении обработки. Отдельная функция записи разговоров целиком в журнал отключена. Из кода прокси нельзя установить срок хранения в кеше и сроки удаления записей.",
-              "Для формирования ответа сервис ответов отправляет текст другой компании:",
-              "- Сервис ответов передаёт текст вопроса и контекст разговора поставщику услуг ИИ, которого выбирает настроенная маршрутизация. Для текущего маршрута не подтверждено, кто является поставщиком, где он находится, использует ли он данные для обучения и если да, то как и сколько их хранит.",
-              "Не включайте в вопрос персональные или конфиденциальные сведения.",
+              "При таких вызовах API сервис ответов передаёт текст вопроса и контекст диалога поставщику ИИ, которого определяют настройки маршрутизации. Мы не подтвердили, кто сейчас обрабатывает такие запросы, где это происходит, используются ли данные для обучения и как долго они хранятся. Не включайте в запросы к API персональные и конфиденциальные сведения.",
               "До 19 сентября 2026 года помощник по документации записывал в журнал на сервере полный текст вопросов и ответов вместе со временем, идентификатором сеанса, страной, семейством браузера и операционной системы без номеров версий и хешем IP-адреса с солью, меняющейся ежедневно. В отдельную таблицу 5 сентября 2026 года записали полный текст вопросов, отправленных помощнику с мая по июль 2026 года. Для каждого вопроса сохранены время, локаль, хеш IP-адреса и эмбеддинг, то есть числовое представление текста. 29 ноября 2026 года оба набора данных прочитали для обобщённого анализа тем вопросов посетителей. Они хранятся в ожидании удаления и ни для чего другого не используются.",
-              "Вне диалогового окна отправленный вопрос записывается в адрес страницы в виде ?q=. Текст, который ещё набирается, в адрес не записывается. При открытии или перезагрузке ссылки с этим параметром содержащийся в ней вопрос автоматически отправляется помощнику. Такими адресами можно поделиться, и они могут быть отправлены сайту при загрузке, хотя обработчик браузерной аналитики удаляет эти параметры из своих запросов.",
               "Кнопки краткого пересказа в блоге отправляют идентификатор статьи (slug) и режим пересказа на /api/blog/summary. Они не отправляют вопрос в произвольной форме. Интерактивные калькуляторы и линтеры на /cost и /tools/agent-md-bench работают в вашем браузере. Введённые вами суммы расходов и контекстные файлы, которые вы туда вставляете или перетаскиваете, не отправляются на сервер сайта или в систему аналитики.",
               "Необязательный виджет MaestroRadioCard выводит <audio preload=\"none\"> и передаёт аудиопоток с patefona.com, которым также управляет Алекс Черныш (Alex Chernysh), только когда вы нажимаете Play. Названия текущих композиций передаются через серверный прокси /api/radio-status без передачи файлов cookie посетителя или данных из хранилища браузера."
             ]
@@ -551,7 +556,8 @@
               "Cloudflare, Inc. (ЕС/США) и Netcup GmbH (ЕС) указаны в сведениях о сайте как поставщики CDN и хостинга. При передаче данных применяются следующие гарантии: для Netcup в ЕС — признание ЕС достаточности защиты данных, для Cloudflare — EU-US Data Privacy Framework / SCCs (стандартные договорные положения). Все публичные запросы проходят через Cloudflare, который может добавлять заголовки на пограничном сервере, например Network Error Logging. Код этого репозитория не загружает браузерную аналитику Cloudflare или виджеты проверки и не позволяет установить, как поставщик ведёт журналы запросов или использует файлы cookie.",
               "GitHub, Inc. (США). Когда сайт показывает аватары спонсоров, ваш браузер загружает эти изображения из GitHub. Сервер получает и кеширует количество звёзд, выпусков и участников без передачи IP-адресов посетителей.",
               "Resend, Inc. (США, стандартные договорные положения) хранит адреса для рассылки и отправляет письма с подтверждением и новостями.",
-              "Сервис ответов помощника по документации передаёт вопросы и контекст разговора поставщику услуг ИИ, которого выбирает настроенная маршрутизация. Для текущего маршрута не подтверждено, кто является поставщиком, где он находится, какие гарантии передачи применяются и сколько он хранит данные. Если нажать Play в MaestroRadioCard, аудиопоток поступает напрямую с patefona.com, которым Алекс Черныш (Alex Chernysh) управляет на инфраструктуре Netcup в ЕС."
+              "DeepWiki (Cognition AI, Inc.) получает запросы напрямую из браузера, как описано в разделе 6. Обработка данных возможна в разных странах, включая США, Великобританию и страны ЕС. По информации Cognition, в ряде случаев применяются стандартные договорные положения (SCC). Мы не подтвердили, какие гарантии применяются к передаче данных именно в этот сервис.",
+              "Для отдельных запросов к /api/ask не подтверждены местонахождение поставщика ИИ, гарантии при передаче данных и срок их хранения. Если нажать Play в MaestroRadioCard, аудиопоток поступает напрямую с patefona.com, которым Алекс Черныш (Alex Chernysh) управляет на инфраструктуре Netcup в ЕС."
             ]
           },
           {
@@ -559,19 +565,19 @@
             "heading": "8. Ваши права и изменения политики",
             "paragraphs": [
               "В соответствии с GDPR (статьи 15–22 и статья 21) и Законом Израиля о защите частной жизни, 5741-1981 (статьи 13–14, включая право на ознакомление с персональными данными и их исправление — זכות עיון ותיקון מידע), вы можете запросить доступ к хранящимся о вас данным, их исправление, удаление, ограничение их обработки или предоставление их копии. Вы также можете возразить против обработки на основании законного интереса или отозвать согласие на рассылку.",
-              "Отправьте запрос на forte@bernstein.run, и мы ответим в течение 30 дней. Укажите примерную дату и сообщите, какой вопрос вы задали или какую страницу открыли, чтобы мы могли найти относящиеся к запросу записи. Вы также вправе подать жалобу в ваш местный надзорный орган по защите данных в ЕС, ЕЭЗ или Великобритании, а в Израиле — в Управление по защите конфиденциальности (הרשות להגנת הפרטיות, gov.il).",
+              "Отправьте запрос на forte@bernstein.run, и мы ответим в течение 30 дней. Укажите примерную дату и страницу или сервис, которыми вы пользовались, чтобы мы могли проверить наши записи. Не повторяйте конфиденциальные сведения. По поводу записей DeepWiki свяжитесь с Cognition по контактам из её политики конфиденциальности. Вы также вправе подать жалобу в ваш местный надзорный орган по защите данных в ЕС, ЕЭЗ или Великобритании, а в Израиле — в Управление по защите конфиденциальности (הרשות להגנת הפרטיות, gov.il).",
               "Если политика изменится, даты вступления в силу и последнего обновления вверху страницы будут изменены."
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "6302d3d8ba258981a945916de9c2beeb6bcdecf22e363d4c1a6adc096daf7ee7"
       },
       "hi": {
         "lang": "hi",
         "dir": "ltr",
         "eyebrow": "गोपनीयता · bernstein.run",
         "title": "गोपनीयता",
-        "updatedLabel": "प्रभावी तिथि: 2026-12-25 · अंतिम अपडेट: 2026-12-25",
+        "updatedLabel": "प्रभावी तिथि: 2026-12-29 · अंतिम अपडेट: 2026-12-29",
         "summary": "bernstein.run क्या रिकॉर्ड करता है, आपके ब्राउज़र में क्या रखता है, ब्राउज़र एनालिटिक्स कैसे बंद करें और GDPR तथा इज़राइल के गोपनीयता संरक्षण कानून के तहत आपके क्या अधिकार हैं।",
         "operatorDisclosure": "Sip Your Drink, इसराइल के हाइफ़ा में कार्यरत व्यक्ति Alex Chernysh का एक अनिगमित स्टूडियो नाम है; यह पंजीकृत कंपनी या सीमित देयता वाली इकाई नहीं है (sipyourdrink.ltd डोमेन और sipyourdrink-ltd GitHub संगठन नाम के बावजूद)।",
         "sections": [
@@ -581,7 +587,7 @@
             "paragraphs": [
               "bernstein.run, Bernstein परियोजना की साइट है। Bernstein AI एजेंटों के संचालन को नियंत्रित करने वाली एक ओपन-सोर्स परत है। साइट का संचालन हाइफ़ा, इज़राइल में एलेक्स चेर्निश (Alex Chernysh) एक व्यक्ति के रूप में करते हैं और वे डेटा नियंत्रक हैं। गोपनीयता से जुड़े किसी भी मामले के लिए forte@bernstein.run पर संपर्क करें।",
               "Sip Your Drink, इसराइल के हाइफ़ा में कार्यरत व्यक्ति Alex Chernysh का एक अनिगमित स्टूडियो नाम है; यह पंजीकृत कंपनी या सीमित देयता वाली इकाई नहीं है (sipyourdrink.ltd डोमेन और sipyourdrink-ltd GitHub संगठन नाम के बावजूद)।",
-              "इज़राइल के गोपनीयता संरक्षण कानून, 5741-1981, की धारा 11 के तहत सूचना, जिसमें संशोधन 13 शामिल है। bernstein.run पर व्यक्तिगत डेटा देना आपके लिए कानूनी रूप से अनिवार्य नहीं है। /api/notify पर ईमेल पता भेजना, /#ask के ज़रिए सवाल भेजना या वैकल्पिक रेडियो प्लेयर शुरू करना पूरी तरह स्वैच्छिक है। अगर आप ईमेल पता या सवाल नहीं भेजते हैं, तो सभी सार्वजनिक दस्तावेज़, ब्लॉग पोस्ट और ब्राउज़र में चलने वाले टूल आपके लिए खुले रहेंगे। आपको न्यूज़लेटर के ईमेल या सहायक के जवाब नहीं मिलेंगे।"
+              "इज़राइल के गोपनीयता संरक्षण कानून, 5741-1981, की धारा 11 के तहत सूचना, जिसमें संशोधन 13 शामिल है। bernstein.run पर व्यक्तिगत डेटा देना आपके लिए कानूनी रूप से अनिवार्य नहीं है। जब /#ask पर DeepWiki का विकल्प उपलब्ध हो, तब उसे सवाल भेजना, /api/notify से न्यूज़लेटर लेना और रेडियो चलाना आपकी मर्ज़ी पर है। इनके बिना भी आप दस्तावेज़ पढ़ सकते हैं, ब्लॉग देख सकते हैं और टूल इस्तेमाल कर सकते हैं। जवाब पाने के लिए सवाल भेजना और ईमेल पाने के लिए न्यूज़लेटर की सदस्यता लेना ज़रूरी है।"
             ]
           },
           {
@@ -629,13 +635,14 @@
             "id": "docs-assistant-and-tools",
             "heading": "6. दस्तावेज़ सहायक, रेडियो कार्ड और ब्राउज़र में चलने वाले टूल",
             "paragraphs": [
-              "जब आप दस्तावेज़ सहायक से सवाल पूछते हैं, तो आपका ब्राउज़र इस साइट के /api/ask पर आपका सवाल और मौजूदा बातचीत के पिछले अधिकतम आठ संदेश (आपके पहले के सवाल और जवाब) भेजता है। बातचीत को संक्षिप्त करने वाले सहायक फ़ंक्शन /api/ask/summarise को कॉल कर सकते हैं। जवाब देने वाली सेवा और साइट का /api/ask हैंडलर इस साइट के प्रकाशित स्रोत कोड का हिस्सा नहीं हैं।",
+              "जब “Ask DeepWiki” विकल्प उपलब्ध हो, तो आप Bernstein की सार्वजनिक रिपॉज़िटरी के बारे में सवाल पूछकर यहीं जवाब पढ़ सकते हैं। पृष्ठ खुलने या सवाल टाइप करने पर ब्राउज़र DeepWiki MCP सेवा से संपर्क नहीं करता। deepwiki.com का अलग लिंक वहाँ आपका सवाल भरे बिना साइट खोलता है।",
+              "फ़ॉर्म भेजने पर ही आपका ब्राउज़र https://mcp.deepwiki.com/mcp पर सीधे Cognition AI, Inc. से संपर्क करता है। अनुरोध में आपका सवाल (अधिकतम 500 वर्ण) और सार्वजनिक रिपॉज़िटरी का नाम sipyourdrink-ltd/bernstein होता है। Cognition आपका IP पता, साइट का डोमेन और प्रोटोकॉल और ब्राउज़र के अनुरोध की सामान्य जानकारी देख सकती है। फ़ॉर्म पिछली बातचीत, मूल पृष्ठ का पता, कुकी या लॉगिन की जानकारी नहीं भेजता।",
+              "फ़ॉर्म सवाल को /api/ask पर नहीं भेजता और उसे पृष्ठ के पते या लोकल स्टोरेज में नहीं रखता। यह सवाल या जवाब को एनालिटिक्स में भी दर्ज नहीं करता। ?q= वाला पुराना लिंक खोलने पर उसमें लिखा सवाल साइट के सर्वर तक पहुँच सकता है। इससे सवाल अपने आप DeepWiki को नहीं जाता। अनुरोध रद्द करने से भेजा हुआ डेटा वापस नहीं लिया जा सकता।",
+              "सिर्फ़ सार्वजनिक जानकारी का इस्तेमाल करें। व्यक्तिगत डेटा, पासवर्ड, एक्सेस कुंजियाँ और गोपनीय जानकारी शामिल न करें। Cognition भेजी गई जानकारी से मॉडल को बेहतर बना सकती है या उसे प्रशिक्षित कर सकती है। सवालों और जवाबों के लिंक सार्वजनिक हो सकते हैं। हमने पुष्टि नहीं की है कि Cognition यह डेटा कितने समय तक रखती है। https://cognition.com/legal/privacy-policy और https://cognition.com/legal/platform-terms-of-service देखें।",
+              "सॉफ़्टवेयर क्लाइंट के लिए साइट का अलग API /api/ask है। बातचीत को छोटा करने के लिए /api/ask/summarise का इस्तेमाल हो सकता है। इन API हैंडलर और जवाब देने वाली सेवा का कोड साइट के प्रकाशित सोर्स कोड में शामिल नहीं है।",
               "साइट का प्रॉक्सी जवाब देने वाली सेवा को सवाल (500 वर्णों तक छोटा किया हुआ), पिछले अधिकतम आठ संदेश (हर संदेश अधिकतम 2,000 वर्ण) और लोकेल en भेजता है। साइट का प्रॉक्सी जवाब पूरा होने के बारे में वैकल्पिक रिकॉर्ड नहीं भेजता। बातचीत का पूरा टेक्स्ट लॉग में लिखने वाला प्रॉक्सी का अलग घटक बंद है। कैश में डेटा रखने की अवधि और रिकॉर्ड हटाने की समय-सीमा इस प्रॉक्सी कोड से स्थापित नहीं होती हैं।",
-              "जवाब तैयार करने के लिए जवाब देने वाली सेवा किसी दूसरी कंपनी को टेक्स्ट भेजती है:",
-              "- जवाब देने वाली सेवा सवाल का टेक्स्ट और बातचीत का संदर्भ उस AI प्रदाता को भेजती है जिसे उसकी कॉन्फ़िगर की गई रूटिंग चुनती है। मौजूदा रूट के लिए प्रदाता की पहचान, स्थान, ट्रेनिंग में डेटा का इस्तेमाल करने की पद्धति और डेटा रखने की अवधि की पुष्टि नहीं हुई है।",
-              "सवाल में व्यक्तिगत या गोपनीय जानकारी शामिल न करें।",
+              "इन API अनुरोधों के लिए जवाब देने वाली सेवा सवाल का टेक्स्ट और बातचीत का संदर्भ अपनी रूटिंग सेटिंग के अनुसार चुने गए AI प्रदाता को भेजती है। मौजूदा प्रदाता की पहचान, स्थान, प्रशिक्षण में डेटा के इस्तेमाल और डेटा रखने की अवधि की पुष्टि नहीं हुई है। API अनुरोधों में व्यक्तिगत या गोपनीय जानकारी शामिल न करें।",
               "19 सितंबर 2026 तक दस्तावेज़ सहायक सवालों और जवाबों का पूरा टेक्स्ट सर्वर के एक लॉग में लिखता था। उसमें समय, सेशन पहचानकर्ता, देश, ब्राउज़र और ऑपरेटिंग सिस्टम की श्रेणियाँ (वर्ज़न नंबर के बिना) और रोज़ बदलने वाले सॉल्ट से बना IP पते का हैश भी लिखा जाता था। 5 सितंबर 2026 को लिखी गई एक अलग तालिका में मई से जुलाई 2026 के बीच सहायक को भेजे गए सवालों का पूरा टेक्स्ट है। हर सवाल के साथ उसका समय, लोकेल, IP पते का हैश और एम्बेडिंग (टेक्स्ट का संख्यात्मक रूप) रखा गया है। आगंतुकों ने क्या पूछा, इसका समेकित विश्लेषण करने के लिए दोनों को 29 नवंबर 2026 को पढ़ा गया था। इन्हें हटाए जाने तक रखा गया है और इनका किसी दूसरे काम में इस्तेमाल नहीं होता।",
-              "संवाद बॉक्स के बाहर, भेजा गया सवाल पृष्ठ के पते में ?q= के रूप में लिखा जाता है। जो टेक्स्ट अभी टाइप किया जा रहा है वह पते में नहीं लिखा जाता। इस पैरामीटर वाले लिंक को खोलने या फिर से लोड करने पर उसका सवाल अपने आप सहायक को भेज दिया जाता है। इन पतों को साझा किया जा सकता है और इन्हें लोड करने पर ये साइट को भेजे जा सकते हैं, भले ही ब्राउज़र एनालिटिक्स का हुक अपने अनुरोधों से इन पैरामीटर को हटा देता है।",
               "ब्लॉग के सारांश बटन लेख का स्लग और सारांश मोड /api/blog/summary पर भेजते हैं। वे खुले टेक्स्ट का सवाल नहीं भेजते। /cost और /tools/agent-md-bench पर मौजूद इंटरैक्टिव कैलकुलेटर और लिंटर आपके ब्राउज़र में चलते हैं। आप जो खर्च की रकम डालते हैं और संदर्भ फ़ाइलें पेस्ट या ड्रॉप करते हैं, वे इस साइट के सर्वर या एनालिटिक्स को नहीं भेजी जातीं।",
               "वैकल्पिक MaestroRadioCard विजेट <audio preload=\"none\"> रेंडर करता है और सिर्फ़ Play दबाने पर patefona.com से ऑडियो स्ट्रीम करता है। इस डोमेन का संचालन भी एलेक्स चेर्निश (Alex Chernysh) करते हैं। चल रहे ट्रैक के शीर्षक सर्वर के प्रॉक्सी /api/radio-status के ज़रिए आते हैं। आगंतुक की कुकी या ब्राउज़र स्टोरेज का डेटा आगे नहीं भेजा जाता।"
             ]
@@ -651,7 +658,8 @@
               "साइट की सेवा संबंधी जानकारी में Cloudflare, Inc. (EU/US) और Netcup GmbH (EU) को CDN और होस्टिंग प्रदाता बताया गया है। डेटा हस्तांतरण की सुरक्षा Netcup EU के लिए EU के पर्याप्तता संबंधी निर्णय और Cloudflare के लिए EU-US Data Privacy Framework / SCCs (मानक संविदात्मक धाराएँ) के तहत की जाती है। हर सार्वजनिक अनुरोध Cloudflare से होकर गुज़रता है। Cloudflare Network Error Logging जैसे एज हेडर जोड़ सकता है। इस रिपॉज़िटरी का कोड Cloudflare के ब्राउज़र एनालिटिक्स या सत्यापन विजेट लोड नहीं करता। इससे यह स्थापित नहीं होता कि प्रदाता अनुरोधों के लॉग या कुकी का प्रबंधन कैसे करता है।",
               "GitHub, Inc. (US)। जब साइट प्रायोजकों के अवतार दिखाती है, तो आपका ब्राउज़र वे चित्र GitHub से लोड करता है। सर्वर, आगंतुकों के IP पते आगे भेजे बिना, स्टार, रिलीज़ और योगदानकर्ताओं की संख्या लाता है और कैश करता है।",
               "Resend, Inc. (US, मानक संविदात्मक धाराएँ) न्यूज़लेटर के पते रखता है और पुष्टि तथा अपडेट के ईमेल भेजता है।",
-              "दस्तावेज़ सहायक की जवाब देने वाली सेवा सवालों और बातचीत के संदर्भ को उस AI प्रदाता को भेजती है जिसे उसकी कॉन्फ़िगर की गई रूटिंग चुनती है। मौजूदा रूट के लिए प्रदाता की पहचान, स्थान, लागू हस्तांतरण सुरक्षा उपायों और डेटा रखने की अवधि की पुष्टि नहीं हुई है। MaestroRadioCard पर Play दबाने से सीधे patefona.com से स्ट्रीम आती है, जिसका संचालन एलेक्स चेर्निश (Alex Chernysh) Netcup EU पर करते हैं।"
+              "अनुभाग 6 में बताए अनुसार DeepWiki (Cognition AI, Inc.) को सीधे ब्राउज़र से अनुरोध मिलते हैं। अमेरिका, यूके और यूरोपीय संघ समेत दुनिया भर में डेटा संसाधित हो सकता है। Cognition की नीति कुछ मामलों में मानक संविदात्मक शर्तों (SCC) का उल्लेख करती है। इस सेवा के लिए डेटा हस्तांतरण पर लागू सुरक्षा उपाय की हमने पुष्टि नहीं की है।",
+              "अलग से /api/ask पर भेजे गए अनुरोधों के लिए AI प्रदाता के स्थान, हस्तांतरण के सुरक्षा उपायों और डेटा रखने की अवधि की पुष्टि नहीं हुई है। MaestroRadioCard पर Play दबाने से सीधे patefona.com से स्ट्रीम आती है, जिसका संचालन एलेक्स चेर्निश (Alex Chernysh) Netcup EU पर करते हैं।"
             ]
           },
           {
@@ -659,19 +667,19 @@
             "heading": "8. आपके अधिकार और नीति में बदलाव",
             "paragraphs": [
               "GDPR (अनुच्छेद 15–22 और अनुच्छेद 21) और इज़राइल के गोपनीयता संरक्षण कानून, 5741-1981 (धारा 13–14, जिनमें व्यक्तिगत डेटा देखने और सुधारने का अधिकार — זכות עיון ותיקון מידע — शामिल है) के तहत, आप अपने बारे में रखे गए डेटा तक पहुँच, उसमें सुधार, उसे मिटाने, उसके प्रसंस्करण को सीमित करने या उसकी प्रति का अनुरोध कर सकते हैं। आप वैध हित पर आधारित प्रसंस्करण पर आपत्ति भी कर सकते हैं या न्यूज़लेटर की सहमति वापस ले सकते हैं।",
-              "अपना अनुरोध forte@bernstein.run पर ईमेल करें। हम 30 दिनों के भीतर जवाब देंगे। हमें अनुमानित तारीख और यह बताएँ कि आपने क्या पूछा या कौन-सा पृष्ठ खोला, ताकि हम प्रासंगिक रिकॉर्ड ढूँढ़ सकें। आपको अपने स्थानीय EU/EEA या UK के डेटा संरक्षण पर्यवेक्षण प्राधिकरण में, अथवा इज़राइल में गोपनीयता संरक्षण प्राधिकरण (הרשות להגנת הפרטיות, gov.il) में शिकायत दर्ज करने का अधिकार भी है।",
+              "अपना अनुरोध forte@bernstein.run पर ईमेल करें। हम 30 दिनों के भीतर जवाब देंगे। हमारे रिकॉर्ड ढूँढ़ने में मदद के लिए अनुमानित तारीख और इस्तेमाल किया गया पृष्ठ या सेवा बताएँ। संवेदनशील जानकारी दोबारा न भेजें। DeepWiki के रिकॉर्ड के बारे में Cognition की गोपनीयता नीति में दिए गए संपर्क विवरण का इस्तेमाल करें। आपको अपने स्थानीय EU/EEA या UK के डेटा संरक्षण पर्यवेक्षण प्राधिकरण में, अथवा इज़राइल में गोपनीयता संरक्षण प्राधिकरण (הרשות להגנת הפרטיות, gov.il) में शिकायत दर्ज करने का अधिकार भी है।",
               "अगर इस नीति में बदलाव होता है, तो ऊपर दी गई प्रभावी और अंतिम अपडेट की तिथियाँ बदल जाएँगी।"
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "6302d3d8ba258981a945916de9c2beeb6bcdecf22e363d4c1a6adc096daf7ee7"
       },
       "zh-Hans": {
         "lang": "zh-Hans",
         "dir": "ltr",
         "eyebrow": "隐私 · bernstein.run",
         "title": "隐私",
-        "updatedLabel": "生效日期：2026-12-25 · 最后更新：2026-12-25",
+        "updatedLabel": "生效日期：2026-12-29 · 最后更新：2026-12-29",
         "summary": "了解 bernstein.run 记录哪些数据、在您的浏览器中保留哪些数据、如何关闭浏览器分析，以及您根据 GDPR 和《以色列隐私保护法》享有的权利。",
         "operatorDisclosure": "Sip Your Drink 是在以色列海法开展活动的个人 Alex Chernysh 使用的非公司化工作室名称，并非注册公司或有限责任实体（尽管使用 sipyourdrink.ltd 域名和 sipyourdrink-ltd GitHub 组织名称）。",
         "sections": [
@@ -681,7 +689,7 @@
             "paragraphs": [
               "bernstein.run 是 Bernstein 的项目网站。Bernstein 是面向 AI 智能体的开源治理层。网站由位于以色列海法的个人亚历克斯·切尔内什（Alex Chernysh）运营，他也是数据控制者。如有任何隐私问题，请联系 forte@bernstein.run。",
               "Sip Your Drink 是在以色列海法开展活动的个人 Alex Chernysh 使用的非公司化工作室名称，并非注册公司或有限责任实体（尽管使用 sipyourdrink.ltd 域名和 sipyourdrink-ltd GitHub 组织名称）。",
-              "根据《以色列隐私保护法》（5741-1981，经第 13 号修正案修订）第 11 条，特此告知，您没有法律义务在 bernstein.run 上提供个人数据。向 /api/notify 提交电子邮箱地址、通过 /#ask 提交问题或启动可选的电台播放器，均完全出于自愿。如果您选择不提交邮箱地址或问题，所有公开文档、博客文章和在浏览器中运行的工具仍向您开放，您将不会收到订阅邮件或助手的回答。"
+              "根据《以色列隐私保护法》（5741-1981，经第 13 号修正案修订）第 11 条，特此告知，您没有法律义务在 bernstein.run 上提供个人数据。您可自行决定是否在 /#ask 提供 DeepWiki 功能时向其提问、通过 /api/notify 订阅邮件或收听电台。无需执行这些操作即可浏览文档和博客、使用工具。只有提交问题后才能获得回答，订阅后才会收到邮件。"
             ]
           },
           {
@@ -729,13 +737,14 @@
             "id": "docs-assistant-and-tools",
             "heading": "6. 文档助手、电台卡片与在浏览器中运行的工具",
             "paragraphs": [
-              "当您向文档助手提问时，浏览器会将问题发送到本网站的 /api/ask，并随附当前对话中最近最多八条消息（您先前的问题及相应的回答）。压缩对话上下文的辅助功能可能会调用 /api/ask/summarise。提供回答的服务与本网站的 /api/ask 处理程序均不属于本网站已发布的源代码。",
+              "“询问 DeepWiki”功能可用时，您可就 Bernstein 的公开代码仓库提问，并在本页阅读回答。加载页面或输入文字时，浏览器不会连接 DeepWiki MCP 服务。单独点击 deepwiki.com 链接会打开该网站，不会预填问题。",
+              "仅当您提交表单时，浏览器才会通过 https://mcp.deepwiki.com/mcp 直接联系 Cognition AI, Inc.。提问请求包含您提交的问题（最多 500 个字符）和公开仓库名称 sipyourdrink-ltd/bernstein。Cognition 可看到您的 IP 地址、网站来源（协议和域名）以及常规浏览器请求信息。表单不会附带对话历史、来源页面地址、Cookie 或登录凭据。",
+              "表单不会将问题发送到 /api/ask，不会把问题写入页面地址或本地存储，也不会在统计系统中记录问题或回答。打开含 ?q= 的旧链接时，其中的文字仍可能传到网站服务器，但不会自动提交给 DeepWiki。取消请求无法撤回已发送的数据。",
+              "请只使用公开信息，不要提交个人数据、密码、访问密钥或机密资料。Cognition 可能会使用提交的内容改进或训练模型。问题和回答的链接可能公开。我们尚未核实 Cognition 保留这些数据的期限。请参阅 https://cognition.com/legal/privacy-policy 和 https://cognition.com/legal/platform-terms-of-service。",
+              "网站另有供软件客户端使用的 /api/ask 接口，压缩对话时可能调用 /api/ask/summarise。这些接口的处理程序和回答服务均不在本站公开的源代码中。",
               "网站代理会将问题（截取至 500 个字符）、先前最多八条消息（每条最多 2,000 个字符）以及语言区域代码 en 转发给回答服务。网站代理不发送可选的完成记录。代理中另行将对话全文写入日志的功能已禁用。此代理代码无法确定缓存时长和记录删除期限。",
-              "为生成回答，回答服务会将文本发送给另一家公司：",
-              "- 回答服务会将问题文本和对话上下文转发给其路由配置所选定的 AI 提供商。当前路由所用提供商的身份、所在地、训练做法和数据保留期限尚未核实。",
-              "请勿在问题中填写个人信息或机密信息。",
+              "对于这些 API 请求，回答服务会将问题文本和对话上下文发送给根据路由设置选定的 AI 提供商。我们尚未核实当前提供商的身份、所在地、训练做法和数据保留期限。请勿在 API 请求中包含个人信息或机密资料。",
               "在 2026 年 9 月 19 日之前，文档助手会将问答全文写入服务器日志，并同时记录时间、会话标识符、国家、浏览器和操作系统的类别（不含版本号），以及使用每日更换的盐值生成的 IP 地址哈希值。另有一张表于 2026 年 9 月 5 日写入，保存 2026 年 5 月至 7 月期间发给助手的问题全文，并为每个问题保留时间、语言区域、IP 地址哈希值和嵌入向量（文本的数字表示）。这两份数据于 2026 年 11 月 29 日被读取，用于汇总分析访客所提的问题。它们目前保留待删除，未用于任何其他用途。",
-              "在对话框之外，提交后的问题会以 ?q= 参数写入页面地址。仍在输入的文本不会写入地址。打开或重新加载带有该参数的链接，会自动将其中的问题发送给助手。即使浏览器分析钩子会从自身请求中移除这些参数，此类地址仍可被分享，加载时也可能发送给网站。",
               "博客的摘要按钮会将文章的 slug 和摘要模式发送到 /api/blog/summary。它们不发送自由文本问题。/cost 和 /tools/agent-md-bench 上的交互式计算器及检查工具（linter）在您的浏览器内运行。您输入的支出金额以及在这些工具中粘贴或拖放的上下文文件，不会发送给本网站的服务器或分析系统。",
               "可选的 MaestroRadioCard 小部件会渲染 <audio preload=\"none\">，且仅在您按下 Play 时，才从 patefona.com 播放音频流。该域名也由亚历克斯·切尔内什（Alex Chernysh）运营。正在播放的曲目标题通过服务器端的 /api/radio-status 代理转发，访客的 Cookie 和浏览器存储数据不会被转发。"
             ]
@@ -751,7 +760,8 @@
               "网站服务信息列明 Cloudflare, Inc.（EU/US）和 Netcup GmbH（EU）为 CDN 与托管提供商。对于 Netcup EU，数据传输依据欧盟充分性认定获得保障。对于 Cloudflare，数据传输依据 EU-US Data Privacy Framework / SCCs（标准合同条款）获得保障。所有公开请求都经过 Cloudflare，Cloudflare 可能添加 Network Error Logging 等边缘响应头。本代码库的代码不会加载 Cloudflare 浏览器分析或验证小部件，也无法确定提供商如何记录请求日志或使用 Cookie。",
               "GitHub, Inc.（US）。网站展示赞助者头像时，您的浏览器会从 GitHub 加载这些图片。服务器会获取并缓存星标、发布版本和贡献者的数量，在此过程中不会转发访客的 IP 地址。",
               "Resend, Inc.（US，标准合同条款）存储订阅邮件的地址，并发送确认与更新邮件。",
-              "文档助手的回答服务会将问题和对话上下文转发给其路由配置所选定的 AI 提供商。当前路由所用提供商的身份、所在地、适用的传输保障措施和数据保留期限尚未核实。按下 MaestroRadioCard 上的 Play 后，会直接从 patefona.com 播放音频流。该网站由亚历克斯·切尔内什（Alex Chernysh）在 Netcup EU 上运营。"
+              "如第 6 节所述，DeepWiki（Cognition AI, Inc.）直接接收浏览器请求。数据可能在世界各地处理，包括美国、英国和欧盟。Cognition 的隐私政策提及部分情形下使用标准合同条款（SCC）。我们尚未核实这项服务适用的具体数据传输保障措施。",
+              "对于单独发往 /api/ask 的请求，我们尚未核实 AI 提供商的所在地、数据传输保障措施及保留期限。按下 MaestroRadioCard 上的 Play 后，会直接从 patefona.com 播放音频流。该网站由亚历克斯·切尔内什（Alex Chernysh）在 Netcup EU 上运营。"
             ]
           },
           {
@@ -759,12 +769,12 @@
             "heading": "8. 您的权利与政策变更",
             "paragraphs": [
               "根据 GDPR（第 15–22 条及第 21 条）和《以色列隐私保护法》（5741-1981，第 13–14 条，包括查阅和更正个人数据的权利 — זכות עיון ותיקון מידע），您可以请求访问、更正、删除或限制处理所持有的与您有关的数据，或索取一份副本。您也可以反对基于合法利益的处理或撤回对订阅邮件的同意。",
-              "请将请求发送至 forte@bernstein.run，我们将在 30 天内答复。请告诉我们大概的日期，以及您问过什么问题或打开过哪个页面，以便我们查找相关记录。您还有权向您当地的 EU/EEA 或 UK 数据保护监管机构投诉，或在以色列向隐私保护局（הרשות להגנת הפרטיות，gov.il）投诉。",
+              "请将请求发送至 forte@bernstein.run，我们将在 30 天内答复。请告知大致日期和使用的页面或服务，以便我们查找记录。请勿重复提供敏感信息。如需查询 DeepWiki 持有的记录，请使用 Cognition 隐私政策中列出的联系方式。您还有权向您当地的 EU/EEA 或 UK 数据保护监管机构投诉，或在以色列向隐私保护局（הרשות להגנת הפרטיות，gov.il）投诉。",
               "如果本政策变更，页面顶部的生效日期和最后更新日期将随之更新。"
             ]
           }
         ],
-        "sourceHash": "8bcc8ab41d8c1daeba4e3395ce73b0c8aeaeb88ac1e7b84b6c31917c88c63e47"
+        "sourceHash": "6302d3d8ba258981a945916de9c2beeb6bcdecf22e363d4c1a6adc096daf7ee7"
       }
     }
   }
