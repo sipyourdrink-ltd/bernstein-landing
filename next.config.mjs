@@ -11,9 +11,8 @@ const nextConfig = {
     runAfterProductionCompile: preserveElkjsNotices,
   },
   env: {
-    /* Inlined at build time. Toggling requires a redeploy — that's
-       intentional. The `disabled` value falls back to the BM25 panel. */
-    NEXT_PUBLIC_DOCS_BOT: process.env.NEXT_PUBLIC_DOCS_BOT ?? 'enabled',
+    // Build-time, fail closed. The retired NEXT_PUBLIC_DOCS_BOT value is not permission.
+    BERNSTEIN_DEEPWIKI_CLIENT: process.env.BERNSTEIN_DEEPWIKI_CLIENT === 'approved' ? 'approved' : 'off',
   },
   async redirects() {
     return [
@@ -209,6 +208,13 @@ const nextConfig = {
         source: '/((?!api/).*)',
         headers: pageSecurityHeaders,
       },
+      // Limit the extra destination to homepage documents in a direct-client build.
+      ...(process.env.BERNSTEIN_DEEPWIKI_CLIENT === 'approved' ? ['/', '/ru', '/zh-hans', '/hi'].map(source => ({
+        source,
+        headers: pageSecurityHeaders.filter(h => h.key === 'Content-Security-Policy').map(h => ({
+          ...h, value: h.value.replace(`connect-src ${connectSrc};`, `connect-src ${connectSrc} https://mcp.deepwiki.com/mcp;`),
+        })),
+      })) : []),
       /* Published JSON Schemas: schema media type, readable cross-origin
          by validators. See lib/published-urls.mjs. */
       ...publishedSchemaHeaders(),

@@ -1,10 +1,5 @@
-/**
- * The artwork, lede and setup guide render on the server. The docs
- * assistant mounts separately so the visitor can start with either
- * the live demo or a local installation before hydration.
- */
-
-import { ReactNode } from 'react';
+import Script from 'next/script';
+import { homeAssistant } from '@/lib/home-assistant';
 import Image from 'next/image';
 import { HeroIllustration } from '@/components/design/Illustrations';
 import { homeAssetUrl } from '@/lib/home-asset-url';
@@ -20,12 +15,6 @@ import versionData from '@/data/bernstein-version.json';
 
 interface HeroV2Props {
   /**
-   * The DocsBot panel - passed in from the page so the panel itself can
-   * be a `dynamic()` import (ssr: false) and HeroV2 stays a server-rendered
-   * component for the heading + lede.
-   */
-  docsBot: ReactNode;
-  /**
    * Supplied by the page for the evidence rail, with a build-time fallback.
    */
   adapterCount?: number;
@@ -33,13 +22,6 @@ interface HeroV2Props {
   closedPrs?: number | null;
   /** Live contributor count via GitHub API. null on outage. */
   contributors?: number | null;
-  /**
-   * Published post count, counted from `content/blog/` at build time by
-   * the page. Rendered in the ask-the-docs kicker, which advertises what
-   * the bot is grounded in. It was a hardcoded 14 while the directory
-   * held nineteen posts, so the kicker undersold the corpus by a third.
-   */
-  postCount: number;
 }
 
 /**
@@ -110,11 +92,9 @@ async function fetchLatestVersionTag(): Promise<string> {
 }
 
 export async function HeroV2({
-  docsBot,
   adapterCount,
   closedPrs = null,
   contributors = null,
-  postCount,
 }: HeroV2Props) {
   const versionTag = await fetchLatestVersionTag();
   const resolvedAdapterCount = adapterCount ?? DEFAULT_ADAPTER_COUNT;
@@ -163,36 +143,9 @@ export async function HeroV2({
 
       <QuickInstall scriptUrl={homeAssetUrl('quick-install.js')} />
 
-      <div className="v2-hero-ask">
-        {/* Each item carries its own leading separator; the row is pulled
-            left by one separator width and the kicker clips it, so the
-            separator that starts any wrapped line is hidden. */}
-        <div className="v2-docs-kicker">
-          <div className="v2-docs-kicker-row">
-            <span>
-              <span className="sep" aria-hidden="true">·</span>ask the docs
-            </span>
-            <span>
-              <span className="sep" aria-hidden="true">·</span>grounded in
-              source + {postCount} posts
-            </span>
-            <span>
-              <span className="sep" aria-hidden="true">·</span>cited
-            </span>
-          </div>
-        </div>
-
-        {/* `#ask` lives on the server-rendered heading: the bot itself
-            mounts client-side, so a hash on the section would not be in
-            the HTML the browser scrolls on load. */}
-        <h2 id="ask" className="v2-ask-h">
-          ask <em>anything</em>.
-        </h2>
-
-        {/* DocsBot mounts here. Pre-allocated min-height in the bot's own
-            CSS keeps CLS at 0 during streaming. */}
-        {docsBot}
-      </div>
+      {/* Only the fixed local translations enter this server template. */}
+      <div className="v2-hero-ask" dangerouslySetInnerHTML={{ __html: homeAssistant('en') }} />
+      <Script type="module" src={homeAssetUrl('docs-assistant.mjs')} />
 
       {/* RIGHT COLUMN - evidence rail */}
       <RightRail

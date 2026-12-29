@@ -17,18 +17,6 @@
       }
     }).catch(() => { /* Keep the value rendered at build time. */ });
 
-  const questions = document.querySelector('[data-questions]');
-  const input = document.getElementById('home-question');
-  if (questions && input) {
-    questions.hidden = false;
-    for (const button of questions.querySelectorAll('button')) {
-      button.addEventListener('click', () => {
-        input.value = button.textContent;
-        input.focus();
-      });
-    }
-  }
-
   const notice = document.getElementById('beta-notice');
   const dismiss = document.querySelector('[data-dismiss-notice]');
   if (dismiss && notice) {

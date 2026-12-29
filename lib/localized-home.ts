@@ -43,7 +43,8 @@ ${Object.entries(introAlternates).map(([lang, href]) => `<link rel="alternate" h
 <link rel="icon" href="/brand/spines/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${homeAssetUrl('home-layout.css')}">
 <link rel="stylesheet" href="/home-locales.css?v=2">
-<script src="/home-locales.js?v=2" defer></script>
+<script src="${homeAssetUrl('home-locales.js')}" defer></script>
+<script type="module" src="${homeAssetUrl('docs-assistant.mjs')}"></script>
 <script src="${homeAssetUrl('home-install.js')}" defer></script>
 <script src="/home-sections.js" defer></script>
 </head><body id="top" data-home-locale="${id}" data-copy-label="${copy.copy}" data-copied-label="${copy.copied}" data-copy-error="${copy.copyUnavailable}">

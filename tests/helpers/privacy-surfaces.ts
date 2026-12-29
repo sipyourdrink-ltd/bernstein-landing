@@ -151,8 +151,10 @@ function checkHook(
     'Do Not Track',
     'document title',
     'screen dimensions',
-    'text still being typed is not',
-    'automatically sends its question',
+    'Loading the page or typing does not contact the DeepWiki MCP service',
+    'opening it does not submit the question to DeepWiki',
+    'The form omits chat history',
+    'Cognition may use submissions to improve or train models',
     '/llms-ctx.txt',
     '/*.md',
   ]) {
@@ -265,17 +267,19 @@ function fetchCall(call: ts.CallExpression): boolean {
 
 function checkInputRoutes(program: ts.Program, privacy: ts.SourceFile, issues: string[]) {
   const checker = program.getTypeChecker();
-  const documented = new Map([...codeEntries(privacy)].filter(([value]) => value.startsWith('/api/')));
+  const isInput = (value: string) => value.startsWith('/api/') || value === 'https://mcp.deepwiki.com/mcp';
+  const documented = new Map([...codeEntries(privacy)].filter(([value]) => isInput(value)));
   const configured = new Set<string>();
   const paragraphs = [...nodes(privacy)].filter((node): node is ts.JsxElement =>
     ts.isJsxElement(node) && jsxTag(node) === 'p');
   function documentedRoute(wording: string): string | undefined {
     const paragraph = paragraphs.find((node) => jsxText(node).includes(wording));
-    return paragraph && [...codeEntries(paragraph).keys()].find((value) => value.startsWith('/api/'));
+    return paragraph && [...codeEntries(paragraph).keys()].find(isInput);
   }
   const newsletter = documentedRoute('The newsletter form sends the e-mail address');
   const expectedRoutes = new Map([
-    ['/components/docs-bot/useSseStream.ts', documentedRoute('When you ask the docs assistant a question')],
+    ['/components/docs-bot/useSseStream.ts', documentedRoute('The separate site API for software clients')],
+    ['/public/deepwiki-mcp.mjs', documentedRoute('Your browser contacts Cognition')],
     ['/components/blog/ArticleCompression.tsx', documentedRoute('summary buttons send the article slug')],
     ['/components/landing/EmailCapture.tsx', newsletter],
     ['/components/landing/EmailStrip.tsx', newsletter],

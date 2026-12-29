@@ -148,3 +148,24 @@ test('next.config headers compile via Next loadCustomRoutes and enforce noindex 
     }
   }
 })
+
+test('only approved homepage documents can contact the exact DeepWiki transport', async () => {
+  const original = process.env.BERNSTEIN_DEEPWIKI_CLIENT;
+  try {
+    for (const mode of ['off', 'enabled', 'approved']) {
+      process.env.BERNSTEIN_DEEPWIKI_CLIENT = mode;
+      const { headers } = await loadCustomRoutes(nextConfig);
+      for (const path of ['/', '/hi', '/zh-hans', '/ru', '/privacy', '/ru/privacy', '/cost', '/api/ask']) {
+        const csp = headers.filter(rule => pathToRegexp(rule.source).test(path))
+          .flatMap(rule => rule.headers).filter(h => h.key === 'Content-Security-Policy').at(-1)?.value ?? '';
+        const targets = csp.split(/[ ;]+/).filter(v => v.includes('deepwiki'));
+        const allowed = mode === 'approved' && ['/', '/ru', '/hi', '/zh-hans'].includes(path);
+        assert.deepEqual(targets, allowed ? ['https://mcp.deepwiki.com/mcp'] : [], path + ' ' + mode);
+        if (allowed) assert.match(csp, /connect-src [^;]* https:\/\/mcp\.deepwiki\.com\/mcp;/);
+      }
+    }
+  } finally {
+    if (original === undefined) delete process.env.BERNSTEIN_DEEPWIKI_CLIENT;
+    else process.env.BERNSTEIN_DEEPWIKI_CLIENT = original;
+  }
+});

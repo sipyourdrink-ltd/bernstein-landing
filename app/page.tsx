@@ -2,7 +2,7 @@
  * Landing page.
  *
  * Sections, in render order:
- *   1. Hero · introduction, Quick install, then DocsBot and the evidence rail
+ *   1. Hero · introduction, Quick install, then the documentation links and the evidence rail
  *   1b. WebUiScreens · web UI screenshots from the read-only demo
  *   2. PipelineRailMini · compressed 4-stage band (owns the `#how` anchor)
  *   3. FeaturedPosts · "from the blog" strip
@@ -11,7 +11,7 @@
  *   6. EmailStrip · "one engineering post a month."
  *
  * Visitors can open the demo from the introduction or install locally
- * directly below it. The question box retains the #ask deep link.
+ * directly below it. The docs panel retains the #ask deep link.
  *
  * Not rendered here (each one previously had its own section; the facts
  * they carried now live in RightRail, PipelineRailMini and
@@ -35,8 +35,6 @@
  *   - WebSite + Sitelinks JSON-LD (search rich-results)
  *   - SoftwareApplication JSON-LD
  *   - voice rules - lowercase, italic emphasis, periods, no banned words
- *   - DocsBot UI conventions (kicker, citation chip, model + ms footer,
- *     copy-as-markdown)
  */
 
 import { SoftwareApplicationJsonLd } from '@/components/seo/SoftwareApplicationJsonLd';
@@ -64,14 +62,7 @@ import {
   PROJECT_ALTERNATE_NAME,
   PROJECT_SITE_DESCRIPTION,
 } from '@/lib/project-description';
-import { getFeaturedPosts, getPostCount } from '@/lib/mdx';
-/* Client-only mount: the bot uses `window` + `performance.mark` and a
-   useReducer that never matches SSR. Next 15 forbids `next/dynamic`
-   with `ssr:false` from a Server Component, so the dynamic import
-   lives inside `DocsBotClient`, a thin client wrapper. The hydration
-   contract is unchanged: the placeholder reserves height to keep CLS
-   pinned. */
-import { DocsBotClient as DocsBot } from '@/components/docs-bot/DocsBotClient';
+import { getFeaturedPosts } from '@/lib/mdx';
 import '@/styles/ux-shots.css';
 import '@/styles/illustrations.css';
 import '@/styles/ux-hero-ask.css';
@@ -85,7 +76,7 @@ import '@/styles/ux-home.css';
    the edge serve a slightly stale render during origin slowness
    instead of waiting on a fresh SSR every request, which is the
    regression coverage gap that re-opened the edge=504 rate on `/`.
-   Dynamic blocks (DocsBot, ReadingProgress, sticky cta) are already
+   Dynamic blocks (ReadingProgress, sticky cta) are already
    client-only, so the staleness window is bounded to copy and
    numeric pills - not interactive surfaces. */
 export const revalidate = 60;
@@ -123,18 +114,6 @@ const WEBSITE_JSON_LD = {
      consolidated. */
   publisher: { '@id': 'https://bernstein.run/#organization' },
   about: { '@id': 'https://bernstein.run/#software' },
-  /* SearchAction surfaces the Google sitelinks search box. It points
-     at the homepage question box (`?q=` prefills and submits it) so
-     engines get a real query interface; the Search Console
-     rich-results validator prefers a working search endpoint. */
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://bernstein.run/?q={search_term_string}#ask',
-    },
-    'query-input': 'required name=search_term_string',
-  },
 };
 
 const SITELINKS_JSON_LD = {
@@ -208,17 +187,13 @@ export default async function LandingPage() {
        every surface that needs them gets a free hit)
      Both have hardcoded fallbacks inside their respective lib helpers,
      so a network outage does not break the page render. */
-  const [adapterCount, pkgStats, featuredPosts, postCount, sponsors] = await Promise.all([
+  const [adapterCount, pkgStats, featuredPosts, sponsors] = await Promise.all([
     fetchAdapterCount(),
     fetchPackageStats(),
     /* Drives the "from the blog" strip below the hero, so the home page
        links into /blog/<slug> at all. The slug set is curated via
        `featured: true` MDX frontmatter, not derived from latest-three. */
     getFeaturedPosts(),
-    /* Feeds the hero's "grounded in source + N posts" kicker. Counted
-       from content/blog/ rather than stated, so publishing a post
-       updates the claim on the next build. */
-    getPostCount(),
     /* Powers the sponsor strip. The fetcher returns an empty
        array when no token is configured; SponsorStrip renders nothing in
        that case so the band degrades cleanly to social proof
@@ -232,11 +207,9 @@ export default async function LandingPage() {
       <ReadingProgress />
       <main id="main" tabIndex={-1}>
         <HeroV2
-          docsBot={<DocsBot variant="hero" initialQuery="" />}
           adapterCount={adapterCount}
           closedPrs={pkgStats.closed_prs}
           contributors={pkgStats.contributors}
-          postCount={postCount}
         />
         {/* Beta status strip - one line, dismissible, localStorage-backed.
             Server-rendered in flow so it exists at first paint (no CLS);

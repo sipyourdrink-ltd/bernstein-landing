@@ -26,6 +26,6 @@ test('privacy translations keep every section and paragraph and have live routes
       }
     }
     const body = JSON.stringify(loc);
-    for (const token of ['Umami', '24', 'Do Not Track', 'Global Privacy Control', 'umami:disabled', 'chat.message', '/api/ask', '?q=', 'forte@bernstein.run']) assert.ok(body.includes(token), `${locale}: missing ${token}`);
+    for (const token of ['Umami', '24', 'Do Not Track', 'Global Privacy Control', 'umami:disabled', 'chat.message', '/api/ask', '?q=', 'https://mcp.deepwiki.com/mcp', 'Cognition AI, Inc.', 'https://cognition.com/legal/privacy-policy', 'sipyourdrink-ltd/bernstein', 'forte@bernstein.run']) assert.ok(body.includes(token), `${locale}: missing ${token}`);
   }
 });

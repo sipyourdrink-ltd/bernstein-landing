@@ -225,7 +225,7 @@ test('the tracker settings, input routes and service information match /privacy'
 
 const surfaceFiles = [
   privacyPath, 'app/layout.tsx', 'lib/analytics/disable.ts', 'lib/analytics/events.ts', 'next.config.mjs', 'app/humans.txt/route.ts',
-  'components/docs-bot/useSseStream.ts', 'components/landing/EmailCapture.tsx',
+  'public/deepwiki-mcp.mjs', 'components/docs-bot/useSseStream.ts', 'components/landing/EmailCapture.tsx',
   'components/landing/EmailStrip.tsx', 'components/blog/ArticleCompression.tsx',
 ];
 const surfaceFixture = new Map(surfaceFiles.map((filename) => [filename, sources.get(filename)!]));
@@ -247,6 +247,7 @@ test('reports script, hook, endpoint and service drift at the changed source', (
     ['lib/analytics/disable.ts', 'out.url = clean(out.url)', 'clean(out.url)', /strip query parameters/],
     ['lib/analytics/disable.ts', 'return result;', 'return payload;', /return the cleaned payload/],
     ['lib/analytics/events.ts', "AI_REFERRER_HOSTS = [\n  'claude.ai',", "AI_REFERRER_HOSTS = [\n  'example.ai',", /AI_REFERRER_HOSTS enum values disagree/],
+    ['public/deepwiki-mcp.mjs', "'https://mcp.deepwiki.com/mcp'", "'https://wrong.invalid/mcp'", /wrong.invalid.*not documented/],
     ['components/docs-bot/useSseStream.ts', "'/api/ask'", "'/api/questions'", /\/api\/questions.*not documented/],
     ['components/landing/EmailCapture.tsx', "'/api/notify'", "'/api/ask'", /does not match \/api\/notify/],
     ['next.config.mjs', "'/api/csp-report'", "'/api/report'", /\/api\/report.*not documented/],
